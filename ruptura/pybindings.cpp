@@ -1,5 +1,6 @@
 #include <nanobind/nanobind.h>
 #include <nanobind/ndarray.h>
+#include <nanobind/stl/array.h>
 #include <nanobind/stl/optional.h>
 #include <nanobind/stl/pair.h>
 #include <nanobind/stl/string.h>
@@ -29,6 +30,7 @@
 #include "isotherm.h"
 #include "mixture_prediction.h"
 #include "multi_site_isotherm.h"
+#include "optimization.h"
 #include "temperature_law.h"
 #include "reaction.h"
 #include "rk3.h"
@@ -213,9 +215,49 @@ void bindSwingAdsorption(nb::module_& module)
       .def_ro("buffer_amounts", &Simulation::bufferAmounts)
       .def_rw("steady_state_tolerance", &Simulation::steadyStateTolerance)
       .def_rw("steady_state_cycles", &Simulation::steadyStateCycles)
+      .def_ro("steady_state_reached", &Simulation::steadyStateReached)
+      .def_rw("output_directory", &Simulation::outputDirectory)
+      .def("performance", &Simulation::performance,
+           "Purity, recovery, productivity [mol/(kg s)], heat, and work [J/mol] of the last cycle (Performance).")
       .def("run", [](Simulation& self) { self.breakthrough.afterOutput = &checkSignals; self.run(); })
       .def("print", &Simulation::print)
       .def("__repr__", &Simulation::repr);
+}
+
+nb::list asList(const std::vector<bool>& values)
+{
+  nb::list list;
+  for (const bool value : values) list.append(value);
+  return list;
+}
+
+void bindOptimization(nb::module_& module)
+{
+  nb::class_<Optimization::Experiment>(module, "OptimizationExperiment")
+      .def_ro("round", &Optimization::Experiment::round)
+      .def_ro("status", &Optimization::Experiment::status)
+      .def_ro("setup", &Optimization::Experiment::setup)
+      .def_ro("performance", &Optimization::Experiment::performance);
+  nb::class_<Optimization>(module, "Optimization")
+      .def(nb::init<const std::string&>(), nb::arg("file_name"))
+      .def_ro("experiments", &Optimization::experiments)
+      .def_prop_ro("variables",
+                   [](const Optimization& self)
+                   {
+                     std::vector<std::string> names;
+                     for (const InputReader::OptimizationVariable& variable : self.variables)
+                     {
+                       names.push_back(variable.name);
+                     }
+                     return names;
+                   })
+      .def("front", [](const Optimization& self) { return asList(self.front()); })
+      .def("run", [](Optimization& self) { self.afterRound = &checkSignals; self.run(); });
+  module.def("propose_batch", &BayesianOptimization::proposeBatch, nb::arg("inputs"), nb::arg("objectives"),
+             nb::arg("constraint"), nb::arg("target"), nb::arg("batch_size"), nb::arg("seed"));
+  module.def("pareto_front", [](const std::vector<std::array<double, 2>>& objectives)
+             { return asList(BayesianOptimization::paretoFront(objectives)); }, nb::arg("objectives"));
+  module.def("hypervolume", &BayesianOptimization::hypervolume, nb::arg("objectives"), nb::arg("reference"));
 }
 }  // namespace
 
@@ -1163,6 +1205,7 @@ EXPAND_MODULE(MODULE_NAME)
       .def_ro("exhaust_work", &SwingAdsorptionPhaseRecord::exhaustWork);
 
   bindSwingAdsorption(m);
+  bindOptimization(m);
 
   m.def("read_input", [](const std::string& fileName) { return InputReader(fileName); }, nb::arg("file_name"));
 
@@ -1171,6 +1214,7 @@ EXPAND_MODULE(MODULE_NAME)
       [](const std::string& fileName) -> nb::object
       {
         InputReader inputReader(fileName);
+        if (inputReader.optimization.has_value()) return nb::cast(Optimization(fileName));
         switch (inputReader.simulationType)
         {
           // Breakthrough and SwingAdsorption own a CVODE, which can be neither copied nor moved.

@@ -24,10 +24,11 @@ from .optimizer import propose_batch
 
 
 class Campaign:
-    """A campaign of the self-driving laboratory with a robot such as psa.PressureSwingCycle.
+    """A campaign of the self-driving laboratory with a robot such as psa.PressureSwingCycle (see robot).
 
-    It maximizes the productivity and the recovery of the cycles whose purity reaches the robot's purity_target:
-    rounds batches of batch_size after a start of start_size setups, workers experiments at a time.
+    It maximizes the two objectives of the robot under its constraint (scores), for the pressure-swing cycles the
+    productivity and the recovery of the cycles whose purity reaches the robot's purity_target: rounds batches of
+    batch_size after a start of start_size setups, workers experiments at a time.
     """
 
     def __init__(self, robot, directory, rounds=15, batch_size=8, start_size=16, workers=8, seed=2026):
@@ -49,7 +50,6 @@ class Campaign:
         rows = self.results()
         rng = np.random.default_rng(self.seed + len(rows))
         finished_rounds = {int(row["round"]) for row in rows}
-        target = self.robot.purity_target
         for round_index in range(self.rounds + 1):
             if round_index in finished_rounds:
                 continue
@@ -79,11 +79,7 @@ class Campaign:
                 writer.writerows(rows)
 
             if verbose:
-                feasible = [row for row in rows if row["status"] != "failed" and float(row["purity"]) >= target]
-                best = max(feasible, key=lambda row: float(row["productivity"]), default=None)
-                print(f"round {round_index:2d}: {len(rows)} experiments, {len(feasible)} at purity >= {target}"
-                      + (f", most productive {1e3 * float(best['productivity']):.3f} mmol/(kg s) at recovery "
-                         f"{float(best['recovery']):.3f} ({best['name']})" if best else ""), flush=True)
+                print(f"round {round_index:2d}: {len(rows)} experiments, {self.robot.progress(rows)}", flush=True)
         return self.results()
 
     def write_inputs(self):
@@ -98,19 +94,8 @@ class Campaign:
 
     def _propose(self, rows, rng):
         """The next batch on the unit cube, from the setups and results of the finished experiments."""
-        target = -np.log10(1.0 - self.robot.purity_target)
-        # A failed run counts as a purity of 0, so that the batch stays away from where runs fail. The constraint is the
-        # number of nines of the purity, up to 4: what lies far above the target only distorts the model.
-        purity = np.clip([0.0 if row["status"] == "failed" else float(row["purity"]) for row in rows], 0.0, 1.0)
-        nines = -np.log10(np.maximum(1.0 - purity, 1.0e-4))
-        # A cycle whose purge and backfill take more product than it makes counts as making none: keeping its negative
-        # values sent the batches further to the bounds of the cube. A run below the target keeps (nines / target)^4 of
-        # its objectives: the cycles that are far off do not pull the batch to them, while those close to the boundary,
-        # where the Pareto front lies, still count.
-        objectives = np.array([[max(float(row["productivity"]), 0.0), max(float(row["recovery"]), 0.0)]
-                               if row["status"] != "failed" else [0.0, 0.0] for row in rows])
-        objectives *= np.minimum(1.0, nines / target)[:, None] ** 4
-        return propose_batch(self.robot.to_unit(rows), objectives, nines, target, self.batch_size, rng)
+        objectives, constraint, target = self.robot.scores(rows)
+        return propose_batch(self.robot.to_unit(rows), objectives, constraint, target, self.batch_size, rng)
 
     def _run(self, directories):
         """Runs experiments in their own processes, workers at a time; each writes run.log and kpis.json."""

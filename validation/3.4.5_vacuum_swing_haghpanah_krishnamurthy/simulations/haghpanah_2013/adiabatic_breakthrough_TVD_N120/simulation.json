@@ -1,0 +1,138 @@
+{
+    "SimulationType": "SwingAdsorption",
+    "DisplayName": "Haghpanah et al. (2013), adiabatic breakthrough, TVD",
+    "BreakthroughIntegrator": "ROS34PW2",
+    "MixturePredictionMethod": "SCI",
+    "BoundaryCondition": "MomentumBalance",
+    "InletCondition": "Danckwerts",
+    "ConvectionScheme": "TVD",
+    "energyBalance": true,
+    "Temperature": 298.15,
+    "InfluxTemperature": 298.15,
+    "OutletPressure": 100000.0,
+    "ColumnEntranceVelocity": 1.0,
+    "ColumnLength": 1.0,
+    "NumberOfGridPoints": 120,
+    "ParticleDensity": 1130.0,
+    "DynamicViscosity": 1.72e-05,
+    "gasThermalConductivity": 0.24405405405405406,
+    "heatTransferGasSolid": 1000.0,
+    "heatTransferGasWall": 0.0,
+    "heatTransferWallExternal": 0.0,
+    "heatCapacitySolid": 1070.0,
+    "heatCapacityWall": 502.0,
+    "wallDensity": 7800.0,
+    "wallThermalConductivity": 16.0,
+    "Geometry": {
+        "Type": "PackedBed",
+        "ColumnVoidFraction": 0.37,
+        "ParticleDiameter": 0.002,
+        "InternalDiameter": 0.289,
+        "OuterDiameter": 0.324
+    },
+    "Components": [
+        {
+            "Name": "Helium",
+            "CarrierGas": true,
+            "GasPhaseMolFraction": 0.0,
+            "MolecularWeight": 0.0040026,
+            "GasHeatCapacity": 20.8,
+            "AxialDispersionCoefficient": 0.0010112
+        },
+        {
+            "Name": "CO2",
+            "GasPhaseMolFraction": 0.15,
+            "MolecularWeight": 0.04401,
+            "GasHeatCapacity": 30.7,
+            "AxialDispersionCoefficient": 0.0010112,
+            "MassTransferCoefficient": 0.04368460038824029,
+            "HeatOfAdsorption": 38690.992593180876,
+            "PhysisorptionSites": [
+                {
+                    "Type": "Langmuir",
+                    "Parameters": [
+                        3.088,
+                        {
+                            "Value": 0.0009162402629288393,
+                            "Law": "VantHoff",
+                            "Energy": 39120.16702960239,
+                            "ReferenceTemperature": 298.15
+                        }
+                    ]
+                },
+                {
+                    "Type": "Langmuir",
+                    "Parameters": [
+                        2.5419026548672568,
+                        {
+                            "Value": 1.8985404659023204e-05,
+                            "Law": "VantHoff",
+                            "Energy": 38169.61702960239,
+                            "ReferenceTemperature": 298.15
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "Name": "N2",
+            "GasPhaseMolFraction": 0.85,
+            "MolecularWeight": 0.028,
+            "GasHeatCapacity": 30.7,
+            "AxialDispersionCoefficient": 0.0010112,
+            "MassTransferCoefficient": 42.73900244777887,
+            "HeatOfAdsorption": 19002.32622975046,
+            "PhysisorptionSites": [
+                {
+                    "Type": "Langmuir",
+                    "Parameters": [
+                        5.8527000000000005,
+                        {
+                            "Value": 5.911684539522828e-07,
+                            "Law": "VantHoff",
+                            "Energy": 18278.95702960239,
+                            "ReferenceTemperature": 298.15
+                        }
+                    ]
+                }
+            ]
+        }
+    ],
+    "WriteInterval": 5.0,
+    "WriteOutletOnly": true,
+    "SwingAdsorptionPhases": [
+        {
+            "Name": "Conditioning",
+            "Duration": 6000.0,
+            "GasPhaseMolFractions": {
+                "N2": 1.0
+            },
+            "FeedEnd": {
+                "Mode": "Velocity",
+                "Velocity": 1.0,
+                "Pressure": 100000.0
+            },
+            "ProductEnd": {
+                "Mode": "Pressure",
+                "Pressure": 100000.0
+            }
+        },
+        {
+            "Name": "Breakthrough",
+            "Duration": 8000.0,
+            "GasPhaseMolFractions": {
+                "CO2": 0.15,
+                "N2": 0.85
+            },
+            "FeedEnd": {
+                "Mode": "Velocity",
+                "Velocity": 1.0,
+                "Pressure": 100000.0
+            },
+            "ProductEnd": {
+                "Mode": "Pressure",
+                "Pressure": 100000.0
+            }
+        }
+    ]
+}

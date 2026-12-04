@@ -1,0 +1,19 @@
+experiment,phase,phase_time_s,variable,side,value,units,origin,source_figure,pixel_x,pixel_y,estimated_time_resolution_s,estimated_value_resolution
+breakthrough_adsorption,ADS,0.0,outlet_CO2,right,0.00126,mole fraction,approximate_manual_digitization,Krishnamurthy 2014 Fig.4 lower left,89,548,50,0.002
+breakthrough_adsorption,ADS,307.17,outlet_CO2,right,0.00126,mole fraction,approximate_manual_digitization,Krishnamurthy 2014 Fig.4 lower left,104,548,50,0.002
+breakthrough_adsorption,ADS,532.42,outlet_CO2,right,0.00126,mole fraction,approximate_manual_digitization,Krishnamurthy 2014 Fig.4 lower left,115,548,50,0.002
+breakthrough_adsorption,ADS,778.16,outlet_CO2,right,0.043465,mole fraction,approximate_manual_digitization,Krishnamurthy 2014 Fig.4 lower left,127,481,50,0.002
+breakthrough_adsorption,ADS,880.55,outlet_CO2,right,0.101417,mole fraction,approximate_manual_digitization,Krishnamurthy 2014 Fig.4 lower left,132,389,50,0.002
+breakthrough_adsorption,ADS,1126.28,outlet_CO2,right,0.111496,mole fraction,approximate_manual_digitization,Krishnamurthy 2014 Fig.4 lower left,144,373,50,0.002
+breakthrough_adsorption,ADS,1515.36,outlet_CO2,right,0.115906,mole fraction,approximate_manual_digitization,Krishnamurthy 2014 Fig.4 lower left,163,366,50,0.002
+breakthrough_adsorption,ADS,2006.83,outlet_CO2,right,0.119055,mole fraction,approximate_manual_digitization,Krishnamurthy 2014 Fig.4 lower left,187,361,50,0.002
+breakthrough_adsorption,ADS,2498.29,outlet_CO2,right,0.120945,mole fraction,approximate_manual_digitization,Krishnamurthy 2014 Fig.4 lower left,211,358,50,0.002
+breakthrough_adsorption,ADS,2989.76,outlet_CO2,right,0.122205,mole fraction,approximate_manual_digitization,Krishnamurthy 2014 Fig.4 lower left,235,356,50,0.002
+breakthrough_adsorption,ADS,3481.23,outlet_CO2,right,0.122205,mole fraction,approximate_manual_digitization,Krishnamurthy 2014 Fig.4 lower left,259,356,50,0.002
+breakthrough_adsorption,ADS,3993.17,outlet_CO2,right,0.124724,mole fraction,approximate_manual_digitization,Krishnamurthy 2014 Fig.4 lower left,284,352,50,0.002
+breakthrough_adsorption,ADS,4484.64,outlet_CO2,right,0.133543,mole fraction,approximate_manual_digitization,Krishnamurthy 2014 Fig.4 lower left,308,338,50,0.002
+breakthrough_adsorption,ADS,5017.06,outlet_CO2,right,0.143622,mole fraction,approximate_manual_digitization,Krishnamurthy 2014 Fig.4 lower left,334,322,50,0.002
+breakthrough_adsorption,ADS,5529.01,outlet_CO2,right,0.147402,mole fraction,approximate_manual_digitization,Krishnamurthy 2014 Fig.4 lower left,359,316,50,0.002
+breakthrough_adsorption,ADS,6000.0,outlet_CO2,right,0.146772,mole fraction,approximate_manual_digitization,Krishnamurthy 2014 Fig.4 lower left,382,317,50,0.002
+breakthrough_adsorption,ADS,6491.47,outlet_CO2,right,0.146142,mole fraction,approximate_manual_digitization,Krishnamurthy 2014 Fig.4 lower left,406,318,50,0.002
+breakthrough_adsorption,ADS,6880.55,outlet_CO2,right,0.146142,mole fraction,approximate_manual_digitization,Krishnamurthy 2014 Fig.4 lower left,425,318,50,0.002

@@ -1407,7 +1407,71 @@ static void rejectRemovedTemperatureKeys(const nlohmann::json& input, const std:
                   fileName, legacyName));
 }
 
-InputReader::InputReader(const std::string fileName) : components()
+// Replaces every {"Value": v, "Optimize": [lower, upper]} of the document by v and lists them (OptimizationVariable).
+static void takeOptimizationVariables(nlohmann::json& value, const nlohmann::json::json_pointer& pointer,
+                                      std::vector<InputReader::OptimizationVariable>& variables)
+{
+  if (value.is_object() && containsKeyCaseInsensitive(value, "Optimize"))
+  {
+    const std::string context = "Optimize of " + pointer.to_string();
+    requireOnlyKnownKeys(value, {"Value", "Optimize", "Name"}, context);
+    const nlohmann::json baseline = requireKeyCaseInsensitive(value, "Value", context);
+    const nlohmann::json bounds = *findKeyCaseInsensitive(value, "Optimize");
+    std::string name = pointer.to_string();
+    readOptionalString(value, "Name", name);
+    const bool logarithmic = bounds.is_array() && bounds.size() == 3 && bounds[2].is_string() &&
+                             caseInSensStringCompare(bounds[2].get<std::string>(), "Log");
+    if (!baseline.is_number() || !bounds.is_array() || !(bounds.size() == 2 || logarithmic) ||
+        !bounds[0].is_number() || !bounds[1].is_number())
+    {
+      throw std::runtime_error("Error: a parameter to optimize is written {\"Value\": number, \"Optimize\": [lower, "
+                               "upper]}, with \"Log\" as an optional third entry and an optional \"Name\" (" +
+                               context + ")");
+    }
+    const InputReader::OptimizationVariable variable{name, {pointer.to_string()}, baseline.get<double>(),
+                                                     bounds[0].get<double>(), bounds[1].get<double>(), logarithmic};
+    // The name is a column of the lab notebook, experiments.csv.
+    if (!(variable.lower < variable.upper) || !(variable.value >= variable.lower && variable.value <= variable.upper) ||
+        (logarithmic && !(variable.lower > 0.0)) || name.find_first_of(",\n") != std::string::npos)
+    {
+      throw std::runtime_error("Error: Optimize needs lower < upper, a Value within them, a positive lower bound "
+                               "with Log, and a Name, or keys that lead to it, without a comma (" + context + ")");
+    }
+    const auto same = std::ranges::find(variables, name, &InputReader::OptimizationVariable::name);
+    if (same == variables.end())
+    {
+      variables.push_back(variable);
+    }
+    else if (same->value == variable.value && same->lower == variable.lower && same->upper == variable.upper &&
+             same->logarithmic == logarithmic)
+    {
+      same->paths.push_back(pointer.to_string());
+    }
+    else
+    {
+      throw std::runtime_error("Error: the parameters to optimize with the Name '" + name +
+                               "' are one variable and need the same Value and Optimize (" + context + ")");
+    }
+    value = baseline;
+  }
+  else if (value.is_object())
+  {
+    for (auto it = value.begin(); it != value.end(); ++it)
+    {
+      takeOptimizationVariables(it.value(), pointer / it.key(), variables);
+    }
+  }
+  else if (value.is_array())
+  {
+    for (size_t index = 0; index < value.size(); ++index)
+    {
+      takeOptimizationVariables(value[index], pointer / index, variables);
+    }
+  }
+}
+
+InputReader::InputReader(const std::string fileName, bool withoutProgressLines)
+    : components(), quiet(withoutProgressLines)
 {
   components.reserve(16);
 
@@ -1422,7 +1486,10 @@ InputReader::InputReader(const std::string fileName) : components()
     throw std::runtime_error("Required input file '" + fileName + "' could not be opened");
   }
 
-  const nlohmann::json parsed_data = readJson(fileInput);
+  nlohmann::json document = readJson(fileInput);
+  // A parameter marked for an optimization is read at its Value, so that the input also runs by itself.
+  takeOptimizationVariables(document, nlohmann::json::json_pointer{}, optimizationVariables);
+  const nlohmann::json& parsed_data = document;
   rejectStepBasedTimeKeys(parsed_data, fileName);
   rejectRemovedTemperatureKeys(parsed_data, fileName);
   requireOnlyKnownKeys(parsed_data,
@@ -1507,6 +1574,8 @@ InputReader::InputReader(const std::string fileName) : components()
                         "SwingAdsorptionPhases",
                         "NumberOfCycles",
                         "CyclicSteadyState",
+                        "Performance",
+                        "Optimization",
                         "Columns",
                         "Buffers",
                         "ExhaustPressure",
@@ -1957,6 +2026,7 @@ InputReader::InputReader(const std::string fileName) : components()
   // parsed.
   std::vector<std::vector<std::pair<std::string, double>>> phaseFeedByName;
   std::vector<std::vector<std::pair<std::string, double>>> phaseProductEndByName;
+  std::vector<std::vector<std::pair<std::string, double>>> phaseLiquidFeedByName;
   const nlohmann::json* phases = findKeyCaseInsensitive(parsed_data, "SwingAdsorptionPhases");
   if (phases != nullptr && !phases->is_array())
   {
@@ -2038,9 +2108,10 @@ InputReader::InputReader(const std::string fileName) : components()
 
       requireOnlyKnownKeys(
           value,
-          {"Name", "Temperature", "InletPressure", "Duration", "GasPhaseMolFractions", "ColumnEntranceVelocity",
-           "FlowDirection", "ProductEndGasPhaseMolFractions", "ClosedEnd", "PressureRamp", "StopCriterion",
-           "MinimumDuration", "TimeoutPolicy", "FeedEnd", "ProductEnd", "Connections", "ThermalControl"},
+          {"Name", "Temperature", "InletPressure", "Duration", "GasPhaseMolFractions", "LiquidPhaseConcentrations",
+           "ColumnEntranceVelocity", "FlowDirection", "ProductEndGasPhaseMolFractions", "ClosedEnd", "PressureRamp",
+           "StopCriterion", "MinimumDuration", "TimeoutPolicy", "FeedEnd", "ProductEnd", "Connections",
+           "ThermalControl"},
           context);
 
       SwingAdsorptionPhase phase;
@@ -2162,6 +2233,22 @@ InputReader::InputReader(const std::string fileName) : components()
         byName->push_back(std::move(fractionsByName));
       }
 
+      std::vector<std::pair<std::string, double>> concentrationsByName;
+      if (const nlohmann::json* concentrations = findKeyCaseInsensitive(value, "LiquidPhaseConcentrations"))
+      {
+        if (!concentrations->is_object() || concentrations->empty())
+        {
+          throw std::runtime_error(
+              "Error: LiquidPhaseConcentrations must be a non-empty object of component name to concentration in "
+              "mol/m3 (" + context + ")");
+        }
+        for (auto it = concentrations->begin(); it != concentrations->end(); ++it)
+        {
+          concentrationsByName.emplace_back(it.key(), getNumberOrThrow<double>(it.value(), it.key(), context));
+        }
+      }
+      phaseLiquidFeedByName.push_back(std::move(concentrationsByName));
+
       const nlohmann::json* duration = findKeyCaseInsensitive(value, "Duration");
       if (duration == nullptr)
       {
@@ -2194,9 +2281,11 @@ InputReader::InputReader(const std::string fileName) : components()
       const std::vector<SwingAdsorptionPhase> cyclePhases = swingAdsorptionPhases;
       const std::vector<std::vector<std::pair<std::string, double>>> cycleFeeds = phaseFeedByName;
       const std::vector<std::vector<std::pair<std::string, double>>> cycleProductEnds = phaseProductEndByName;
+      const std::vector<std::vector<std::pair<std::string, double>>> cycleLiquidFeeds = phaseLiquidFeedByName;
       swingAdsorptionPhases.clear();
       phaseFeedByName.clear();
       phaseProductEndByName.clear();
+      phaseLiquidFeedByName.clear();
       for (size_t cycle = 1; cycle <= numberOfCycles; ++cycle)
       {
         for (size_t i = 0; i < cyclePhases.size(); ++i)
@@ -2206,6 +2295,7 @@ InputReader::InputReader(const std::string fileName) : components()
           swingAdsorptionPhases.push_back(std::move(phase));
           phaseFeedByName.push_back(cycleFeeds[i]);
           phaseProductEndByName.push_back(cycleProductEnds[i]);
+          phaseLiquidFeedByName.push_back(cycleLiquidFeeds[i]);
         }
       }
     }
@@ -2345,7 +2435,7 @@ InputReader::InputReader(const std::string fileName) : components()
     }
     if (std::abs(sum - 1.0) > 1e-15)
     {
-      std::print("Normalizing: Gas-phase molfractions did not sum exactly to unity!\n\n");
+      if (!quiet) std::print("Normalizing: Gas-phase molfractions did not sum exactly to unity!\n\n");
       for (size_t j = 0; j < components.size(); ++j)
       {
         components[j].initialGasMoleFraction /= sum;
@@ -2374,7 +2464,7 @@ InputReader::InputReader(const std::string fileName) : components()
   }
   if (const nlohmann::json* particle = findKeyCaseInsensitive(parsed_data, "ParticleTransport"))
   {
-    requireOnlyKnownKeys(*particle, {"Model", "RadialCells"}, "ParticleTransport");
+    requireOnlyKnownKeys(*particle, {"Model", "RadialCells", "FilmMassTransferCoefficient"}, "ParticleTransport");
     bool diffusion = false;
     radialCells = 12;
     readOptionalMappedString(*particle, "Model", diffusion, {{"LDF", false}, {"HSDM", true}});
@@ -2384,6 +2474,31 @@ InputReader::InputReader(const std::string fileName) : components()
       throw std::runtime_error("Error: ParticleTransport takes 2 to 100 RadialCells");
     }
     if (!diffusion) radialCells = 0;
+
+    // The film in front of the particle, per component; the surface of the particle is then at equilibrium with the
+    // fluid behind the film and not with the bulk.
+    if (const nlohmann::json* film = findKeyCaseInsensitive(*particle, "FilmMassTransferCoefficient"))
+    {
+      const std::string context = "ParticleTransport FilmMassTransferCoefficient";
+      if (!film->is_object() || film->empty())
+      {
+        throw std::runtime_error("Error: FilmMassTransferCoefficient must be a non-empty object of component name to "
+                                 "coefficient in m/s (ParticleTransport)");
+      }
+      std::set<size_t> named;
+      for (auto it = film->begin(); it != film->end(); ++it)
+      {
+        const size_t component = findComponent(components, it.key(), context);
+        const double coefficient = getNumberOrThrow<double>(it.value(), it.key(), context);
+        if (component == components.size() || !named.insert(component).second ||
+            components[component].isCarrierGas || !std::isfinite(coefficient) || !(coefficient > 0.0))
+        {
+          throw std::runtime_error("Error: FilmMassTransferCoefficient takes a positive coefficient in m/s for each "
+                                   "adsorbing component once; '" + it.key() + "' is not one (ParticleTransport)");
+        }
+        components[component].filmMassTransferCoefficient = coefficient;
+      }
+    }
   }
 
   // The work of compressing gas that leaves below the exhaust pressure, and the gas vessels of the connections.
@@ -2717,6 +2832,39 @@ InputReader::InputReader(const std::string fileName) : components()
         for (double& fraction : fractions) fraction /= sum;
       }
       *target = std::move(fractions);
+    }
+
+    // The liquid feed of the phase: concentrations as given, so that a wash with the solvent lists zeros.
+    if (!phaseLiquidFeedByName[phaseIndex].empty())
+    {
+      if (fluidPhase != 1)
+      {
+        throw std::runtime_error("Error: LiquidPhaseConcentrations is only supported for liquid-phase columns (" +
+                                 context + ")");
+      }
+      std::vector<double> concentrations(components.size(), 0.0);
+      std::set<size_t> named;
+      for (const auto& [name, concentration] : phaseLiquidFeedByName[phaseIndex])
+      {
+        const size_t component = findComponent(components, name, context);
+        if (component == components.size())
+        {
+          throw std::runtime_error("Error: LiquidPhaseConcentrations names unknown component '" + name + "' (" +
+                                   context + ")");
+        }
+        if (!named.insert(component).second)
+        {
+          throw std::runtime_error("Error: component '" + components[component].name +
+                                   "' appears twice in LiquidPhaseConcentrations (" + context + ")");
+        }
+        if (!std::isfinite(concentration) || concentration < 0.0)
+        {
+          throw std::runtime_error("Error: LiquidPhaseConcentrations must be finite and non-negative (" + context +
+                                   ")");
+        }
+        concentrations[component] = concentration;
+      }
+      phase.liquidPhaseConcentrations = std::move(concentrations);
     }
   }
 
@@ -3262,6 +3410,8 @@ InputReader::InputReader(const std::string fileName) : components()
                                      "' differs from the top-level Components (" + context + ")");
           }
           adsorbentComponent.isWater = componentsForAdsorbent[componentIndex].isWater;
+          adsorbentComponent.filmMassTransferCoefficient =
+              componentsForAdsorbent[componentIndex].filmMassTransferCoefficient;
           componentsForAdsorbent[componentIndex] = adsorbentComponent;
         }
       }
@@ -4127,6 +4277,15 @@ InputReader::InputReader(const std::string fileName) : components()
     // The reaction sources of the physisorbed phase act on the loading of the particle, which HSDM resolves radially.
     requireConfigured(radialCells == 0 || reactions.empty(),
                       "Error: ParticleTransport HSDM does not support Reactions");
+    // The film balance takes the area of spheres per solid volume and the equilibrium of the isotherms.
+    const bool film = std::any_of(components.begin(), components.end(), [](const Component& component)
+                                  { return component.filmMassTransferCoefficient > 0.0; });
+    requireConfigured(!film || (reactions.empty() && mixturePredictionMethod != 6 &&
+                                std::all_of(adsorbentGeometries.begin(), adsorbentGeometries.end(),
+                                            [](const Geometry& geometry)
+                                            { return geometry.kind == GeometryKind::PackedBed; })),
+                      "Error: ParticleTransport FilmMassTransferCoefficient needs a packed bed and does not support "
+                      "Reactions or MPD mixture prediction");
     requireConfigured(!kluJacobian || mixturePredictionMethod != 6,
                       "Error: CVODELinearSolver KLU does not support MPD mixture prediction");
     requireConfigured(adsorbentComponents.size() <= 1 || mixturePredictionMethod != 6,
@@ -4172,5 +4331,102 @@ InputReader::InputReader(const std::string fileName) : components()
       requireConfigured(inletPressure + pressureGradient * columnLength > 0.0,
                         "Error: fixed pressure profile becomes non-positive");
     }
+  }
+
+  if (const nlohmann::json* product = findKeyCaseInsensitive(parsed_data, "Performance"))
+  {
+    if (!product->is_object() || simulationType != SimulationType::SwingAdsorption)
+    {
+      throw std::runtime_error(
+          "Error: Performance is an object with Product, End, and Phases of a SwingAdsorption run");
+    }
+    requireOnlyKnownKeys(*product, {"Product", "End", "Phases"}, "Performance");
+    performance.product = findComponent(
+        components, getStringOrThrow(requireKeyCaseInsensitive(*product, "Product", "Performance"), "Product", ""),
+        "Performance");
+    if (*performance.product >= components.size())
+    {
+      throw std::runtime_error("Error: Product of Performance is no component of the run");
+    }
+    readOptionalMappedString(*product, "End", performance.end, {{"FeedEnd", size_t{0}}, {"ProductEnd", size_t{1}}});
+    if (const nlohmann::json* names = findKeyCaseInsensitive(*product, "Phases"))
+    {
+      if (!names->is_array()) throw std::runtime_error("Error: Phases of Performance is a list of phase names");
+      for (const nlohmann::json& entry : *names)
+      {
+        // Kept as the phase list spells it: a name that is no phase would give a cycle without product.
+        // The phases of a run of several cycles carry " (cycle n)" behind their names.
+        const std::string name = getStringOrThrow(entry, "Phases", "Performance");
+        const auto nameOf = [](const SwingAdsorptionPhase& phase)
+        { return phase.name.substr(0, phase.name.find(" (cycle ")); };
+        const auto phase = std::ranges::find_if(swingAdsorptionPhases, [&](const SwingAdsorptionPhase& candidate)
+                                                { return caseInSensStringCompare(nameOf(candidate), name); });
+        if (phase == swingAdsorptionPhases.end())
+        {
+          throw std::runtime_error("Error: Phases of Performance names '" + name + "', which is no phase of the cycle");
+        }
+        performance.phases.push_back(nameOf(*phase));
+      }
+    }
+    streamAmounts = true;
+  }
+
+  if (const nlohmann::json* campaign = findKeyCaseInsensitive(parsed_data, "Optimization"))
+  {
+    if (!campaign->is_object()) throw std::runtime_error("Error: Optimization must be an object");
+    requireOnlyKnownKeys(*campaign, {"Objectives", "Constraint", "Rounds", "BatchSize", "StartSize", "Workers", "Seed"},
+                         "Optimization");
+    const auto performanceIndex = [](const std::string& name)
+    {
+      for (size_t index = 0; index < performanceNames.size(); ++index)
+      {
+        if (caseInSensStringCompare(name, std::string{performanceNames[index]})) return index;
+      }
+      throw std::runtime_error("Error: Optimization takes Purity, Recovery, Productivity, Heat, and Work, not '" +
+                               name + "'");
+    };
+    Optimization settings;
+    if (const nlohmann::json* objectives = findKeyCaseInsensitive(*campaign, "Objectives"))
+    {
+      if (!objectives->is_array() || objectives->size() != 2)
+      {
+        throw std::runtime_error("Error: Objectives of Optimization takes two names, such as [\"Productivity\", "
+                                 "\"Recovery\"]");
+      }
+      for (size_t index = 0; index < 2; ++index)
+      {
+        settings.objectives[index] = performanceIndex(getStringOrThrow((*objectives)[index], "Objectives", ""));
+      }
+    }
+    if (const nlohmann::json* constraint = findKeyCaseInsensitive(*campaign, "Constraint"))
+    {
+      if (!constraint->is_object() || constraint->size() != 1)
+      {
+        throw std::runtime_error("Error: Constraint of Optimization is one name with its bound, such as {\"Purity\": "
+                                 "0.999}");
+      }
+      settings.constraint = performanceIndex(constraint->begin().key());
+      settings.constraintTarget = getNumberOrThrow<double>(constraint->begin().value(), constraint->begin().key(),
+                                                           "Constraint of Optimization");
+    }
+    readOptionalNonNegativeInteger(*campaign, "Rounds", settings.rounds);
+    readOptionalNonNegativeInteger(*campaign, "BatchSize", settings.batchSize);
+    readOptionalNonNegativeInteger(*campaign, "StartSize", settings.startSize);
+    readOptionalNonNegativeInteger(*campaign, "Workers", settings.workers);
+    readOptionalNonNegativeInteger(*campaign, "Seed", settings.seed);
+    // A purity is a share below one; every other bound is a positive amount, rate, or energy.
+    const bool boundFits = !settings.constraint.has_value() ||
+                           (settings.constraintTarget > 0.0 && std::isfinite(settings.constraintTarget) &&
+                            (*settings.constraint != 0 || settings.constraintTarget < 1.0));
+    if (!performance.product.has_value() || optimizationVariables.empty() ||
+        settings.objectives[0] == settings.objectives[1] || settings.batchSize == 0 || settings.startSize < 2 ||
+        settings.workers == 0 || !boundFits)
+    {
+      throw std::runtime_error(
+          "Error: Optimization needs Performance, at least one parameter written {\"Value\": number, \"Optimize\": "
+          "[lower, upper]}, two different Objectives, a positive Constraint bound (a Purity below 1), a BatchSize and "
+          "Workers of at least 1, and a StartSize of at least 2");
+    }
+    optimization = settings;
   }
 }

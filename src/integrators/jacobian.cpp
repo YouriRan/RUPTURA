@@ -213,13 +213,19 @@ void assembleSorptionJacobian(Column& column, std::span<const double> concentrat
   // derivatives (WENO5 reaches a node further) are worth it only if these schemes turn out to cost steps.
   const bool weno = column.convectionScheme != Column::ConvectionScheme::Upwind;
   const bool reverse = column.flowDirection == Column::FlowDirection::Reverse;
+  // With a film in front of the particle the equilibrium is that of the fluid behind it (the state of the last
+  // precompute), and the rates below take the factor of the film.
+  const bool film = column.filmResistance;
   computePhysisorptionEquilibriumSensitivities(
       column.physisorptionMixtures, column.numberOfGridPoints, n, column.numberOfAdsorbents, column.fractionOfAdsorbent,
       column.hasAdsorbentOfType, column.maxIsothermTerms, column.idealGasMolFractions, jacobian.mixtureSensitivity,
-      column.totalPressure, column.cachedPressure, column.moleFraction, solidTemperature,
+      film ? std::span<const double>(column.filmSurfacePressure) : std::span<const double>(column.totalPressure),
+      column.cachedPressure,
+      film ? std::span<const double>(column.filmSurfaceMoleFraction) : std::span<const double>(column.moleFraction),
+      solidTemperature,
       gas ? MixturePrediction::DrivingForceInput::MoleFraction : MixturePrediction::DrivingForceInput::Concentration,
-      concentration, column.pH, jacobian.equilibriumSensitivity,
-      column.boundaryCondition == Column::BoundaryCondition::MomentumBalance);
+      film ? std::span<const double>(column.filmSurfaceConcentration) : concentration, column.pH,
+      jacobian.equilibriumSensitivity, column.boundaryCondition == Column::BoundaryCondition::MomentumBalance);
   std::fill(jacobian.band.begin(), jacobian.band.end(), 0.0);
 
   // Danckwerts inlet: computeMassDerivatives transports the inlet-face value c_b = (u c_in + g c_1) / (u + g) in place
@@ -293,10 +299,19 @@ void assembleSorptionJacobian(Column& column, std::span<const double> concentrat
     const std::span<const double> sensitivity(jacobian.equilibriumSensitivity.data() + node * n * n, n * n);
     for (size_t comp = 0; comp < n; ++comp)
     {
-      // LDF rate r = k (q* - q); the concentration rows lose loadingPrefactor r.
+      // LDF rate r = k (q* - q); the concentration rows lose loadingPrefactor r. Behind a film q* is that of the
+      // surface concentration c_s, with k_f (c - c_s) = alpha (q*(c_s) - q): dc_s/dc = k_f / (k_f + alpha dq*/dc_s) and
+      // dq*/dq = 1 - dc_s/dc for one component, which scales both entries of the rate (the other components of a
+      // mixture are left out of this factor, which a W-method and a Newton iteration allow).
       const size_t c = jacobian.concentrationIndex(node, comp);
       const size_t q = jacobian.loadingIndex(node, comp);
-      const double rate = column.massTransferCoefficient[node * n + comp];
+      const double filmCoefficient = film ? column.filmMassTransferCoefficient[node * n + comp] : 0.0;
+      const double filmUptake = film ? column.filmUptakeCoefficient[node * n + comp] : 0.0;
+      const double rate =
+          column.massTransferCoefficient[node * n + comp] *
+          (filmCoefficient > 0.0 && filmUptake > 0.0
+               ? filmCoefficient / (filmCoefficient + filmUptake * std::max(0.0, sensitivity[comp + comp * n]))
+               : 1.0);
       jacobian(q, q) = -rate;
       for (size_t other = 0; other < n; ++other)
       {

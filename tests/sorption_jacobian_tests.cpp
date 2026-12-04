@@ -340,6 +340,38 @@ TEST(SorptionJacobian, MatchesCentralDifferencesOfTheLiquidRightHandSide)
   EXPECT_LT(relativeJacobianError(column, productionRightHandSide), 1.0e-6);
 }
 
+TEST(SorptionJacobian, MatchesCentralDifferencesBehindAFilm)
+{
+  // One component behind a film: the rate takes the factor k_f / (k_f + alpha dq*/dc_s), with the equilibrium at the
+  // surface concentration of the last precompute.
+  std::ifstream input(examplePath("examples/Liquid/pH-dependent/simulation.json"));
+  nlohmann::json data = nlohmann::json::parse(input);
+  data["ParticleTransport"] = {{"Model", "LDF"}, {"FilmMassTransferCoefficient", {{"Solute", 4.0e-3}}}};
+  const std::filesystem::path path = testTemporaryDirectory() / "ruptura_sorption_jacobian_film_source.json";
+  std::ofstream(path) << data;
+
+  InputReader reader = smallInput(path.string(), "film", 1.0e-5);
+  Column column(reader);
+  column.initialize();
+  setFrontState(column);
+  ASSERT_TRUE(column.filmResistance);
+
+  SorptionJacobian jacobian(column);
+  Timing timings;
+  const auto productionRightHandSide = [&](Column& state)
+  {
+    precompute(state, timings);
+    computeDerivatives(state);
+    std::vector<double> rightHandSide(jacobian.size);
+    jacobian.gather(state.concentrationDot, state.physisorptionDot, rightHandSide);
+    return rightHandSide;
+  };
+  productionRightHandSide(column);
+  const size_t firstCell = column.numberOfComponents;
+  EXPECT_LT(column.filmSurfaceConcentration[firstCell], column.concentration[firstCell]);
+  EXPECT_LT(relativeJacobianError(column, productionRightHandSide), 1.0e-6);
+}
+
 TEST(SorptionJacobian, MatchesCentralDifferencesOfTheWeno3GasRightHandSideAtFrozenClosure)
 {
   // WENO3 reconstructs the mole fractions and carries them with the upwind total molar flux, so every component of a

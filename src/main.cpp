@@ -9,6 +9,7 @@
 #include "inputreader.h"
 #include "mixture_prediction.h"
 #include "notebook_templates.h"
+#include "optimization.h"
 #include "special_functions.h"
 #include "swing_adsorption.h"
 
@@ -22,12 +23,12 @@ void runSimulation(const InputReader& reader)
   simulation.run();
 }
 
-void ensureDefaultNotebook(InputReader::SimulationType simulationType)
+void ensureDefaultNotebook(InputReader::SimulationType simulationType, bool optimization)
 {
   const std::filesystem::path runDirectory = std::filesystem::current_path();
   const std::filesystem::path notebookPath = runDirectory / "analysis.ipynb";
   const std::string runId = runDirectory.filename().string();
-  const auto result = RupturaNotebooks::writeDefaultNotebook(notebookPath, simulationType, runId);
+  const auto result = RupturaNotebooks::writeDefaultNotebook(notebookPath, simulationType, runId, optimization);
   if (result == RupturaNotebooks::WriteResult::Created)
   {
     std::println("Wrote default analysis notebook: {}", notebookPath.string());
@@ -61,7 +62,12 @@ int main(int argc, char* argv[])
     }
     if (argc != 1) throw std::runtime_error("Unknown arguments. Use ruptura --help.");
     InputReader reader("simulation.json");
-    ensureDefaultNotebook(reader.simulationType);
+    ensureDefaultNotebook(reader.simulationType, reader.optimization.has_value());
+    if (reader.optimization.has_value())
+    {
+      Optimization("simulation.json").run();
+      return 0;
+    }
 
     switch (reader.simulationType)
     {

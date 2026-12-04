@@ -177,8 +177,204 @@ Notebook defaultFittingNotebook(std::string_view runId)
   return notebook(cells);
 }
 
-Notebook defaultNotebookForSimulation(InputReader::SimulationType simulationType, std::string_view runId)
+Notebook defaultOptimizationNotebook(std::string_view runId)
 {
+  Notebook cells = Notebook::array();
+  cells.push_back(markdownCell(
+      "# Optimization analysis\n\n"
+      "Run the cells once `experiments.csv`, the lab notebook of the optimization, holds a round; they can be run "
+      "again while the campaign goes on. Every experiment has a row with its setup, its status, and the performance "
+      "of its last cycle, and its own input and output in `round_<r>/experiment_<n>/`. The figures are saved in "
+      "`figures/`.\n\nOptimization `" +
+      std::string(runId) + "`"));
+  cells.push_back(codeCell(R"py(from pathlib import Path
+import json
+
+import matplotlib.pyplot as plt
+import numpy as np
+import pandas as pd
+
+import ruptura
+
+run_dir = Path.cwd()  # the folder of this notebook, which holds simulation.json and experiments.csv
+figures = run_dir / "figures"
+figures.mkdir(exist_ok=True)
+
+PERFORMANCE = ["Purity", "Recovery", "Productivity", "Heat", "Work"]
+LABELS = {"Purity": "Purity, $y$ / [-]", "Recovery": "Recovery, $R$ / [-]",
+          "Productivity": "Productivity, $Pr$ / mol kg$^{-1}$ s$^{-1}$", "Heat": "Heat, $Q$ / J mol$^{-1}$",
+          "Work": "Work, $W$ / J mol$^{-1}$"}
+
+# Input keys are case-insensitive.
+document = json.loads((run_dir / "simulation.json").read_text())
+settings = next(value for key, value in document.items() if key.lower() == "optimization")
+settings = {key.lower(): value for key, value in settings.items()}
+proper = {name.lower(): name for name in PERFORMANCE}
+objectives = [proper[name.lower()] for name in settings.get("objectives", ["Productivity", "Recovery"])]
+constraint = [(proper[name.lower()], bound) for name, bound in settings.get("constraint", {}).items()]
+
+plt.rcParams.update({"figure.figsize": (8, 6), "font.size": 12, "xtick.labelsize": 12, "ytick.labelsize": 12,
+                     "axes.labelsize": 14, "legend.fontsize": 14, "axes.titlesize": 16, "axes.labelpad": 6.0,
+                     "axes.grid": False})
+
+
+def variables_of(value, path=""):
+    """The parameters marked with Optimize, by their Name or their place: name -> (lower, upper, logarithmic)."""
+    found = {}
+    keys = {key.lower(): key for key in value} if isinstance(value, dict) else {}
+    if "optimize" in keys:
+        bounds = value[keys["optimize"]]
+        found[value[keys["name"]] if "name" in keys else path] = (bounds[0], bounds[1], len(bounds) == 3)
+    elif isinstance(value, dict):
+        for key, item in value.items():
+            found.update(variables_of(item, f"{path}/{key}"))
+    elif isinstance(value, list):
+        for index, item in enumerate(value):
+            found.update(variables_of(item, f"{path}/{index}"))
+    return found
+
+
+def load_experiments():
+    """The lab notebook, with the experiments that meet the constraint and the Pareto-optimal ones marked."""
+    data = pd.read_csv(run_dir / "experiments.csv")
+    data["feasible"] = data["status"] != "failed"
+    for name, bound in constraint:
+        data["feasible"] &= (data[name] <= bound) if name in ("Heat", "Work") else (data[name] >= bound)
+    # The objectives as the optimization counts them, both maximized: Heat and Work with a minus sign, and a recovery
+    # or productivity below zero, of a cycle that uses more product than it makes, as zero.
+    for number, name in enumerate(objectives):
+        values = data[name].clip(lower=0.0) if name in ("Recovery", "Productivity") else data[name]
+        data[f"objective_{number}"] = -values if name in ("Heat", "Work") else values
+    data["pareto"] = False
+    feasible = data[data["feasible"]]
+    scores = feasible[["objective_0", "objective_1"]].to_numpy().tolist()
+    data.loc[feasible.index, "pareto"] = ruptura.pareto_front(scores)
+    return data
+
+
+def tick_label(value, _position=None):
+    """Plain decimals up to five digits, scientific notation beyond."""
+    text = f"{value:.6g}"
+    if "e" not in text and len(text.replace("-", "").replace(".", "")) < 6:
+        return text
+    mantissa, exponent = f"{value:.3e}".split("e")
+    mantissa = mantissa.rstrip("0").rstrip(".")
+    return f"$10^{{{int(exponent)}}}$" if mantissa == "1" else f"${mantissa} \\times 10^{{{int(exponent)}}}$"
+
+
+variables = variables_of(document)
+load_experiments().tail()
+)py"));
+  cells.push_back(markdownCell("## Pareto-optimal experiments\n\nThe experiments that meet the constraint and that "
+                               "no other such experiment beats in both objectives."));
+  cells.push_back(codeCell(R"py(data = load_experiments()
+data[data["pareto"]].sort_values(objectives[0])[["index", "round", "status", *variables, *PERFORMANCE]]
+)py"));
+  cells.push_back(markdownCell("## Objectives of every experiment\n\nThe view holds the experiments that meet the "
+                               "constraint. Cycles that use more product than they make, with a recovery below zero, "
+                               "and experiments short of the constraint can lie outside it."));
+  cells.push_back(codeCell(R"py(data = load_experiments()
+first, second = objectives
+finished = data[data["status"] != "failed"]
+short = finished[~finished["feasible"]]
+meeting = finished[finished["feasible"]]
+front = data[data["pareto"]].sort_values(first)
+
+fig, ax = plt.subplots()
+if len(short):
+    ax.plot(short[first], short[second], linestyle="none", marker="o", color="C7", alpha=0.3,
+            label="Short of the constraint")
+ax.plot(meeting[first], meeting[second], linestyle="none", marker="o", color="C7",
+        label="Meets the constraint" if constraint else "Experiment")
+ax.plot(front[first], front[second], color="C0", marker="o", label="Pareto front")
+ax.plot(data.loc[[0], first], data.loc[[0], second], linestyle="none", marker="s", markersize=12,
+        markerfacecolor="none", markeredgecolor="C1", markeredgewidth=2, label="Input at its Values")
+for name, limits in ((first, ax.set_xlim), (second, ax.set_ylim)):
+    low = 0.0 if name in ("Recovery", "Productivity") else meeting[name].min()
+    limits(low, low + 1.15 * (meeting[name].max() - low))
+ax.set_xlabel(LABELS[first])
+ax.set_ylabel(LABELS[second])
+ax.xaxis.set_major_formatter(tick_label)
+ax.yaxis.set_major_formatter(tick_label)
+ax.legend()
+fig.savefig(figures / "pareto_front.pdf", dpi=300)
+plt.show()
+)py"));
+  cells.push_back(markdownCell("## Progress of the campaign\n\nThe hypervolume is the area that the experiments "
+                               "that meet the constraint dominate, here above the worst value of each objective "
+                               "among them (zero for a recovery or productivity) and relative to its value at "
+                               "the end. A curve that still rises says that more rounds would still gain."));
+  cells.push_back(codeCell(R"py(data = load_experiments()
+points = data[["objective_0", "objective_1"]].to_numpy()
+feasible = data["feasible"].to_numpy()
+reference = points[feasible].min(axis=0)
+history = np.array([ruptura.hypervolume(points[:count][feasible[:count]].tolist(), reference.tolist())
+                    for count in range(1, len(data) + 1)])
+start = int((data["round"] == 0).sum())
+
+fig, ax = plt.subplots()
+ax.plot(np.arange(1, len(data) + 1), history / max(history[-1], 1.0e-300), color="C0", label="Campaign")
+ax.axvline(start + 0.5, color="C7", linestyle=":", label="End of the start")
+ax.set_xlabel("Experiments, $n$ / [-]")
+ax.set_ylabel(r"Hypervolume, $HV/HV_{\mathrm{end}}$ / [-]")
+ax.xaxis.set_major_formatter(tick_label)
+ax.yaxis.set_major_formatter(tick_label)
+ax.legend()
+fig.savefig(figures / "hypervolume.pdf", dpi=300)
+plt.show()
+)py"));
+  cells.push_back(markdownCell("## Setups of the Pareto front\n\nEach Pareto-optimal experiment between the bounds "
+                               "of its variables, 0 the lower and 1 the upper one. A setup at a bound says that the "
+                               "bound, and not the process, sets that result."));
+  cells.push_back(codeCell(R"py(data = load_experiments()
+front = data[data["pareto"]].sort_values(objectives[0])
+names = list(variables)
+
+fig, ax = plt.subplots()
+for number, (_, row) in enumerate(front.iterrows()):
+    unit = [np.log(row[name] / lower) / np.log(upper / lower) if logarithmic else (row[name] - lower) / (upper - lower)
+            for name, (lower, upper, logarithmic) in variables.items()]
+    ax.plot(range(len(names)), unit, marker="o", color=f"C{number % 10}",
+            label=f"{row[objectives[0]]:.3g}, {row[objectives[1]]:.3g}")
+ax.axhline(0.0, color="k", linewidth=0.8)
+ax.axhline(1.0, color="k", linewidth=0.8)
+ax.set_xticks(range(len(names)), [name.rsplit("/", 1)[-1] for name in names], rotation=30, ha="right")
+ax.set_xlabel("Variable")
+ax.set_ylabel("Setup between its bounds, $x$ / [-]")
+ax.yaxis.set_major_formatter(tick_label)
+ax.legend(title=f"{objectives[0]}, {objectives[1]}")
+fig.tight_layout()
+fig.savefig(figures / "pareto_setups.pdf", dpi=300)
+plt.show()
+)py"));
+  cells.push_back(markdownCell("## Columns and connections\n\nFor an input with `Columns`: the columns, buffers, "
+                               "valves, and compressors of the cycle, and then every phase with the connections "
+                               "that carry gas in it and the ports at the column ends, for the Pareto-optimal "
+                               "experiment with the highest first objective."));
+  cells.push_back(codeCell(R"py(from IPython.display import SVG, display
+
+from ruptura.flowsheet import flowsheet_svg
+
+data = load_experiments()
+best = data[data["pareto"]].sort_values(objectives[0]).iloc[-1]
+experiment = run_dir / f"round_{int(best['round']):02d}" / f"experiment_{int(best['index']):03d}"
+setup = json.loads((experiment / "simulation.json").read_text())
+if any(key.lower() == "columns" for key in setup):
+    display(SVG(flowsheet_svg(setup)))
+    phases = next(value for key, value in setup.items() if key.lower() == "swingadsorptionphases")
+    for number, phase in enumerate(phases, 1):
+        print(next((value for key, value in phase.items() if key.lower() == "name"), f"Phase {number}"))
+        display(SVG(flowsheet_svg(setup, number)))
+else:
+    print("One column: no connections to draw.")
+)py"));
+  return notebook(cells);
+}
+
+Notebook defaultNotebookForSimulation(InputReader::SimulationType simulationType, std::string_view runId,
+                                      bool optimization)
+{
+  if (optimization) return defaultOptimizationNotebook(runId);
   switch (simulationType)
   {
     case InputReader::SimulationType::MixturePrediction:
@@ -191,7 +387,7 @@ Notebook defaultNotebookForSimulation(InputReader::SimulationType simulationType
 }
 
 WriteResult writeDefaultNotebook(const std::filesystem::path& notebookPath, InputReader::SimulationType simulationType,
-                                 std::string_view runId)
+                                 std::string_view runId, bool optimization)
 {
   std::error_code existsError;
   if (std::filesystem::exists(notebookPath, existsError)) return WriteResult::AlreadyExists;
@@ -208,7 +404,7 @@ WriteResult writeDefaultNotebook(const std::filesystem::path& notebookPath, Inpu
     throw std::runtime_error("Could not create the default analysis notebook '" + notebookPath.string() + "'");
   }
 
-  file << defaultNotebookForSimulation(simulationType, runId).dump(2) << '\n';
+  file << defaultNotebookForSimulation(simulationType, runId, optimization).dump(2) << '\n';
   file.close();
   if (!file)
   {

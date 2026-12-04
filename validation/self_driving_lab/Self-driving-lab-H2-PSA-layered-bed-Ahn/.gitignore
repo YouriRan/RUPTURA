@@ -1,0 +1,8 @@
+# The experiment directories follow from the lab notebook (campaign/experiments.csv) with Campaign.write_inputs and
+# Campaign.rerun; those of the runs of the paper, of its bed with more purge, of the runs past the bounds, and of the
+# breakthrough experiment are written again by analysis.ipynb when the experiments.csv of paper_setups/,
+# paper_bed_more_purge/, or beyond_the_bounds/, or breakthrough_layered_bed_6.5bar_5SLPM/outlet.csv is deleted.
+campaign/round_*/
+paper_setups/round_*/
+paper_bed_more_purge/round_*/
+beyond_the_bounds/round_*/

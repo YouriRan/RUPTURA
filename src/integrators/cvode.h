@@ -32,6 +32,7 @@
  */
 struct CVODE
 {
+  bool quiet{false};  ///< initialize prints no line on its settings.
   /**
    * \brief Linear solver backing CVODE's modified Newton iteration.
    *

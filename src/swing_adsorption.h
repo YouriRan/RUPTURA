@@ -43,6 +43,7 @@ struct SwingAdsorptionSubStage
   double jacketHeatTransfer{0.0};                      ///< Heat-transfer coefficient of the outer wall in W/(m^2 K).
   double coolantMassFlow{0.0};                         ///< Mass flow of the Coolant in kg/s.
   std::vector<InputReader::Connection> connections{};  ///< Of the phase; on the sub-stage of the first column.
+  std::vector<double> concentrations{};  ///< Sub-stage feed concentrations in mol/m^3 (liquid); empty = Components.
 };
 
 /**
@@ -98,6 +99,16 @@ struct SwingAdsorption
   explicit SwingAdsorption(const InputReader& inputReader);
 
   void run();
+  /**
+   * \brief Purity, recovery, productivity, heat, and work of the last cycle (InputReader::performanceNames).
+   *
+   * The product is what left at the end and in the phases of Performance. One column takes the gas that enters
+   * at z = L, its purge or backfill, from that product; several columns pass it to each other, so that their
+   * product is what left their ends minus what entered them. The recovery is the product over what entered at
+   * z = 0, the productivity in mol/(kg s) of all adsorbent. Heat is what entered through the outer wall in the
+   * phases in which it entered, and Work that of the exhaust (ExhaustPressure), both in J per mole of product.
+   */
+  [[nodiscard]] std::array<double, 5> performance() const;
   void print() const;
   [[nodiscard]] std::string repr() const;
 
@@ -111,6 +122,9 @@ struct SwingAdsorption
   size_t phasesPerCycle;                           ///< Phases of one cycle: subStages repeats them.
   double steadyStateTolerance;                     ///< Cyclic-steady-state tolerance; 0 runs every sub-stage.
   size_t steadyStateCycles;                        ///< Cycles in a row within the tolerance that end the run.
+  bool steadyStateReached{false};                  ///< The last run ended at the cyclic steady state.
+  InputReader::Performance performanceSpec;        ///< The product of the cycle (Performance).
+  std::string outputDirectory{};  ///< Put before every output file, with its '/'; empty: the working directory.
   std::vector<SwingAdsorptionPhaseRecord> phaseRecords;  ///< One per finished sub-stage; also written to phases.data.
   Timing timings;                                  ///< Accumulated timing diagnostics.
 };

@@ -21,12 +21,16 @@ find the repository from their own location.
 | 3.3.6 | `3.3.6_liquid_ph` | to decide with Shrinjay | `shrinjay`, `examples/Liquid` | open |
 | 3.3.7 | `3.3.7_multistack_park` | Park et al. 1998, layered beds | — | to set up |
 | 3.3.8 | `3.3.8_pore_transport` | Pore transport with `General` chemisorption: CO₂ from air on PEI/fumed silica, four particle sizes (Goeppert et al. 2014, model of Auton et al. 2024) | this directory | rerun 2026-11-20 (byte-identical to 2026-11-09); in the paper since 2026-11-20 (`sec:results_chemisorption`, SI `apx:goeppert`) |
+| 3.3.9 | `3.3.9_liquid_slaney_cremasco_bourneuf` | Liquid phase: breakthrough of pentachlorophenol with surface diffusion (Slaney 1995), a NaCl pulse through a porous resin (Cremasco et al. 2001), and MDEA feed and wash cycles (Bourneuf et al. 2016) | inputs of Shrinjay Sharma (27 November 2026); Slaney rebuilt from Part I | runs and notebook done 2026-12-04, with the liquid film and the phase feed added that day (TODO F-PHY-16, F-CYC-7); reproduces the results of his code; the paper shows the figures of his code |
 | 3.4.1 | `3.4.1_boundary_conditions_marx_10bar`, `3.4.1_boundary_conditions_bea_dilute` | Five boundary modes on the Marx 1e6 Pa runs and a dilute BEA control | these directories | in paper; ROS34PW2 and Danckwerts since 2026-11-03 (all runs complete) |
 | 3.4.2 | `3.4.2_swing_adsorption` | TSA cycles on the Marx T15 column; PSA deferred | 3.3.1 | TSA in paper |
 | 3.4.3 | `3.4.3_sensitivity` | One-at-a-time sensitivity of Marx T15 | 3.3.1, `benchmark` levels | in paper |
 | 3.4.4 | `3.4.4_flow_reversal` | Co-current and counter-current regeneration of a trace Langmuir adsorbate against equilibrium theory (`FlowDirection`) | this directory | in paper (2026-11-06) |
+| 3.4.5 | `3.4.5_vacuum_swing_haghpanah_krishnamurthy` | Vacuum-swing adsorption on zeolite 13X: adiabatic breakthrough and base case of Haghpanah et al. 2013; pilot breakthrough and runs 1, 6, and 7 of Krishnamurthy et al. 2014 (`MomentumBalance`, cyclic steady state, two columns) | inputs of Shrinjay Sharma (27 November 2026) | runs and notebook done 2026-12-04 with the closest settings of this code; reproduces the results of his code; the paper shows the figures of his code |
 | 3.5 | `3.5_numerical_performance` | Integrator accuracy and cost over complete breakthroughs (BEA C7, Marx T15, Stampi-Bombelli monolith with fitted D_ax), and the convection schemes | `breakthrough/`, `convection/`, and `figures/` (helpers of `breakthrough/generate.py`) in it | in paper; SIRK3 later |
 | 3.x | `self_driving_lab` | Bayesian optimization of an H₂ PSA cycle on one column and on two beds | `Self-driving-lab-H2-PSA/` in it | in paper |
+| 3.x | `self_driving_lab` | The same loop on the processes of three validation papers, against their best setups: the experiments of Marx et al. as a purification step, the monolith KPIs of Stampi-Bombelli et al., and the SE-WGS pilot plant of Stadler et al. | `Self-driving-lab-H2-step-Marx/`, `Self-driving-lab-monolith-DAC-Stampi-Bombelli/`, `Self-driving-lab-SEWGS-Stadler/` in it | campaigns done (2026-11-30), not in the paper |
+| 3.x | `self_driving_lab` | The same loop on a layered two-bed H₂ PSA with a purity constraint, the recovery as an objective, and the cyclic steady state: coal gas on activated carbon and zeolite 5A, against the breakthrough experiment and the five measured cycles of Ahn et al. 2012 | `Self-driving-lab-H2-PSA-layered-bed-Ahn/` in it | campaign done (2026-12-01), not in the paper |
 | 3.x | `inlet_condition_dirichlet_vs_danckwerts` | Every case above with physical dispersion, rerun with the Dirichlet and the Danckwerts inlet (`InletCondition`) | 3.3.1, 3.3.2, 3.3.5, 3.4.1–3.4.3 | done 2026-11-03; Danckwerts is the default since then, paper studies to rerun (TODO I-BC-4) |
 | 3.x | `ros34pw2_danckwerts_rerun` | Every breakthrough and swing case of 3.3–3.4 rerun with ROS34PW2 and the Danckwerts inlet, `-O3` binary | 3.3.1, 3.3.2, 3.3.4, 3.3.5, 3.4.1–3.4.3 | 223 of 223 done 2026-11-03; Elfving is left out until TODO B-EX-9 is decided (B-EX-16) |
 
@@ -64,7 +68,8 @@ notebooks write to, is a separate repository, so copy the working tree, not a gi
   - `simulations`: the paths (globs) below `directory` that hold its simulation directories;
   - `timeout_s`, `timed`, `in_paper`, `analysis`, and `notes`.
 
-  The last three rows (the self-driving lab, the unit tests, and the VSA in progress) have no simulation directories.
+  The last seven rows (the five self-driving labs, the unit tests, and the VSA in progress) have no simulation
+  directories; the generators of the SE-WGS and the layered-bed lab write the base input of their robots.
 - `python run.py --paper --list` (the `run.py` at the repository root) writes `jobs.csv`, one row per simulation
   directory, in the order of `cases.csv`. Its columns are:
   - `job`, `paper_section`, `case`, `timed`, `timeout_s`, and `in_paper`;

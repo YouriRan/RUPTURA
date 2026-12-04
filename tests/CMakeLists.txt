@@ -20,6 +20,7 @@ add_executable(ruptura_tests
   mixture_prediction_tests.cpp
   multibed_tests.cpp
   notebook_templates_tests.cpp
+  optimization_tests.cpp
   pressure_swing_tests.cpp
   ros34pw2_tests.cpp
   single_adsorbent_equivalence_tests.cpp

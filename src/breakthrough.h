@@ -70,6 +70,7 @@ struct Breakthrough
   bool warnedIdealGasDeviation{false};          ///< The warning of writeOutput is printed once.
   /// Put before the names of the output files: the directory of this column, with its '/', in a run of several.
   std::string outputPrefix{};
+  bool quiet{false};  ///< No progress lines on the standard output (InputReader::quiet).
   std::vector<std::ofstream> componentStreams;  ///< Output file of each component, opened by the first writeOutput.
   std::ofstream columnStream;                   ///< column.data, opened by the first writeOutput.
 

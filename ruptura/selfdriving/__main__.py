@@ -2,6 +2,6 @@
 
 import sys
 
-from .psa import run_experiment
+from .robot import run_experiment
 
 run_experiment(sys.argv[1])

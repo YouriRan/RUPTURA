@@ -1,0 +1,263 @@
+{
+    "SimulationType": "SwingAdsorption",
+    "DisplayName": "Krishnamurthy et al. (2014), pilot VSA run06",
+    "BreakthroughIntegrator": "ROS34PW2",
+    "MixturePredictionMethod": "SCI",
+    "BoundaryCondition": "MomentumBalance",
+    "InletCondition": "Danckwerts",
+    "ConvectionScheme": "WENO3",
+    "energyBalance": true,
+    "Temperature": 298.15,
+    "InfluxTemperature": 298.15,
+    "OutletPressure": 2000.0,
+    "ColumnEntranceVelocity": 0.40619217425947723,
+    "ColumnLength": 0.867,
+    "NumberOfGridPoints": 30,
+    "ParticleDensity": 1169.5972531217074,
+    "DynamicViscosity": 1.72e-05,
+    "gasThermalConductivity": 0.21098130841121496,
+    "heatTransferGasSolid": 1000.0,
+    "heatTransferGasWall": 0.0,
+    "heatTransferWallExternal": 0.0,
+    "heatCapacitySolid": 1070.0,
+    "heatCapacityWall": 502.0,
+    "wallDensity": 7800.0,
+    "wallThermalConductivity": 16.0,
+    "Geometry": {
+        "Type": "PackedBed",
+        "ColumnVoidFraction": 0.428,
+        "ParticleDiameter": 0.0021,
+        "InternalDiameter": 0.3,
+        "OuterDiameter": 0.34
+    },
+    "Components": [
+        {
+            "Name": "Helium",
+            "CarrierGas": true,
+            "GasPhaseMolFraction": 0.0,
+            "MolecularWeight": 0.0040026,
+            "GasHeatCapacity": 20.8,
+            "AxialDispersionCoefficient": 0.001
+        },
+        {
+            "Name": "CO2",
+            "GasPhaseMolFraction": 0.15,
+            "MolecularWeight": 0.04401,
+            "GasHeatCapacity": 30.7,
+            "AxialDispersionCoefficient": 0.001,
+            "MassTransferCoefficient": 0.05516913045580362,
+            "HeatOfAdsorption": 38694.54592119076,
+            "PhysisorptionSites": [
+                {
+                    "Type": "Langmuir",
+                    "Parameters": [
+                        2.9834543392492834,
+                        {
+                            "Value": 0.0009157931473967798,
+                            "Law": "VantHoff",
+                            "Energy": 39118.95702960239,
+                            "ReferenceTemperature": 298.15
+                        }
+                    ]
+                },
+                {
+                    "Type": "Langmuir",
+                    "Parameters": [
+                        2.4558453709886625,
+                        {
+                            "Value": 1.905707115010896e-05,
+                            "Law": "VantHoff",
+                            "Energy": 38178.95702960239,
+                            "ReferenceTemperature": 298.15
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "Name": "N2",
+            "GasPhaseMolFraction": 0.85,
+            "MolecularWeight": 0.028,
+            "GasHeatCapacity": 30.7,
+            "AxialDispersionCoefficient": 0.001,
+            "MassTransferCoefficient": 56.356838309060315,
+            "HeatOfAdsorption": 18298.95618937,
+            "PhysisorptionSites": [
+                {
+                    "Type": "Langmuir",
+                    "Parameters": [
+                        5.654553293749741,
+                        {
+                            "Value": 5.959572390728354e-07,
+                            "Law": "VantHoff",
+                            "Energy": 18298.95702960239,
+                            "ReferenceTemperature": 298.15
+                        }
+                    ]
+                }
+            ]
+        }
+    ],
+    "WriteInterval": 10000000.0,
+    "NumberOfCycles": 300,
+    "CyclicSteadyState": {
+        "Tolerance": 0.001,
+        "ConsecutiveCycles": 3
+    },
+    "Columns": [
+        "A",
+        "B"
+    ],
+    "Performance": {
+        "Product": "CO2",
+        "End": "FeedEnd",
+        "Phases": [
+            "Evacuation A",
+            "Evacuation B"
+        ]
+    },
+    "SwingAdsorptionPhases": [
+        {
+            "Name": "Adsorption A, light-product pressurization B",
+            "Duration": 40.0,
+            "Columns": {
+                "A": {
+                    "FeedEnd": {
+                        "Mode": "Velocity",
+                        "Velocity": 0.40619217425947723,
+                        "Pressure": 150000.0
+                    }
+                }
+            },
+            "Connections": [
+                {
+                    "Name": "Light product",
+                    "From": "A.ProductEnd",
+                    "To": "B.ProductEnd",
+                    "Conductance": 1e-05,
+                    "CheckValve": true
+                }
+            ]
+        },
+        {
+            "Name": "Adsorption A",
+            "Duration": 20.0,
+            "Columns": {
+                "A": {
+                    "FeedEnd": {
+                        "Mode": "Velocity",
+                        "Velocity": 0.40619217425947723,
+                        "Pressure": 150000.0
+                    },
+                    "ProductEnd": {
+                        "Mode": "Pressure",
+                        "Pressure": 150000.0
+                    }
+                }
+            }
+        },
+        {
+            "Name": "Blowdown A",
+            "Duration": 150.0,
+            "Columns": {
+                "A": {
+                    "ProductEnd": {
+                        "Mode": "Pressure",
+                        "Pressure": 6744.906124236909,
+                        "PressureRamp": {
+                            "Shape": "Exponential",
+                            "TimeConstant": 25.0
+                        }
+                    }
+                }
+            }
+        },
+        {
+            "Name": "Evacuation A",
+            "Duration": 310.0,
+            "Columns": {
+                "A": {
+                    "FeedEnd": {
+                        "Mode": "Pressure",
+                        "Pressure": 2073.5630233190363,
+                        "PressureRamp": {
+                            "Shape": "Exponential",
+                            "TimeConstant": 100.0
+                        }
+                    }
+                }
+            }
+        },
+        {
+            "Name": "Adsorption B, light-product pressurization A",
+            "Duration": 40.0,
+            "Columns": {
+                "B": {
+                    "FeedEnd": {
+                        "Mode": "Velocity",
+                        "Velocity": 0.40619217425947723,
+                        "Pressure": 150000.0
+                    }
+                }
+            },
+            "Connections": [
+                {
+                    "Name": "Light product",
+                    "From": "B.ProductEnd",
+                    "To": "A.ProductEnd",
+                    "Conductance": 1e-05,
+                    "CheckValve": true
+                }
+            ]
+        },
+        {
+            "Name": "Adsorption B",
+            "Duration": 20.0,
+            "Columns": {
+                "B": {
+                    "FeedEnd": {
+                        "Mode": "Velocity",
+                        "Velocity": 0.40619217425947723,
+                        "Pressure": 150000.0
+                    },
+                    "ProductEnd": {
+                        "Mode": "Pressure",
+                        "Pressure": 150000.0
+                    }
+                }
+            }
+        },
+        {
+            "Name": "Blowdown B",
+            "Duration": 150.0,
+            "Columns": {
+                "B": {
+                    "ProductEnd": {
+                        "Mode": "Pressure",
+                        "Pressure": 6744.906124236909,
+                        "PressureRamp": {
+                            "Shape": "Exponential",
+                            "TimeConstant": 25.0
+                        }
+                    }
+                }
+            }
+        },
+        {
+            "Name": "Evacuation B",
+            "Duration": 310.0,
+            "Columns": {
+                "B": {
+                    "FeedEnd": {
+                        "Mode": "Pressure",
+                        "Pressure": 2073.5630233190363,
+                        "PressureRamp": {
+                            "Shape": "Exponential",
+                            "TimeConstant": 100.0
+                        }
+                    }
+                }
+            }
+        }
+    ]
+}

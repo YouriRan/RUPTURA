@@ -1,14 +1,16 @@
-"""TikZ drawing of the columns, buffers, valves, and compressors of a swing-adsorption input with `Columns`.
+"""Drawing of the columns, buffers, valves, and compressors of a swing-adsorption input with `Columns`.
 
     python -m ruptura.flowsheet simulation.json [phase] > flowsheet.tex
 
 draws every connection of the cycle; with a phase (its name, or its number from 1) the connections of that phase are
 black with the direction of From to To, the others gray, and the ports of the phase are at the column ends. The
 picture needs \\usepackage{tikz} only. Columns stand upright with the feed end (z = 0) at the bottom.
+flowsheet_svg draws the same picture as SVG, for a notebook or a browser.
 """
 
 from __future__ import annotations
 
+import html
 import json
 import sys
 
@@ -30,8 +32,9 @@ def _text(value):
     return "".join("\\" + character if character in "_%&#$" else character for character in str(value))
 
 
-def flowsheet_tikz(data, phase=None):
-    """The tikzpicture of the input data (a dict as read from simulation.json); see the module description."""
+def _shapes(data, phase):
+    """What the picture holds, in cm: ("column", x, name), ("buffer", x, y, name), ("pipe", points, symbol, towards +x,
+    (x, y) of the symbol, name, "active", "gray", or ""), and ("port", x, y, direction, label, both ways)."""
     data = canonicalize(data)
     columns = list(data["Columns"])
     buffers = list(data.get("Buffers", {}))
@@ -67,15 +70,8 @@ def flowsheet_tikz(data, phase=None):
     position = lambda end: (PITCH * end[0], {"FeedEnd": 0.0, "ProductEnd": HEIGHT}[end[1]]) if end[1] != "Buffer" else (
         PITCH * (end[0] + 0.5), buffer_y)
 
-    lines = [r"\begin{tikzpicture}[line cap=round, line join=round, font=\small]", SYMBOLS.rstrip("\n")]
-    for index, name in enumerate(columns):
-        x = PITCH * index
-        lines.append(rf"  \draw[thick] ({x - WIDTH / 2:.2f},0) rectangle ({x + WIDTH / 2:.2f},{HEIGHT:.2f});"
-                     rf" \node at ({x:.2f},{HEIGHT / 2:.2f}) {{{_text(name)}}};")
-    for index, name in enumerate(buffers):
-        x, y = position((index, "Buffer"))
-        lines.append(rf"  \node[draw, thick, rounded corners=0.2cm, minimum width=1.2cm, minimum height=0.8cm,"
-                     rf" anchor=south] at ({x:.2f},{y:.2f}) {{{_text(name)}}};")
+    shapes = [("column", PITCH * index, name) for index, name in enumerate(columns)]
+    shapes += [("buffer", *position((index, "Buffer")), name) for index, name in enumerate(buffers)]
 
     risers = 0
     for value in connections.values():
@@ -95,13 +91,8 @@ def flowsheet_tikz(data, phase=None):
             path, start, end = [(x0, y0), (x0, run), (x1, run), (x1, y1)], x0, x1
         symbol = ("compressor" if value.get("FlowModel", "").lower() == "compressor"
                   else "check valve" if value.get("CheckValve") else "valve")
-        style = "" if value["active"] or not phase else "[gray!60]"
-        arrow = "[->]" if value["active"] else style
-        points = " -- ".join(f"({x:.2f},{y:.2f})" for x, y in path)
-        lines.append(rf"  \draw{arrow or style} {points};")
-        lines.append(rf"  \pic{style}[xscale={1 if end >= start else -1}] at ({(start + end) / 2:.2f},{run:.2f})"
-                     rf" {{{symbol}}}; \node{style}[above=0.08cm] at ({(start + end) / 2:.2f},{run:.2f})"
-                     rf" {{\footnotesize {_text(value.get('Name', ''))}}};")
+        shapes.append(("pipe", path, symbol, end >= start, ((start + end) / 2, run), value.get("Name", ""),
+                       "active" if value["active"] else "gray" if phase else ""))
 
     # The ports of the shown phase: its own FeedEnd and ProductEnd, or those of its Columns entry for a column.
     for index, name in enumerate(columns if phase else []):
@@ -114,11 +105,93 @@ def flowsheet_tikz(data, phase=None):
             x, pressure = PITCH * index, port["Mode"].lower() == "pressure"
             label = (f"{port['Pressure'] / 1e5:g} bar" if pressure else f"{port['Velocity']:g} m/s"
                      if "Velocity" in port else f"{port['MolarFlux']:g} mol/(m$^2$ s)")
+            shapes.append(("port", x, y, direction, label, pressure))
+    return shapes
+
+
+def flowsheet_tikz(data, phase=None):
+    """The tikzpicture of the input data (a dict as read from simulation.json); see the module description."""
+    lines = [r"\begin{tikzpicture}[line cap=round, line join=round, font=\small]", SYMBOLS.rstrip("\n")]
+    for kind, *shape in _shapes(data, phase):
+        if kind == "column":
+            x, name = shape
+            lines.append(rf"  \draw[thick] ({x - WIDTH / 2:.2f},0) rectangle ({x + WIDTH / 2:.2f},{HEIGHT:.2f});"
+                         rf" \node at ({x:.2f},{HEIGHT / 2:.2f}) {{{_text(name)}}};")
+        elif kind == "buffer":
+            x, y, name = shape
+            lines.append(rf"  \node[draw, thick, rounded corners=0.2cm, minimum width=1.2cm, minimum height=0.8cm,"
+                         rf" anchor=south] at ({x:.2f},{y:.2f}) {{{_text(name)}}};")
+        elif kind == "pipe":
+            path, symbol, forward, (x, y), name, state = shape
+            style = "[gray!60]" if state == "gray" else ""
+            points = " -- ".join(f"({px:.2f},{py:.2f})" for px, py in path)
+            lines.append(rf"  \draw{'[->]' if state == 'active' else style} {points};")
+            lines.append(rf"  \pic{style}[xscale={1 if forward else -1}] at ({x:.2f},{y:.2f})"
+                         rf" {{{symbol}}}; \node{style}[above=0.08cm] at ({x:.2f},{y:.2f})"
+                         rf" {{\footnotesize {_text(name)}}};")
+        else:
+            x, y, direction, label, pressure = shape
             tip = "<->" if pressure else "<-"
             lines.append(rf"  \draw[{tip}, thick] ({x:.2f},{y:.2f}) -- ({x:.2f},{y + 0.45 * direction:.2f})"
                          rf" node[{'above' if direction > 0 else 'below'}] {{\footnotesize {label}}};")
     lines.append(r"\end{tikzpicture}")
     return "\n".join(lines) + "\n"
+
+
+def flowsheet_svg(data, phase=None, scale=40.0):
+    """The same picture as an SVG document, with scale pixels per cm."""
+    shapes = _shapes(data, phase)
+    pipes = [point for shape in shapes if shape[0] == "pipe" for point in shape[1]]
+    xs = [0.0] + [point[0] for point in pipes] + [shape[1] for shape in shapes if shape[0] in ("column", "buffer")]
+    ys = [0.0, HEIGHT] + [point[1] for point in pipes] + [shape[2] + 0.8 for shape in shapes if shape[0] == "buffer"]
+    left, top = min(xs) - 1.2, max(ys) + 1.2  # room for the columns, the ports, and their labels
+    points = lambda path: " ".join(f"{(x - left) * scale:.1f},{(top - y) * scale:.1f}" for x, y in path)
+    text = lambda x, y, label, size: (f'<text x="{(x - left) * scale:.1f}" y="{(top - y) * scale:.1f}" stroke="none"'
+                                      f' font-size="{size}" text-anchor="middle">{html.escape(str(label))}</text>')
+    box = lambda x, y, width, height, corner: (
+        f'<rect x="{(x - left) * scale:.1f}" y="{(top - y) * scale:.1f}" width="{width * scale:.1f}"'
+        f' height="{height * scale:.1f}" rx="{corner * scale:.1f}" fill="none" stroke-width="2"/>')
+    parts = []
+    for kind, *shape in shapes:
+        if kind == "column":
+            x, name = shape
+            parts.append(box(x - WIDTH / 2, HEIGHT, WIDTH, HEIGHT, 0.0) + text(x, HEIGHT / 2 - 0.12, name, 14))
+        elif kind == "buffer":
+            x, y, name = shape
+            wide = max(1.2, 0.24 * len(str(name)) + 0.3)  # as the node of the TikZ picture grows with its name
+            parts.append(box(x - wide / 2, y + 0.8, wide, 0.8, 0.2) + text(x, y + 0.28, name, 14))
+        elif kind == "pipe":
+            path, symbol, forward, (x, y), name, state = shape
+            sign = 1 if forward else -1
+            around = lambda corners: points((x + sign * dx, y + dy) for dx, dy in corners)
+            tip = ' marker-end="url(#tip)"' if state == "active" else ""
+            body = f'<polyline points="{points(path)}" fill="none"{tip}/>'
+            if symbol == "compressor":
+                body += (f'<circle cx="{(x - left) * scale:.1f}" cy="{(top - y) * scale:.1f}" r="{0.18 * scale:.1f}"'
+                         f' fill="white"/><polyline points="{around(((-0.09, -0.156), (0.18, 0.0), (-0.09, 0.156)))}"'
+                         f' fill="none"/>')
+            elif symbol == "check valve":
+                body += (f'<polygon points="{around(((-0.16, -0.1), (0.0, 0.0), (-0.16, 0.1)))}" fill="white"/>'
+                         f'<polygon points="{around(((0.16, -0.1), (0.0, 0.0), (0.16, 0.1)))}" fill="currentColor"/>')
+            else:
+                bow = around(((-0.16, -0.1), (0.16, 0.1), (0.16, -0.1), (-0.16, 0.1)))
+                body += f'<polygon points="{bow}" fill="white"/>'
+            color = "#999999" if state == "gray" else "black"
+            parts.append(f'<g color="{color}" stroke="{color}" fill="{color}">{body}'
+                         f'{text(x, y + 0.22, name, 11)}</g>')
+        else:
+            x, y, direction, label, pressure = shape
+            # The tip at the column end points into the column; a pressure port passes gas either way.
+            both = ' marker-start="url(#tip)"' if pressure else ""
+            parts.append(f'<polyline points="{points(((x, y + 0.45 * direction), (x, y)))}" fill="none"'
+                         f' stroke-width="2" marker-end="url(#tip)"{both}/>'
+                         + text(x, y + (0.6 if direction > 0 else -0.85), label, 11))
+    width, height = (max(xs) + 1.2 - left) * scale, (top - min(ys) + 1.2) * scale
+    return (f'<svg xmlns="http://www.w3.org/2000/svg" width="{width:.0f}" height="{height:.0f}" stroke="black"'
+            f' fill="black" stroke-width="1.2" font-family="sans-serif"><defs><marker id="tip" viewBox="0 0 10 10"'
+            f' refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">'
+            f'<path d="M0,0 L10,5 L0,10 z" fill="context-stroke" stroke="none"/></marker></defs>'
+            + "".join(parts) + "</svg>\n")
 
 
 if __name__ == "__main__":

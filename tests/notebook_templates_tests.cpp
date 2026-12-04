@@ -117,6 +117,19 @@ TEST(NotebookTemplates, HoldNoPaths)
   }
 }
 
+TEST(NotebookTemplates, AnOptimizationHasTheNotebookOfItsLabNotebook)
+{
+  const Notebook notebook =
+      RupturaNotebooks::defaultNotebookForSimulation(InputReader::SimulationType::SwingAdsorption, "run-6", true);
+  const std::string source = notebookSource(notebook);
+  expectValidNotebook(notebook);
+  EXPECT_NE(source.find("experiments.csv"), std::string::npos);
+  EXPECT_NE(source.find("pareto_front"), std::string::npos);
+  EXPECT_NE(source.find("Path.cwd()"), std::string::npos);
+  EXPECT_EQ(source.find(RUPTURA_SOURCE_DIR), std::string::npos);
+  EXPECT_EQ(source.find("BreakthroughPlotly"), std::string::npos);
+}
+
 TEST(NotebookTemplates, MapsSwingAdsorptionToBreakthroughTemplate)
 {
   EXPECT_EQ(RupturaNotebooks::defaultNotebookForSimulation(InputReader::SimulationType::SwingAdsorption, "run"),

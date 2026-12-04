@@ -17,6 +17,10 @@ error for SwingAdsorption).
 - `GasPhaseMolFractions`: optional object `{component name: mole fraction}`, the feed of this phase
   (gas only); components not listed are absent from it; omitted = the `GasPhaseMolFraction` values
   of `Components`.
+- `LiquidPhaseConcentrations`: optional object `{component name: concentration [mol/m3]}`, the feed of this phase
+  (liquid only); components not listed are absent from it, so `{"Solute": 0.0}` washes with the solvent; omitted =
+  the `LiquidPhaseConcentration` values of `Components`. Use it for a pulse followed by elution, or for feed and
+  wash cycles.
 - `ColumnEntranceVelocity`: optional [m/s]; omitted = the base value.
 - `FlowDirection`: optional `"Forward"` (feed at z = 0) or `"Reverse"` (feed at z = L, e.g. a
   counter-current purge); omitted = the root `FlowDirection`.
@@ -63,6 +67,26 @@ and the gas is rescaled to it at its composition.
   before `NumberOfCycles`, which it needs (at least 2, the largest number of cycles), once that many
   cycles in a row end within the relative `Tolerance` of the cycle before, in the state, the amounts
   in the column, and the streams; `cycles.data` lists these changes per cycle.
+
+## Performance and optimization
+
+- `"Performance": {"Product": "H2"}` (root, optional) reports the purity, recovery, productivity
+  [mol/(kg s) of all adsorbent], heat, and work [J per mole of product] of the last cycle at the end
+  of the run. The product is what left at `"End"` (`"ProductEnd"`, default, or `"FeedEnd"`) in the
+  phases listed in `"Phases"` (default all); a single column takes the gas that enters at z = L from
+  it, `Columns` pass it to each other. The recovery is the product over what entered at z = 0.
+- `{"Value": 60.0, "Optimize": [15.0, 300.0]}` in place of any number marks a parameter to optimize
+  between these bounds (`"Log"` as a third entry: logarithmic scale). Marks with the same `"Name"`
+  are one variable and need the same `Value` and `Optimize`; use it for a pressure or duration that
+  several phases set. Without `Optimization` the input runs at the `Value`s.
+- `"Optimization": {"Objectives": ["Productivity", "Recovery"], "Constraint": {"Purity": 0.999},
+  "Rounds": 15, "BatchSize": 8, "StartSize": 16, "Workers": 8, "Seed": 2026}` (root) makes the run a
+  campaign over the marked parameters; it needs `Performance` and at least one mark. Objectives and
+  the optional constraint are two and one of `Purity`, `Recovery`, `Productivity` (maximized, or at
+  least the bound) and `Heat`, `Work` (minimized, or at most the bound). Output: `experiments.csv`
+  (one row per experiment: setup, status, performance) and `round_<r>/experiment_<n>/` with the
+  input and output of each experiment. Give every experiment a `CyclicSteadyState` to compare
+  cycles at their steady state.
 
 ## Balances in phases.data
 

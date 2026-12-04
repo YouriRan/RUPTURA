@@ -1,0 +1,18 @@
+{
+  "runs": [
+    "haghpanah_2013/adiabatic_breakthrough_Upwind_N120",
+    "haghpanah_2013/adiabatic_breakthrough_TVD_N120",
+    "haghpanah_2013/adiabatic_breakthrough_WENO5_N120",
+    "haghpanah_2013/vsa_base_case_WENO5_N120",
+    "haghpanah_2013/vsa_base_case_WENO5_N30",
+    "haghpanah_2013/vsa_base_case_WENO5_N30_CO2_rate_x0.33",
+    "haghpanah_2013/vsa_base_case_WENO5_N30_CO2_rate_x3",
+    "haghpanah_2013/vsa_base_case_WENO5_N120_steady_cycle_profiles",
+    "krishnamurthy_2014/breakthrough_adsorption_WENO3_N30",
+    "krishnamurthy_2014/breakthrough_adsorption_WENO3_N60",
+    "krishnamurthy_2014/breakthrough_desorption_WENO3_N30",
+    "krishnamurthy_2014/vsa_run01_one_column_WENO3_N30",
+    "krishnamurthy_2014/vsa_run06_two_columns_WENO3_N30",
+    "krishnamurthy_2014/vsa_run07_two_columns_WENO3_N30"
+  ]
+}

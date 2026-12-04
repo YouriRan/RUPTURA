@@ -152,6 +152,25 @@ void precompute(ColumnData& column, const ColumnStateViews& views, Timing& timin
             column.fluidPhase == Column::FluidPhase::Gas ? MixturePrediction::DrivingForceInput::MoleFraction
                                                                  : MixturePrediction::DrivingForceInput::Concentration,
             views.concentration, column.pH);
+        if (column.filmResistance)
+        {
+          // The particle takes up from the fluid behind its film: its loading, or that of its outermost radial cell.
+          const size_t block = views.physisorption.size();
+          ::computeFilmSurfaceEquilibrium(
+              column.physisorptionMixtures, column.numberOfGridPoints, column.numberOfComponents,
+              column.numberOfAdsorbents, column.fractionOfAdsorbent, column.hasAdsorbentOfType,
+              column.maxIsothermTerms, column.iastPerformance, column.idealGasMolFractions,
+              column.adsorbedMolFractions, column.numberOfMolecules, column.totalPressure,
+              column.equilibriumPhysisorption, column.cachedPressure, column.cachedGrandPotential, column.moleFraction,
+              views.solidTemperature,
+              column.fluidPhase == Column::FluidPhase::Gas ? MixturePrediction::DrivingForceInput::MoleFraction
+                                                           : MixturePrediction::DrivingForceInput::Concentration,
+              views.concentration, column.pH, column.filmMassTransferCoefficient, column.filmUptakeCoefficient,
+              column.numberOfShells == 0 ? std::span<const double>(views.physisorption)
+                                         : std::span<const double>(views.shellLoading)
+                                               .subspan((column.numberOfShells - 1) * block, block),
+              column.filmSurfaceConcentration, column.filmSurfaceMoleFraction, column.filmSurfacePressure);
+        }
         ::computeChemisorptionEquilibriumLoadings(
             column.chemisorptionMixtures, column.numberOfGridPoints, column.numberOfComponents,
             column.numberOfAdsorbents, column.fractionOfAdsorbent, column.hasAdsorbentOfType,

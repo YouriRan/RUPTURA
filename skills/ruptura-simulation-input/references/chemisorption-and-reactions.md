@@ -58,6 +58,15 @@ force of physisorption by surface diffusion in a spherical particle, with
 D_s / R^2 = MassTransferCoefficient / 15; not with `Reactions` or CVODE KLU. Leave it out unless
 asked.
 
+`"FilmMassTransferCoefficient": {"<component name>": k_f}` in the same block (with `"Model"` `"LDF"`,
+the default, or `"HSDM"`) puts a fluid film of coefficient k_f [m/s, > 0] in front of the particle
+for the components it names: the particle then takes up from the fluid behind the film, whose
+concentration c_s follows from k_f (c - c_s) = rho_p (R/3) dq/dt. Use it when the source gives a
+film (external) mass-transfer coefficient next to the surface diffusivity or the particle LDF
+coefficient; do not also fold the film into `MassTransferCoefficient`. Packed beds only; not for the
+carrier gas, with `Reactions`, or with `MPD`. A film in front of chemisorption sites is the key of
+the same name in their `RateEquationParameters`.
+
 ## Reactions
 
 Root `"Reactions"` array; each reaction:

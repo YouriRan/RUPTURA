@@ -5,6 +5,7 @@
 #include <limits>
 #include <optional>
 #include <string>
+#include <string_view>
 #include <vector>
 
 #include "component.h"
@@ -24,8 +25,9 @@ struct InputReader
    * \brief Constructs an InputReader and parses the given input file.
    *
    * \param fileName The name of the input file to parse.
+   * \param withoutProgressLines Sets quiet.
    */
-  InputReader(const std::string fileName);
+  InputReader(const std::string fileName, bool withoutProgressLines = false);
 
   /**
    * \brief Enumerates the types of simulations supported.
@@ -126,6 +128,8 @@ struct InputReader
     double duration{0.0};                     ///< Phase duration in s.
     /// Phase feed mole fractions per component (normalized); empty means the Components feed.
     std::vector<double> gasPhaseMolFractions{};
+    /// Phase feed concentrations per component in mol/m^3 (liquid); empty means the Components feed.
+    std::vector<double> liquidPhaseConcentrations{};
     std::optional<double> columnEntranceVelocity;  ///< Phase inlet (interstitial) velocity in m/s.
     std::optional<size_t> flowDirection;           ///< Phase flow direction (0 Forward, 1 Reverse); default the column's.
     /// Mole fractions of the gas that flows back in at z = L in a forward phase (normalized); empty: the gas of the
@@ -292,6 +296,53 @@ struct InputReader
   /// state, gas taken from a phase, and MomentumBalance.
   bool streamAmounts{false};
 
+  /// What SwingAdsorption::performance reports of a cycle, in this order; Heat and Work are per mole of product.
+  static constexpr std::array<std::string_view, 5> performanceNames{"Purity", "Recovery", "Productivity", "Heat",
+                                                                    "Work"};
+  /**
+   * \brief The product of a swing cycle (Performance): the component, the end at which it leaves, and the phases in
+   *        which it does.
+   */
+  struct Performance
+  {
+    std::optional<size_t> product;      ///< Component index; none: the input has no Performance.
+    size_t end{1};                      ///< 0 = z = 0 (FeedEnd), 1 = z = L (ProductEnd).
+    std::vector<std::string> phases{};  ///< Names of the phases in which the product leaves; empty: all phases.
+  };
+  Performance performance;
+  /**
+   * \brief A parameter of the input that an optimization varies, written {"Value": v, "Optimize": [lower, upper]} in
+   *        place of its number, with "Log" as a third entry of Optimize for a logarithmic scale. Parameters with the
+   *        same "Name" are one variable, such as a pressure that several phases set.
+   */
+  struct OptimizationVariable
+  {
+    std::string name;                ///< The Name, or the path of the parameter.
+    std::vector<std::string> paths;  ///< JSON pointers of the parameters in the input document, such as /ColumnLength.
+    double value{0.0};  ///< The Value, that of a run without the optimization and of the first experiment.
+    double lower{0.0};
+    double upper{0.0};
+    bool logarithmic{false};
+  };
+  std::vector<OptimizationVariable> optimizationVariables;
+  /**
+   * \brief A campaign of swing runs over the optimizationVariables (Optimization): two entries of performanceNames as
+   *        objectives and at most one as a constraint with its target.
+   */
+  struct Optimization
+  {
+    std::array<size_t, 2> objectives{2, 1};
+    std::optional<size_t> constraint;
+    double constraintTarget{0.0};
+    size_t rounds{15};      ///< Batches after the start.
+    size_t batchSize{8};    ///< Experiments of a batch.
+    size_t startSize{16};   ///< Experiments of the start: the Values and space-filling setups.
+    size_t workers{8};      ///< Experiments that run at the same time.
+    size_t seed{2026};
+  };
+  std::optional<Optimization> optimization;
+  /// No progress lines on the standard output: set by a campaign for its experiments, which run side by side.
+  bool quiet{false};
   std::optional<std::string> readColumnFile;  ///< Optional JSON file used to initialize column state.
   /// A ReadColumnFile run starts at t = 0 with new output files, instead of going on from the time of the state.
   bool resetClock{false};

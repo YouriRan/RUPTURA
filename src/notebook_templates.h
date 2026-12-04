@@ -22,8 +22,11 @@ enum class WriteResult
 Notebook defaultMixturePredictionNotebook(std::string_view runId);
 Notebook defaultBreakthroughNotebook(std::string_view runId);
 Notebook defaultFittingNotebook(std::string_view runId);
+/// The notebook of an input with Optimization: its lab notebook, Pareto front, hypervolume, and setups.
+Notebook defaultOptimizationNotebook(std::string_view runId);
 /// The notebook of a SwingAdsorption run is that of a Breakthrough run.
-Notebook defaultNotebookForSimulation(InputReader::SimulationType simulationType, std::string_view runId);
+Notebook defaultNotebookForSimulation(InputReader::SimulationType simulationType, std::string_view runId,
+                                      bool optimization = false);
 WriteResult writeDefaultNotebook(const std::filesystem::path& notebookPath, InputReader::SimulationType simulationType,
-                                 std::string_view runId);
+                                 std::string_view runId, bool optimization = false);
 }  // namespace RupturaNotebooks

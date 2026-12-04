@@ -528,6 +528,7 @@ void Column::initialize()
 void Column::computeAdsorbentBlends()
 {
   const size_t componentBlockSize = (numberOfGridPoints + 1) * numberOfComponents;
+  filmResistance = false;
   for (size_t grid = 0; grid < numberOfGridPoints + 1; ++grid)
   {
     const size_t base = grid * numberOfAdsorbents;
@@ -563,6 +564,7 @@ void Column::computeAdsorbentBlends()
     {
       const size_t index = grid * numberOfComponents + comp;
       massTransferCoefficient[index] = 0.0;
+      filmMassTransferCoefficient[index] = 0.0;
       molecularDispersionCoefficient[index] = 0.0;
       heatOfAdsorption[index] = 0.0;
       for (size_t ads = 0; ads < numberOfAdsorbents; ++ads)
@@ -570,9 +572,20 @@ void Column::computeAdsorbentBlends()
         const double fraction = fractionOfAdsorbent[base + ads];
         const Component& component = physisorptionMixtures[ads].components[comp];
         massTransferCoefficient[index] += fraction * component.massTransferCoefficient;
+        filmMassTransferCoefficient[index] += fraction * component.filmMassTransferCoefficient;
         molecularDispersionCoefficient[index] += fraction * component.axialDispersionCoefficient;
         heatOfAdsorption[index] += fraction * component.heatOfAdsorption;
       }
+      // The particle takes up rho_p (V/A) dq/dt per surface area, with V/A = R/3 the inverse of the area per solid
+      // volume; dq/dt is k (q_s - q), or with radial cells (k/5) 2 N (q_s - q_N) (computeDerivatives).
+      const double uptakeRate = numberOfShells == 0 ? massTransferCoefficient[index]
+                                                    : 0.4 * static_cast<double>(numberOfShells) *
+                                                          massTransferCoefficient[index];
+      filmUptakeCoefficient[index] =
+          solidFluidContactArea[grid] > 0.0 ? poreLoadingConversion[grid] * uptakeRate / solidFluidContactArea[grid]
+                                            : 0.0;
+      filmResistance =
+          filmResistance || (filmMassTransferCoefficient[index] > 0.0 && filmUptakeCoefficient[index] > 0.0);
       // updateVelocityAndPressure applies the dispersion law; until then the dispersion is its molecular part.
       axialDispersionCoefficient[index] = molecularDispersionCoefficient[index];
       for (size_t site = 0; site < maxChemisorptionSites; ++site)
@@ -589,6 +602,12 @@ void Column::computeAdsorbentBlends()
         heatOfChemisorption[site * componentBlockSize + index] = heat;
       }
     }
+  }
+  if (filmResistance)
+  {
+    filmSurfaceConcentration.assign(componentBlockSize, 0.0);
+    filmSurfaceMoleFraction.assign(componentBlockSize, 0.0);
+    filmSurfacePressure.assign(numberOfGridPoints + 1, 0.0);
   }
 }
 

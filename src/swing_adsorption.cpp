@@ -79,7 +79,8 @@ SwingAdsorption::SwingAdsorption(const InputReader& inputReader)
       phasesPerCycle(inputReader.swingAdsorptionPhases.size() / inputReader.numberOfCycles /
                      std::max<size_t>(1, inputReader.columnNames.size())),
       steadyStateTolerance(inputReader.cyclicSteadyStateTolerance),
-      steadyStateCycles(inputReader.cyclicSteadyStateCycles)
+      steadyStateCycles(inputReader.cyclicSteadyStateCycles),
+      performanceSpec(inputReader.performance)
 {
   if (inputReader.swingAdsorptionPhases.empty())
   {
@@ -136,7 +137,8 @@ SwingAdsorption::SwingAdsorption(const InputReader& inputReader)
                                 phase.jacketTemperature.value_or(temperature),
                                 phase.jacketHeatTransfer.value_or(inputReader.heatTransferWallExternal),
                                 phase.coolantMassFlowRate.value_or(inputReader.coolantMassFlowRate),
-                                phase.connections});
+                                phase.connections,
+                                phase.liquidPhaseConcentrations});
   }
 }
 
@@ -160,10 +162,11 @@ void SwingAdsorption::run()
   std::vector<std::ofstream> phaseStreams;
   for (size_t bed = 0; bed < numberOfBeds; ++bed)
   {
+    beds[bed]->outputPrefix = outputDirectory;
     if (!columnNames.empty())
     {
-      std::filesystem::create_directories(columnNames[bed]);
-      beds[bed]->outputPrefix = columnNames[bed] + "/";
+      beds[bed]->outputPrefix += columnNames[bed] + "/";
+      std::filesystem::create_directories(beds[bed]->outputPrefix);
     }
     const std::string fileName = beds[bed]->outputPrefix + "phases.data";
     const bool appendPhases = breakthrough.appendOutput && std::filesystem::exists(fileName);
@@ -198,8 +201,8 @@ void SwingAdsorption::run()
   std::ofstream bufferStream;
   if (!columnNames.empty())
   {
-    connectionStream.open("connections.data");
-    bufferStream.open("buffers.data");
+    connectionStream.open(outputDirectory + "connections.data");
+    bufferStream.open(outputDirectory + "buffers.data");
     std::print(connectionStream,
                "# One line per phase and connection\n# column 1: Phase start time [s]\n"
                "# column 2: Phase end time [s]\n"
@@ -218,8 +221,8 @@ void SwingAdsorption::run()
   std::ofstream cycleStream;
   if (steadyStateTolerance > 0.0)
   {
-    const bool appendCycles = breakthrough.appendOutput && std::filesystem::exists("cycles.data");
-    cycleStream.open("cycles.data", appendCycles ? std::ios_base::app : std::ios_base::trunc);
+    const bool appendCycles = breakthrough.appendOutput && std::filesystem::exists(outputDirectory + "cycles.data");
+    cycleStream.open(outputDirectory + "cycles.data", appendCycles ? std::ios_base::app : std::ios_base::trunc);
     if (!appendCycles)
     {
       std::print(cycleStream,
@@ -233,6 +236,7 @@ void SwingAdsorption::run()
   std::vector<std::vector<double>> previousState(numberOfBeds);
   std::vector<double> previousAmount;
   size_t steadyCycles = 0;
+  steadyStateReached = false;
   // The mean gas that left each column in each phase of the cycle the last time it ran, for phases that take it.
   std::vector<std::vector<std::vector<double>>> products(numberOfBeds,
                                                          std::vector<std::vector<double>>(phasesPerCycle));
@@ -305,7 +309,11 @@ void SwingAdsorption::run()
     std::vector<double> feed(column.concentration.begin(), column.concentration.begin() + static_cast<std::ptrdiff_t>(n));
     if (column.fluidPhase == decltype(column.fluidPhase)::Liquid)
     {
-      for (size_t comp = 0; comp < n; ++comp) feed[comp] = column.components[comp].inletLiquidConcentration;
+      for (size_t comp = 0; comp < n; ++comp)
+      {
+        feed[comp] = stage.concentrations.empty() ? column.components[comp].inletLiquidConcentration
+                                                  : stage.concentrations[comp];
+      }
     }
     else if (column.inletPressure > 0.0)
     {
@@ -697,19 +705,22 @@ void SwingAdsorption::run()
         // The switched boundary conditions start a new transient, which ROS34PW2 starts with a small step.
         if (simulation.integrationScheme == BreakthroughIntegrationScheme::ROS34PW2) simulation.ros34pw2.reinitialize();
         const bool reverse = bedStage.flowDirection == Column::FlowDirection::Reverse;
-        std::print(
-            "\nSwing phase {}: {} (T={} K, inlet pressure={} Pa, inlet velocity={} m/s, duration={} s{}{}{}{}{})\n",
-            stageIndex + 1, bedStage.name, bedStage.temperature, bedStage.pressure, column.columnEntranceVelocity,
-            bedStage.duration, reverse && !bedStage.closedEnd ? ", reverse flow" : "",
-            !bedStage.closedEnd ? ""
-            : reverse           ? ", closed at z = 0"
-                                : ", closed at z = L",
-            bedStage.rampShape == Column::PressureRamp::Shape::None ? "" : ", pressure ramp",
-            column.boundaryCondition != Column::BoundaryCondition::MomentumBalance
-                ? ""
-                : std::format(", ports {} at z = 0 and {} at z = L", portModeNames[bedStage.ports[0].mode],
-                              portModeNames[bedStage.ports[1].mode]),
-            columnNames.empty() ? "" : ", column " + columnNames[bed]);
+        if (!breakthrough.quiet)
+        {
+          std::print(
+              "\nSwing phase {}: {} (T={} K, inlet pressure={} Pa, inlet velocity={} m/s, duration={} s{}{}{}{}{})\n",
+              stageIndex + 1, bedStage.name, bedStage.temperature, bedStage.pressure, column.columnEntranceVelocity,
+              bedStage.duration, reverse && !bedStage.closedEnd ? ", reverse flow" : "",
+              !bedStage.closedEnd ? ""
+              : reverse           ? ", closed at z = 0"
+                                  : ", closed at z = L",
+              bedStage.rampShape == Column::PressureRamp::Shape::None ? "" : ", pressure ramp",
+              column.boundaryCondition != Column::BoundaryCondition::MomentumBalance
+                  ? ""
+                  : std::format(", ports {} at z = 0 and {} at z = L", portModeNames[bedStage.ports[0].mode],
+                                portModeNames[bedStage.ports[1].mode]),
+              columnNames.empty() ? "" : ", column " + columnNames[bed]);
+        }
         records.push_back({.name = bedStage.name,
                            .startTime = simulation.time,
                            .gasAtStart = column.gasInventory(),
@@ -776,8 +787,11 @@ void SwingAdsorption::run()
                           "StopCriterion held (TimeoutPolicy Error)\n",
                           stage.name, stage.duration));
         }
-        std::print("    Stop criterion {} at t = {:6.5f} [s]\n", stopped ? "met" : "not met within the Duration",
-                   breakthrough.time);
+        if (!breakthrough.quiet)
+        {
+          std::print("    Stop criterion {} at t = {:6.5f} [s]\n", stopped ? "met" : "not met within the Duration",
+                     breakthrough.time);
+        }
       }
 
       for (size_t bed = 0; bed < numberOfBeds; ++bed)
@@ -942,7 +956,11 @@ void SwingAdsorption::run()
       steadyCycles = std::max({stateChange, amountChange, streamChange}) <= steadyStateTolerance ? steadyCycles + 1 : 0;
       if (steadyCycles >= steadyStateCycles)
       {
-        std::print("\nCyclic steady state after {} cycles (tolerance {})\n", cycle + 1, steadyStateTolerance);
+        steadyStateReached = true;
+        if (!breakthrough.quiet)
+        {
+          std::print("\nCyclic steady state after {} cycles (tolerance {})\n", cycle + 1, steadyStateTolerance);
+        }
         break;
       }
     }
@@ -954,6 +972,7 @@ void SwingAdsorption::run()
     throw;
   }
 
+  if (breakthrough.quiet) return;
   std::print("Final time: {:6.5f} [s]\n\n", breakthrough.time);
   timings.print();
   for (Breakthrough* bed : beds)
@@ -961,6 +980,68 @@ void SwingAdsorption::run()
     if (bed->integrationScheme == BreakthroughIntegrationScheme::CVODE) bed->cvode.printStatistics();
     if (bed->integrationScheme == BreakthroughIntegrationScheme::ROS34PW2) bed->ros34pw2.printStatistics();
   }
+  if (performanceSpec.product.has_value() && phaseRecords.size() >= phasesPerCycle * numberOfBeds)
+  {
+    const std::array<double, 5> values = performance();
+    std::print("\nPerformance of the last cycle: purity {:.6f}, recovery {:.6f}, productivity {:.6e} [mol/(kg s)], "
+               "heat {:.6e} [J/mol], work {:.6e} [J/mol]\n",
+               values[0], values[1], values[2], values[3], values[4]);
+  }
+}
+
+std::array<double, 5> SwingAdsorption::performance() const
+{
+  const Column& column = breakthrough.column;
+  const size_t n = column.numberOfComponents;
+  const size_t numberOfBeds = otherColumns.size() + 1;
+  const size_t recordsPerCycle = phasesPerCycle * numberOfBeds;
+  if (!performanceSpec.product.has_value() || phaseRecords.size() < recordsPerCycle)
+  {
+    throw std::runtime_error("Error: the performance of a cycle needs Performance in the input and a finished cycle\n");
+  }
+  const size_t product = *performanceSpec.product;
+  const size_t left = (2 * performanceSpec.end + 1) * n;  // stream amounts: entered and left at z = 0, then at z = L
+  const size_t entered = 2 * performanceSpec.end * n;
+  const bool productEnd = performanceSpec.end == 1;
+
+  std::vector<double> out(n, 0.0);
+  double fed = 0.0;
+  double used = 0.0;
+  double heat = 0.0;
+  double work = 0.0;
+  for (auto record = phaseRecords.end() - static_cast<std::ptrdiff_t>(recordsPerCycle); record != phaseRecords.end();
+       ++record)
+  {
+    const std::vector<double>& streams = record->streamAmounts;
+    // shortcut: gas that a connection brings to a feed end counts as feed; tell the two apart when a cycle has one.
+    fed += streams[product];
+    heat += std::max(record->wallHeat, 0.0);
+    work += record->exhaustWork;
+    if (productEnd && numberOfBeds == 1) used += streams[entered + product];
+    const std::string_view name = std::string_view{record->name}.substr(0, record->name.find(" (cycle "));
+    const std::vector<std::string>& phases = performanceSpec.phases;
+    if (!phases.empty() && std::ranges::find(phases, name) == phases.end()) continue;
+    for (size_t comp = 0; comp < n; ++comp)
+    {
+      out[comp] += streams[left + comp] - (productEnd && numberOfBeds > 1 ? streams[entered + comp] : 0.0);
+    }
+  }
+
+  // The adsorbent of a column per unit cross-section, as Column::adsorbedInventory weighs the loadings.
+  double adsorbent = 0.0;
+  for (size_t grid = 1; grid <= column.numberOfGridPoints; ++grid)
+  {
+    adsorbent += column.loadingPrefactor[grid] * column.totalVoidFraction[grid] *
+                 gridSpacing(column.columnDistances, grid);
+  }
+  const double total = std::reduce(out.begin(), out.end());
+  const double net = out[product] - used;
+  const double cycleTime = phaseRecords.back().endTime - phaseRecords[phaseRecords.size() - recordsPerCycle].startTime;
+  // A cycle without product pays an infinite price for the energy that it takes, and none where it takes none.
+  const auto perProduct = [net](double energy)
+  { return energy == 0.0 ? 0.0 : net > 0.0 ? energy / net : std::numeric_limits<double>::infinity(); };
+  return {total > 0.0 ? out[product] / total : 0.0, fed > 0.0 ? net / fed : 0.0,
+          net / (adsorbent * static_cast<double>(numberOfBeds) * cycleTime), perProduct(heat), perProduct(work)};
 }
 
 void SwingAdsorption::print() const

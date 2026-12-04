@@ -1,0 +1,18 @@
+{
+  "source_pdf_sha256": "b4d9e1c2b19fbe00d03d8703734cb465608975ec703cc01bb926fe5f9dbc906f",
+  "source_image": "Figure 4, PDF image object 74, 905x632 px",
+  "x_calibration": [
+    89,
+    0,
+    382,
+    6000
+  ],
+  "y_calibration": [
+    550,
+    0,
+    296,
+    0.16
+  ],
+  "scope": "18 selected open-circle outlet markers. Manual pixel readings, approximate. Full trace digitization including thermocouples and cyclic profiles is pending.",
+  "source_measurement_uncertainty": "Not replaced by the digitization estimates."
+}

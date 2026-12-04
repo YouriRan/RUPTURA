@@ -326,19 +326,22 @@ void initializeCVODE(CVODE& integrator, Column& column, double startTime)
     if (flag != CV_SUCCESS) throw std::runtime_error("CVodeSetMaxStep failed");
   }
 
-  std::print("CVODE: {} solver, rtol {:.3e}, atol {:.3e} [mol/m^3] / {:.3e} [mol/kg] / {:.3e} [K], max step {}\n",
-             integrator.linearSolverType == CVODE::LinearSolverType::SPGMR
-                 ? std::format("SPGMR (matrix-free, Krylov dim {}{})", integrator.krylovDimension,
-                               integrator.preconditionerType == CVODE::PreconditionerType::SorptionJacobian
-                                   ? ", sorption-Jacobian preconditioner"
-                                   : "")
-                 : std::string(integrator.linearSolverType == CVODE::LinearSolverType::KLU
-                                   ? "KLU (sparse direct, sorption Jacobian)"
-                                   : "dense"),
-             integrator.relativeTolerance, integrator.absoluteToleranceConcentration,
-             integrator.absoluteToleranceLoading, integrator.absoluteToleranceTemperature,
-             integrator.appliedMaximumTimeStep > 0.0 ? std::format("{:.3e} s", integrator.appliedMaximumTimeStep)
-                                                     : std::string("unlimited"));
+  if (!integrator.quiet)
+  {
+    std::print("CVODE: {} solver, rtol {:.3e}, atol {:.3e} [mol/m^3] / {:.3e} [mol/kg] / {:.3e} [K], max step {}\n",
+               integrator.linearSolverType == CVODE::LinearSolverType::SPGMR
+                   ? std::format("SPGMR (matrix-free, Krylov dim {}{})", integrator.krylovDimension,
+                                 integrator.preconditionerType == CVODE::PreconditionerType::SorptionJacobian
+                                     ? ", sorption-Jacobian preconditioner"
+                                     : "")
+                   : std::string(integrator.linearSolverType == CVODE::LinearSolverType::KLU
+                                     ? "KLU (sparse direct, sorption Jacobian)"
+                                     : "dense"),
+               integrator.relativeTolerance, integrator.absoluteToleranceConcentration,
+               integrator.absoluteToleranceLoading, integrator.absoluteToleranceTemperature,
+               integrator.appliedMaximumTimeStep > 0.0 ? std::format("{:.3e} s", integrator.appliedMaximumTimeStep)
+                                                       : std::string("unlimited"));
+  }
 
   integrator.solver = SUNNonlinSol_Newton(integrator.stateVector, integrator.sunContext);
   flag = CVodeSetNonlinearSolver(integrator.cvodeMem, integrator.solver);

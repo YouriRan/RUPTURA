@@ -1,0 +1,444 @@
+{
+  "SimulationType": "Breakthrough",
+  "DisplayName": "Ahn et al. (2012) - layered bed of activated carbon and zeolite 5A (7:3) for coal gas",
+  "BreakthroughIntegrator": "ROS34PW2",
+  "MixturePredictionMethod": "SCI",
+  "BoundaryCondition": "InletPressureInletVelocity",
+  "InletCondition": "Danckwerts",
+  "energyBalance": true,
+  "NumberOfGridPoints": 100,
+  "Temperature": 298.05,
+  "InfluxTemperature": 298.05,
+  "ColumnEntranceVelocity": 0.031714148722003295,
+  "ColumnLength": 1.0,
+  "ColumnVoidFraction": 0.433,
+  "ParticleDensity": 850.0,
+  "ParticleDiameter": 0.002275,
+  "DynamicViscosity": 1.5e-05,
+  "gasThermalConductivity": 0.06,
+  "heatTransferGasSolid": 500.0,
+  "heatTransferGasWall": 65.0,
+  "heatTransferWallExternal": 14.2,
+  "heatCapacitySolid": 995.9458105355453,
+  "heatCapacityWall": 502.08000000000004,
+  "wallDensity": 7830.0,
+  "Geometry": {
+    "Type": "PackedBed",
+    "ColumnVoidFraction": 0.433,
+    "ParticleDiameter": 0.002275,
+    "InternalDiameter": 0.035,
+    "OuterDiameter": 0.04034
+  },
+  "Adsorbents": [
+    {
+      "Name": "activated-carbon",
+      "AdsorbentLength": 0.7,
+      "ColumnVoidFraction": 0.433,
+      "ParticleDensity": 850.0,
+      "ParticleDiameter": 0.002275,
+      "ComponentParameters": {
+        "H2": {
+          "MassTransferCoefficient": 0.7,
+          "AxialDispersionCoefficient": 2.268748778947195e-05,
+          "HeatOfAdsorption": 12049.92,
+          "PhysisorptionSites": [
+            {
+              "Type": "Langmuir",
+              "Parameters": [
+                {
+                  "Value": 10.68185,
+                  "Law": "Linear",
+                  "Slope": -0.021,
+                  "ReferenceTemperature": 298.15
+                },
+                {
+                  "Value": 6.248e-10,
+                  "Law": "VantHoff",
+                  "Energy": 10218.474557710331
+                }
+              ]
+            },
+            {
+              "Type": "Langmuir",
+              "Parameters": [
+                {
+                  "Value": 1000000.0,
+                  "Law": "Linear",
+                  "Slope": -3354.01643468053,
+                  "ReferenceTemperature": 298.15
+                },
+                2.9044137989731126e-13
+              ]
+            }
+          ]
+        },
+        "CH4": {
+          "MassTransferCoefficient": 0.195,
+          "AxialDispersionCoefficient": 2.268748778947195e-05,
+          "HeatOfAdsorption": 17949.36,
+          "PhysisorptionSites": [
+            {
+              "Type": "Langmuir",
+              "Parameters": [
+                {
+                  "Value": 7.1009885,
+                  "Law": "Linear",
+                  "Slope": -0.05621,
+                  "ReferenceTemperature": 298.15
+                },
+                {
+                  "Value": 3.4780000000000004e-08,
+                  "Law": "VantHoff",
+                  "Energy": 9636.462174439604
+                }
+              ]
+            },
+            {
+              "Type": "Langmuir",
+              "Parameters": [
+                {
+                  "Value": 1000000.0,
+                  "Law": "Linear",
+                  "Slope": -3354.01643468053,
+                  "ReferenceTemperature": 298.15
+                },
+                2.9044137989731126e-13
+              ]
+            }
+          ]
+        },
+        "CO": {
+          "MassTransferCoefficient": 0.15,
+          "AxialDispersionCoefficient": 2.268748778947195e-05,
+          "HeatOfAdsorption": 17991.2,
+          "PhysisorptionSites": [
+            {
+              "Type": "Langmuir",
+              "Parameters": [
+                {
+                  "Value": 6.8018320000000045,
+                  "Law": "Linear",
+                  "Slope": -0.09072,
+                  "ReferenceTemperature": 298.15
+                },
+                {
+                  "Value": 2.311e-09,
+                  "Law": "VantHoff",
+                  "Energy": 14558.624044386323
+                }
+              ]
+            },
+            {
+              "Type": "Langmuir",
+              "Parameters": [
+                {
+                  "Value": 1000000.0,
+                  "Law": "Linear",
+                  "Slope": -3354.01643468053,
+                  "ReferenceTemperature": 298.15
+                },
+                2.9044137989731126e-13
+              ]
+            }
+          ]
+        },
+        "N2": {
+          "MassTransferCoefficient": 0.261,
+          "AxialDispersionCoefficient": 2.268748778947195e-05,
+          "HeatOfAdsorption": 6945.4400000000005,
+          "PhysisorptionSites": [
+            {
+              "Type": "Langmuir",
+              "Parameters": [
+                {
+                  "Value": 1.4264504999999998,
+                  "Law": "Linear",
+                  "Slope": -0.00073,
+                  "ReferenceTemperature": 298.15
+                },
+                {
+                  "Value": 5.45e-07,
+                  "Law": "VantHoff",
+                  "Energy": 2710.514813517956
+                }
+              ]
+            },
+            {
+              "Type": "Langmuir",
+              "Parameters": [
+                {
+                  "Value": 1000000.0,
+                  "Law": "Linear",
+                  "Slope": -3354.01643468053,
+                  "ReferenceTemperature": 298.15
+                },
+                2.9044137989731126e-13
+              ]
+            }
+          ]
+        },
+        "CO2": {
+          "MassTransferCoefficient": 0.0355,
+          "AxialDispersionCoefficient": 2.268748778947195e-05,
+          "HeatOfAdsorption": 21924.16,
+          "PhysisorptionSites": [
+            {
+              "Type": "Langmuir",
+              "Parameters": [
+                {
+                  "Value": 7.9268,
+                  "Law": "Linear",
+                  "Slope": -0.07,
+                  "ReferenceTemperature": 298.15
+                },
+                {
+                  "Value": 1e-07,
+                  "Law": "VantHoff",
+                  "Energy": 8563.896496697836
+                }
+              ]
+            },
+            {
+              "Type": "Langmuir",
+              "Parameters": [
+                {
+                  "Value": 1000000.0,
+                  "Law": "Linear",
+                  "Slope": -3354.01643468053,
+                  "ReferenceTemperature": 298.15
+                },
+                2.9044137989731126e-13
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "Name": "zeolite-5A",
+      "AdsorbentLength": 0.30000000000000004,
+      "ColumnVoidFraction": 0.357,
+      "ParticleDensity": 1160.0,
+      "ParticleDiameter": 0.0035700000000000003,
+      "ComponentParameters": {
+        "H2": {
+          "MassTransferCoefficient": 0.7,
+          "AxialDispersionCoefficient": 4.753818279499305e-05,
+          "HeatOfAdsorption": 11715.2,
+          "PhysisorptionSites": [
+            {
+              "Type": "Langmuir",
+              "Parameters": [
+                {
+                  "Value": 1.1536100000000005,
+                  "Law": "Linear",
+                  "Slope": -0.0106,
+                  "ReferenceTemperature": 298.15
+                },
+                {
+                  "Value": 2.515e-08,
+                  "Law": "VantHoff",
+                  "Energy": 3808.0238791141837
+                }
+              ]
+            },
+            {
+              "Type": "Langmuir",
+              "Parameters": [
+                {
+                  "Value": 1000000.0,
+                  "Law": "Linear",
+                  "Slope": -3354.01643468053,
+                  "ReferenceTemperature": 298.15
+                },
+                2.2336344063559478e-13
+              ]
+            }
+          ]
+        },
+        "CH4": {
+          "MassTransferCoefficient": 0.147,
+          "AxialDispersionCoefficient": 4.753818279499305e-05,
+          "HeatOfAdsorption": 22593.600000000002,
+          "PhysisorptionSites": [
+            {
+              "Type": "Langmuir",
+              "Parameters": [
+                {
+                  "Value": 2.2790520000000005,
+                  "Law": "Linear",
+                  "Slope": -0.01192,
+                  "ReferenceTemperature": 298.15
+                },
+                {
+                  "Value": 6.050699999999999e-09,
+                  "Law": "VantHoff",
+                  "Energy": 14392.334792023257
+                }
+              ]
+            },
+            {
+              "Type": "Langmuir",
+              "Parameters": [
+                {
+                  "Value": 1000000.0,
+                  "Law": "Linear",
+                  "Slope": -3354.01643468053,
+                  "ReferenceTemperature": 298.15
+                },
+                2.2336344063559478e-13
+              ]
+            }
+          ]
+        },
+        "CO": {
+          "MassTransferCoefficient": 0.063,
+          "AxialDispersionCoefficient": 4.753818279499305e-05,
+          "HeatOfAdsorption": 22175.2,
+          "PhysisorptionSites": [
+            {
+              "Type": "Langmuir",
+              "Parameters": [
+                {
+                  "Value": 2.513305000000001,
+                  "Law": "Linear",
+                  "Slope": -0.0313,
+                  "ReferenceTemperature": 298.15
+                },
+                {
+                  "Value": 2.0199999999999998e-07,
+                  "Law": "VantHoff",
+                  "Energy": 6343.934977650922
+                }
+              ]
+            },
+            {
+              "Type": "Langmuir",
+              "Parameters": [
+                {
+                  "Value": 1000000.0,
+                  "Law": "Linear",
+                  "Slope": -3354.01643468053,
+                  "ReferenceTemperature": 298.15
+                },
+                2.2336344063559478e-13
+              ]
+            }
+          ]
+        },
+        "N2": {
+          "MassTransferCoefficient": 0.099,
+          "AxialDispersionCoefficient": 4.753818279499305e-05,
+          "HeatOfAdsorption": 22886.48,
+          "PhysisorptionSites": [
+            {
+              "Type": "Langmuir",
+              "Parameters": [
+                {
+                  "Value": 2.821658,
+                  "Law": "Linear",
+                  "Slope": -0.00668,
+                  "ReferenceTemperature": 298.15
+                },
+                {
+                  "Value": 5.695e-09,
+                  "Law": "VantHoff",
+                  "Energy": 12729.44226839261
+                }
+              ]
+            },
+            {
+              "Type": "Langmuir",
+              "Parameters": [
+                {
+                  "Value": 1000000.0,
+                  "Law": "Linear",
+                  "Slope": -3354.01643468053,
+                  "ReferenceTemperature": 298.15
+                },
+                2.2336344063559478e-13
+              ]
+            }
+          ]
+        },
+        "CO2": {
+          "MassTransferCoefficient": 0.0135,
+          "AxialDispersionCoefficient": 4.753818279499305e-05,
+          "HeatOfAdsorption": 39036.72,
+          "PhysisorptionSites": [
+            {
+              "Type": "Langmuir",
+              "Parameters": [
+                {
+                  "Value": 4.490373,
+                  "Law": "Linear",
+                  "Slope": -0.01858,
+                  "ReferenceTemperature": 298.15
+                },
+                {
+                  "Value": 1.5781e-05,
+                  "Law": "VantHoff",
+                  "Energy": 1721.0937619577205
+                }
+              ]
+            },
+            {
+              "Type": "Langmuir",
+              "Parameters": [
+                {
+                  "Value": 1000000.0,
+                  "Law": "Linear",
+                  "Slope": -3354.01643468053,
+                  "ReferenceTemperature": 298.15
+                },
+                2.2336344063559478e-13
+              ]
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "Components": [
+    {
+      "Name": "Helium",
+      "GasPhaseMolFraction": 0.0,
+      "CarrierGas": true,
+      "MolecularWeight": 0.0040026,
+      "GasHeatCapacity": 20.8
+    },
+    {
+      "Name": "H2",
+      "GasPhaseMolFraction": 0.38,
+      "MolecularWeight": 0.00201588,
+      "GasHeatCapacity": 28.8
+    },
+    {
+      "Name": "CO2",
+      "GasPhaseMolFraction": 0.5,
+      "MolecularWeight": 0.0440095,
+      "GasHeatCapacity": 37.1
+    },
+    {
+      "Name": "CH4",
+      "GasPhaseMolFraction": 0.01,
+      "MolecularWeight": 0.01604246,
+      "GasHeatCapacity": 35.7
+    },
+    {
+      "Name": "CO",
+      "GasPhaseMolFraction": 0.01,
+      "MolecularWeight": 0.0280101,
+      "GasHeatCapacity": 29.1
+    },
+    {
+      "Name": "N2",
+      "GasPhaseMolFraction": 0.1,
+      "MolecularWeight": 0.0280134,
+      "GasHeatCapacity": 29.1
+    }
+  ],
+  "InletPressure": 650000.0,
+  "SimulationTime": 1900.0,
+  "WriteInterval": 5.0
+}

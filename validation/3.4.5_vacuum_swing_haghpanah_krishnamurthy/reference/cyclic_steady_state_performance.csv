@@ -1,0 +1,11 @@
+case,source,purity_percent,purity_uncertainty,recovery_percent,recovery_uncertainty,cycle,origin
+haghpanah_base,published simulation,88.74,,35.83,,,Haghpanah et al. (2013) Section 6.1 (1000-cell WENO)
+haghpanah_base,Sharma,79.17,,36.45,,513,his cycle code (121 nodes WENO5) as in his README of 27 November 2026
+run01,experiment,94.7,1.05,85.4,4.52,,Krishnamurthy et al. (2014) Table 2
+run01,published simulation,97.6,,86.2,,,Krishnamurthy et al. (2014) Table 2
+run01,Sharma,98.46,,85.32,,146,his cycle code (31 nodes) as in Part II Table tab:vsa_css_comparison
+run06,experiment,92.9,1.01,93.3,7.07,,Krishnamurthy et al. (2014) Table 2
+run06,published simulation,95.9,,94.0,,,Krishnamurthy et al. (2014) Table 2
+run06,Sharma,97.29,,93.91,,249,his cycle code (31 nodes) as in Part II Table tab:vsa_css_comparison
+run07,experiment,94.8,1.04,89.7,7.13,,Krishnamurthy et al. (2014) Table 2
+run07,published simulation,97.0,,93.3,,,Krishnamurthy et al. (2014) Table 2

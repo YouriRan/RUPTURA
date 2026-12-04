@@ -1532,6 +1532,181 @@ TEST(ParticleTransport, HsdmFillsASphereAtAConstantSurfaceLoadingAsItsSeriesDoes
   EXPECT_THROW(readInput(data), std::runtime_error);
 }
 
+TEST(ParticleTransport, AFilmInFrontOfASphereGivesTheSeriesOfABiotNumberOfOne)
+{
+  // A liquid that stays at its feed concentration around particles that hold little (rho_p K = 1e-3), with a linear
+  // isotherm. Behind a film with the Biot number k_f R / (rho_p K D_s) = 1 the loading of a sphere follows
+  // q / q* = 1 - 6 sum_n exp(-b_n^2 tau) / b_n^4, b_n = (n - 1/2) pi, tau = D_s t / R^2 (Crank), which is 0.266189 at
+  // tau = 0.12. With the linear driving force of the same coefficient, k = 15 D_s / R^2, and that film it follows
+  // 1 - exp(-k' t) with 1 / k' = 1 / k + rho_p K R / (3 k_f).
+  std::ifstream file(std::filesystem::path{RUPTURA_SOURCE_DIR} / "examples/Liquid/pH-dependent/simulation.json");
+  nlohmann::json data = nlohmann::json::parse(file);
+  data["NumberOfGridPoints"] = 6;
+  data["ParticleDensity"] = 1.0;
+  data["ColumnEntranceVelocity"] = 0.01;
+  data.erase("TimeStep");
+  data["Components"][0]["InitialLiquidPhaseConcentration"] = 2.0;
+  data["Components"][0]["MassTransferCoefficient"] = 0.15;  // D_s / R^2 = 0.01 1/s
+  data["Components"][0]["PhysisorptionSites"] = {{{"Type", "Henry"}, {"Parameters", {1.0e-3}}}};
+  const double radius = 0.5e-3;
+  const double film = 1.0e-3 * 0.01 * radius;  // k_f = rho_p K D_s / R
+  const auto loaded = [&](const std::string& integrator, const nlohmann::json& particle)
+  {
+    data["BreakthroughIntegrator"] = integrator;
+    data["ParticleTransport"] = particle;
+    Breakthrough breakthrough(readInput(data));
+    Timing timings;
+    breakthrough.advanceTo(12.0, timings);
+    const Column& column = breakthrough.column;
+    EXPECT_NEAR(column.concentration[3], 2.0, 2.0e-3);  // the liquid of the third cell is still the feed
+    return column.physisorption[3] / 2.0e-3;
+  };
+  const double pi = 3.14159265358979323846;
+  double series = 0.0;
+  for (int term = 1; term < 40; ++term)
+  {
+    const double root = (term - 0.5) * pi;
+    series += std::exp(-root * root * 0.12) / (root * root * root * root);
+  }
+  EXPECT_NEAR(1.0 - 6.0 * series, 0.266189, 1.0e-6);
+  const nlohmann::json sphere = {
+      {"Model", "HSDM"}, {"RadialCells", 64}, {"filmmasstransfercoefficient", {{"solute", film}}}};
+  EXPECT_NEAR(loaded("ROS34PW2", sphere), 1.0 - 6.0 * series, 1.5e-3);
+  EXPECT_NEAR(loaded("CVODE", sphere), 1.0 - 6.0 * series, 1.5e-3);
+  const nlohmann::json lumped = {{"Model", "LDF"}, {"FilmMassTransferCoefficient", {{"Solute", film}}}};
+  const double rate = 1.0 / (1.0 / 0.15 + 1.0e-3 * radius / (3.0 * film));
+  EXPECT_NEAR(loaded("ROS34PW2", lumped), 1.0 - std::exp(-rate * 12.0), 1.5e-3);
+  EXPECT_NEAR(loaded("RungeKutta3", lumped), 1.0 - std::exp(-rate * 12.0), 1.5e-3);
+
+  // The key takes each adsorbing component once, with a positive coefficient, in a packed bed.
+  for (const nlohmann::json& coefficients :
+       {nlohmann::json{{"Tracer", film}}, nlohmann::json{{"Solute", 0.0}},
+        nlohmann::json{{"Solute", film}, {"solute", film}}, nlohmann::json::object(), nlohmann::json(film)})
+  {
+    data["ParticleTransport"] = {{"Model", "LDF"}, {"FilmMassTransferCoefficient", coefficients}};
+    EXPECT_THROW(readInput(data), std::runtime_error) << coefficients;
+  }
+}
+
+TEST(ParticleTransport, TheFilmLimitsTheUptakeOfASteepIsothermAndLetsTheParticleDesorb)
+{
+  // q* = 0.5 c^0.25 behind a film, with the linear driving force: alpha = rho_p k R / 3 per surface area. The surface
+  // concentration c_s closes k_f (c - c_s) = alpha (q*(c_s) - q), and the rate is k (q*(c_s) - q).
+  std::ifstream file(std::filesystem::path{RUPTURA_SOURCE_DIR} / "examples/Liquid/pH-dependent/simulation.json");
+  nlohmann::json data = nlohmann::json::parse(file);
+  data["NumberOfGridPoints"] = 6;
+  data["Components"][0]["PhysisorptionSites"] = {{{"Type", "Freundlich"}, {"Parameters", {0.5, 4.0}}}};
+  data["ParticleTransport"] = {{"Model", "LDF"}, {"FilmMassTransferCoefficient", {{"Solute", 1.0e-5}}}};
+  Column column(readInput(data));
+  column.initialize();
+  Timing timings;
+  const double rate = 0.08;
+  const double film = 1.0e-5;
+  const double uptake = 1050.0 * rate * 0.5e-3 / 3.0;
+  ASSERT_TRUE(column.filmResistance);
+  EXPECT_NEAR(column.filmUptakeCoefficient[3], uptake, 1.0e-12 * uptake);
+  const auto state = [&](double concentration, double loading)
+  {
+    column.concentration[3] = concentration;
+    column.physisorption[3] = loading;
+    precompute(column, timings);
+    computeDerivatives(column);
+    return column.filmSurfaceConcentration[3];
+  };
+
+  // An empty particle in a dilute liquid: the isotherm asks for more than the film brings, which is k_f c.
+  state(1.0e-3, 0.0);
+  EXPECT_NEAR(column.physisorptionDot[3], rate * film * 1.0e-3 / uptake, 1.0e-6 * rate * film * 1.0e-3 / uptake);
+  // Twice the concentration gives twice the rate there, although q* rises by 2^0.25 only.
+  const double dilute = column.physisorptionDot[3];
+  state(2.0e-3, 0.0);
+  EXPECT_NEAR(column.physisorptionDot[3], 2.0 * dilute, 1.0e-6 * dilute);
+
+  // At the feed, with a loaded particle, the film and the particle share the resistance.
+  double surface = state(2.0, 0.1);
+  EXPECT_GT(surface, 0.0);
+  EXPECT_LT(surface, 2.0);
+  EXPECT_NEAR(film * (2.0 - surface), uptake * (0.5 * std::pow(surface, 0.25) - 0.1), 1.0e-9 * film * 2.0);
+  EXPECT_NEAR(column.physisorptionDot[3], rate * (0.5 * std::pow(surface, 0.25) - 0.1), 1.0e-9 * rate);
+
+  // A loaded particle in the solvent desorbs through a surface concentration above that of the bulk.
+  surface = state(0.0, 0.3);
+  EXPECT_GT(surface, 0.0);
+  EXPECT_NEAR(-film * surface, uptake * (0.5 * std::pow(surface, 0.25) - 0.3), 1.0e-9 * uptake * 0.3);
+  EXPECT_LT(column.physisorptionDot[3], 0.0);
+  EXPECT_NEAR(column.physisorptionDot[3], -rate * film * surface / uptake, 1.0e-9 * rate);
+
+  // Two pulses into a clean column: the column holds what entered, 2 eps v c t.
+  data["SimulationType"] = "SwingAdsorption";
+  data["BreakthroughIntegrator"] = "ROS34PW2";
+  data["NumberOfGridPoints"] = 20;
+  data["NumberOfCycles"] = 2;
+  data.erase("SimulationTime");
+  data.erase("TimeStep");
+  data["SwingAdsorptionPhases"] = {
+      {{"Name", "Injection"}, {"Duration", 20.0}},
+      {{"Name", "Wash"}, {"Duration", 500.0}, {"LiquidPhaseConcentrations", {{"Solute", 0.0}}}}};
+  SwingAdsorption swing(readInput(data));
+  swing.run();
+  const Column& bed = swing.breakthrough.column;
+  const double injected = 2.0 * 20.0 * 0.4 * 0.001 * 2.0;
+  EXPECT_NEAR(bed.gasInventory()[0] + bed.adsorbedInventory()[0], injected, 1.0e-2 * injected);
+}
+
+TEST(ParticleTransport, AFilmOnCompetingGasesGivesTheEquilibriumOfTheSurfaceGas)
+{
+  // T15 (CO2, N2, and H2 with IAST) with a film on CO2 and N2: the surface concentrations of both follow together. The
+  // loadings that the particle then sees are those of the mixture prediction at the gas behind the film.
+  std::ifstream file(std::filesystem::path{RUPTURA_SOURCE_DIR} / "tests/data/marx_t15_reference_settings.json");
+  nlohmann::json data = nlohmann::json::parse(file);
+  data["NumberOfGridPoints"] = 6;
+  data["energyBalance"] = false;
+  data["ParticleTransport"] = {{"Model", "LDF"}, {"FilmMassTransferCoefficient", {{"CO2", 2.0e-4}, {"N2", 2.0e-4}}}};
+  Column column(readInput(data));
+  column.initialize();
+  Timing timings;
+  const size_t n = column.numberOfComponents;
+  const size_t node = 3;
+  // The feed gas at the node, around a particle at a third of its equilibrium loading.
+  for (size_t comp = 0; comp < n; ++comp) column.concentration[node * n + comp] = column.concentration[comp];
+  precompute(column, timings);
+  for (size_t comp = 0; comp < n; ++comp)
+  {
+    column.physisorption[node * n + comp] = column.equilibriumPhysisorption[node * n + comp] / 3.0;
+  }
+  precompute(column, timings);
+
+  EXPECT_LT(column.filmSurfaceConcentration[node * n + 1], 0.99 * column.concentration[node * n + 1]);  // CO2
+  EXPECT_LT(column.filmSurfaceConcentration[node * n + 2], column.concentration[node * n + 2]);         // N2
+  EXPECT_EQ(column.filmSurfaceConcentration[node * n + 3], column.concentration[node * n + 3]);         // H2: no film
+
+  std::vector<double> fractions(column.filmSurfaceMoleFraction.begin() + static_cast<std::ptrdiff_t>(node * n),
+                                column.filmSurfaceMoleFraction.begin() + static_cast<std::ptrdiff_t>((node + 1) * n));
+  std::vector<double> adsorbedFractions(n), loadings(n), cachedPressure(n * column.maxIsothermTerms),
+      cachedGrandPotential(column.maxIsothermTerms);
+  double temperature = column.solidTemperature[node];
+  column.physisorptionMixtures[0].predictMixture(fractions, column.filmSurfacePressure[node], adsorbedFractions,
+                                                 loadings, cachedPressure, cachedGrandPotential, temperature);
+  for (size_t comp = 1; comp < n; ++comp)
+  {
+    EXPECT_NEAR(column.equilibriumPhysisorption[node * n + comp], loadings[comp], 1.0e-8 * loadings[comp]) << comp;
+  }
+  // The film carries what the particle takes up.
+  for (size_t comp = 1; comp < 3; ++comp)
+  {
+    const size_t index = node * n + comp;
+    const double flux = 2.0e-4 * (column.concentration[index] - column.filmSurfaceConcentration[index]);
+    EXPECT_GT(flux, 0.0);
+    EXPECT_NEAR(column.filmUptakeCoefficient[index] * (loadings[comp] - column.physisorption[index]), flux,
+                1.0e-8 * flux)
+        << comp;
+  }
+
+  // The helium carrier takes no film.
+  data["ParticleTransport"]["FilmMassTransferCoefficient"] = {{"Helium", 2.0e-4}};
+  EXPECT_THROW(readInput(data), std::runtime_error);
+}
+
 TEST(Coolant, AFluidAlongTheWallCoolsOnItsWayAndHeatsTheColumnToItsInletTemperature)
 {
   // Helium in a closed column, as in the jacket test, with water along the outer wall that enters at 350 K. After 20 s

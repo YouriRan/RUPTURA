@@ -1,9 +1,10 @@
-"""The TikZ flowsheet of an input with several columns."""
+"""The TikZ and SVG flowsheets of an input with several columns."""
 
 import json
+import xml.etree.ElementTree as ElementTree
 from pathlib import Path
 
-from ruptura.flowsheet import flowsheet_tikz
+from ruptura.flowsheet import flowsheet_svg, flowsheet_tikz
 
 EXAMPLE = Path(__file__).resolve().parents[1] / "examples" / "PSA-H2-activated-carbon-two-beds" / "simulation.json"
 
@@ -37,3 +38,24 @@ def test_flowsheet_routes_feed_ends_buffers_and_compressors_and_escapes_names():
     # The compressor line leaves the feed end downwards, rises beside the columns, and ends at the tank: six points.
     compressor = next(line for line in picture.splitlines() if line.startswith(r"  \draw[->]"))
     assert compressor.count("--") == 5
+
+
+def test_svg_flowsheet_holds_the_shapes_of_the_tikz_picture():
+    data = json.loads(EXAMPLE.read_text(encoding="utf-8"))
+    namespace = "{http://www.w3.org/2000/svg}"
+    # Without a phase: the two columns and the tank, and the four valves on their pipes, none with a direction.
+    picture = ElementTree.fromstring(flowsheet_svg(data))
+    assert len(picture.findall(f"{namespace}rect")) == 3
+    assert [text.text for text in picture.findall(f"{namespace}text")] == ["A", "B", "Tank"]
+    groups = picture.findall(f"{namespace}g")
+    assert len(groups) == 4 and all(group.get("color") == "black" for group in groups)
+    assert "marker-end" not in flowsheet_svg(data)
+
+    # The adsorption of A: two valves carry gas, two are gray, and each feed end has its port with its label.
+    shown = ElementTree.fromstring(flowsheet_svg(data, "adsorption a, purge b"))
+    colors = [group.get("color") for group in shown.findall(f"{namespace}g")]
+    assert colors.count("black") == 2 and colors.count("#999999") == 2
+    labels = [text.text for text in shown.findall(f"{namespace}text")]
+    assert "0.03 m/s" in labels and "1 bar" in labels
+    ports = shown.findall(f"{namespace}polyline")
+    assert len(ports) == 2 and [port.get("marker-start") for port in ports].count("url(#tip)") == 1

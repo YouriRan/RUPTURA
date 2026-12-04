@@ -1,0 +1,5 @@
+# The experiment directories follow from the lab notebook (campaign/experiments.csv) with Campaign.write_inputs and
+# Campaign.rerun; those of the case study of the paper are written again by analysis.ipynb when
+# paper_setups/experiments.csv is deleted.
+campaign/round_*/
+paper_setups/round_*/

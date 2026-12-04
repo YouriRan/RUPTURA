@@ -11,6 +11,7 @@
 #include "isotherm.h"
 #include "json.h"
 #include "mixture_prediction.h"
+#include "swing_adsorption.h"
 #include "timing.h"
 #include "temporary_directory.h"
 
@@ -275,4 +276,55 @@ TEST(LiquidPhase, TransportedPHAndSuperficialFluxWorkInColumn)
   const size_t soluteAtFirstInteriorNode = column.numberOfComponents + 1;
   EXPECT_NEAR(column.concentration[soluteAtFirstInteriorNode], 0.010039044104904167, 1.0e-10);
   EXPECT_NEAR(column.pH[1], -std::log10(column.concentration[column.numberOfComponents] / 1000.0), 1.0e-14);
+}
+
+TEST(LiquidPhase, SwingPhasesSwitchTheFeedConcentrations)
+{
+  // Two pulses: the feed of the components for 20 s, then the solvent alone (LiquidPhaseConcentrations of the phase).
+  // The solute is retained some 300 times longer than the liquid, so that the column still holds both pulses.
+  std::ifstream source(std::filesystem::path{RUPTURA_SOURCE_DIR} / "examples/Liquid/pH-dependent/simulation.json");
+  nlohmann::json data = nlohmann::json::parse(source);
+  data["SimulationType"] = "SwingAdsorption";
+  data["BreakthroughIntegrator"] = "ROS34PW2";
+  data["NumberOfCycles"] = 2;
+  data.erase("SimulationTime");
+  data.erase("TimeStep");
+  data["SwingAdsorptionPhases"] = {
+      {{"Name", "Injection"}, {"Duration", 20.0}},
+      {{"Name", "Wash"}, {"Duration", 2000.0}, {"liquidphaseconcentrations", {{"solute", 0.0}}}}};
+  const std::filesystem::path path = testTemporaryDirectory() / "ruptura_liquid_phase_feed.json";
+  const auto rejected = [&](const nlohmann::json& changed)
+  {
+    std::ofstream(path) << changed;
+    EXPECT_THROW(InputReader{path.string()}, std::runtime_error);
+  };
+
+  std::ofstream(path) << data;
+  InputReader reader(path.string());
+  ASSERT_EQ(reader.swingAdsorptionPhases.size(), 4U);
+  EXPECT_TRUE(reader.swingAdsorptionPhases[2].liquidPhaseConcentrations.empty());  // the feed of the components
+  ASSERT_EQ(reader.swingAdsorptionPhases[3].liquidPhaseConcentrations.size(), 1U);
+  EXPECT_EQ(reader.swingAdsorptionPhases[3].liquidPhaseConcentrations[0], 0.0);
+
+  SwingAdsorption swing(reader);
+  EXPECT_EQ(swing.subStages[1].concentrations, reader.swingAdsorptionPhases[1].liquidPhaseConcentrations);
+  swing.run();
+  const Column& column = swing.breakthrough.column;
+  EXPECT_EQ(column.concentration[0], 0.0);
+  const double injected = 2.0 * 20.0 * 0.4 * 0.001 * 2.0;  // two pulses of eps v c t [mol/m^2]
+  EXPECT_NEAR(column.gasInventory()[0] + column.adsorbedInventory()[0], injected, 1.0e-2 * injected);
+
+  nlohmann::json changed = data;
+  changed["SwingAdsorptionPhases"][1]["LiquidPhaseConcentrations"] = {{"Tracer", 1.0}};  // no such component
+  rejected(changed);
+  changed["SwingAdsorptionPhases"][1]["LiquidPhaseConcentrations"] = {{"Solute", -1.0}};
+  rejected(changed);
+  changed["SwingAdsorptionPhases"][1]["LiquidPhaseConcentrations"] = nlohmann::json::object();
+  rejected(changed);
+  changed["SwingAdsorptionPhases"][1]["LiquidPhaseConcentrations"] = {{"Solute", 1.0}, {"solute", 2.0}};
+  rejected(changed);
+  changed = data;
+  changed["SwingAdsorptionPhases"][1].erase("liquidphaseconcentrations");
+  changed["SwingAdsorptionPhases"][1]["GasPhaseMolFractions"] = {{"Solute", 1.0}};  // a gas key in a liquid run
+  rejected(changed);
 }

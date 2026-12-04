@@ -21,6 +21,7 @@ else()
 endif()
 
 find_package(LAPACK REQUIRED)
+find_package(Threads REQUIRED)  # the experiments of an Optimization run side by side
 
 option(BUILD_SUNDIALS "Build with SUNDIALS-based CVODE integrator support" ON)
 option(BUILD_PYTHON "Build nanobind-based Python module" ${_ruptura_default_python})
@@ -242,6 +243,7 @@ set(RUPTURA_SOURCES
   src/multi_site_chemisorption.cpp
   src/multi_site_isotherm.cpp
   src/notebook_templates.cpp
+  src/optimization.cpp
   src/random_numbers.cpp
   src/reaction.cpp
   src/special_functions.cpp
@@ -274,6 +276,7 @@ set(RUPTURA_INCLUDE_DIRS
 
 set(RUPTURA_LINK_LIBRARIES
   ${LAPACK_LIBRARIES}
+  Threads::Threads
   $<$<BOOL:${BUILD_SUNDIALS}>:SUNDIALS::cvode>
   $<$<BOOL:${BUILD_SUNDIALS}>:SUNDIALS::nvecserial>
   $<$<BOOL:${BUILD_SUNDIALS}>:SUNDIALS::sunlinsolklu>

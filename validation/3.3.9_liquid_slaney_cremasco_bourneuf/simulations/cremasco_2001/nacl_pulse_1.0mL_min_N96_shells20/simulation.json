@@ -1,0 +1,67 @@
+{
+    "SimulationType": "SwingAdsorption",
+    "DisplayName": "Cremasco et al. (2001), NaCl pulse at 1.0 mL/min",
+    "FluidPhase": "Liquid",
+    "LiquidDensity": 1000.0,
+    "DynamicViscosity": 0.001,
+    "Temperature": 298.15,
+    "MixturePredictionMethod": "SPI",
+    "BreakthroughIntegrator": "CVODE",
+    "CVODERelativeTolerance": 1e-06,
+    "CVODEAbsoluteToleranceConcentration": 1e-08,
+    "CVODEAbsoluteToleranceLoading": 1e-09,
+    "ConvectionScheme": "TVD",
+    "InletCondition": "Danckwerts",
+    "BoundaryCondition": "InletPressureInletVelocity",
+    "InletPressure": 101325.0,
+    "ColumnEntranceVelocity": 0.00025490281175879136,
+    "ColumnLength": 0.125,
+    "NumberOfGridPoints": 96,
+    "ParticleDensity": 1000.0,
+    "WriteInterval": 5.0,
+    "WriteOutletOnly": true,
+    "Geometry": {
+        "Type": "PackedBed",
+        "ColumnVoidFraction": 0.37,
+        "ParticleDiameter": 0.00036,
+        "InternalDiameter": 0.015
+    },
+    "ParticleTransport": {
+        "Model": "HSDM",
+        "RadialCells": 20,
+        "FilmMassTransferCoefficient": {
+            "NaCl": 3.523489173409727e-05
+        }
+    },
+    "Components": [
+        {
+            "Name": "NaCl",
+            "MolecularWeight": 0.05844,
+            "LiquidPhaseConcentration": 51.3347022587269,
+            "InitialLiquidPhaseConcentration": 0.0,
+            "AxialDispersionCoefficient": 4.0019741446130244e-07,
+            "MassTransferCoefficient": 0.1751543209876543,
+            "PhysisorptionSites": [
+                {
+                    "Type": "Henry",
+                    "Parameters": [
+                        0.00055
+                    ]
+                }
+            ]
+        }
+    ],
+    "SwingAdsorptionPhases": [
+        {
+            "Name": "Injection",
+            "Duration": 30.0
+        },
+        {
+            "Name": "Elution",
+            "Duration": 3570.0,
+            "LiquidPhaseConcentrations": {
+                "NaCl": 0.0
+            }
+        }
+    ]
+}

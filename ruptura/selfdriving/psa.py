@@ -47,20 +47,24 @@ P_H - P_L, takes the place of the backfill. Each half cycle has three phases, he
 The product is what reaches the tank, the net amount through the product ends of both columns, N_P,j = sum over the
 phases and columns of (left - entered) at z = L; nothing is used from outside, and the productivity is per kg of the
 sorbent of both columns.
+
+LayeredTwoBedPressureSwingCycle runs the two-bed cycle on columns of two adsorbents (Adsorbents of the base input, the
+first at the feed end), as in the layered beds of hydrogen purification. Its setup has one more variable, the share s
+of the column length that the first layer takes: the layers are s L and (1 - s) L long, and the heat capacity of the
+solids, of which a column has one, is the mass-weighted mean of those of layer_heat_capacities. The sorbent mass of
+the productivity is that of both layers, sum_a (1 - eps_a) rho_p,a L_a.
 """
 
 from __future__ import annotations
 
 import json
 import math
-import os
-import time
 from dataclasses import dataclass, field, fields
 from pathlib import Path
 
 import numpy as np
 
-from ..webapp.config import canonicalize
+from .robot import SimulationRobot, run_experiment  # noqa: F401, the worker of every robot
 
 GAS_CONSTANT = 8.31446261815324  # J/(mol K)
 
@@ -91,6 +95,9 @@ BASELINE = {
 TWO_BED_VARIABLES = {**{name: bounds for name, bounds in VARIABLES.items() if name != "backfill"},
                      "equalization": (0.0, 0.5, "linear")}
 TWO_BED_BASELINE = {**{name: value for name, value in BASELINE.items() if name != "backfill"}, "equalization": 0.0}
+# Layered beds: the share of the column length of the first adsorbent, the one at the feed end.
+LAYERED_VARIABLES = {**TWO_BED_VARIABLES, "first_layer_share": (0.1, 0.9, "linear")}
+LAYERED_BASELINE = {**TWO_BED_BASELINE, "first_layer_share": 0.5}
 
 
 @dataclass
@@ -102,7 +109,7 @@ class Robot:
 
 
 @dataclass
-class PressureSwingCycle:
+class PressureSwingCycle(SimulationRobot):
     """A five-step pressure-swing cycle on the column of a base input (see the module description).
 
     base_input is a RUPTURA swing-adsorption input whose feed is the gas to separate; product names its component that
@@ -125,27 +132,32 @@ class PressureSwingCycle:
     shortest_ramp_time: float = 10.0  # s
     shortest_phase_time: float = 0.1  # s
 
-    def __post_init__(self):
-        self.base_input = Path(self.base_input)
-        self.base = canonicalize(json.loads(self.base_input.read_text(encoding="utf-8")))  # keys in any case
-        self.logarithmic = np.array([bounds[2] == "log" for bounds in self.variables.values()])
-        lower = np.array([bounds[0] for bounds in self.variables.values()])
-        upper = np.array([bounds[1] for bounds in self.variables.values()])
-        self.low = np.where(self.logarithmic, np.log(np.where(self.logarithmic, lower, 1.0)), lower)
-        self.high = np.where(self.logarithmic, np.log(upper), upper)
+    robot_fields = tuple(item.name for item in fields(Robot))
 
-    def to_unit(self, setups):
-        """Points on the unit cube of the optimizer from setups (dicts or rows with the variables), the logarithmic
-        variables on a log scale."""
-        values = np.array([[float(setup[name]) for name in self.variables] for setup in setups])
-        values[:, self.logarithmic] = np.log(values[:, self.logarithmic])
-        return (values - self.low) / (self.high - self.low)
+    def scores(self, rows):
+        """Objectives (productivity and recovery), constraint (nines of the purity), and its target for the brain."""
+        target = -np.log10(1.0 - self.purity_target)
+        # A failed run counts as a purity of 0, so that the batch stays away from where runs fail. The constraint is the
+        # number of nines of the purity, up to 4: what lies far above the target only distorts the model.
+        purity = np.clip([0.0 if row["status"] == "failed" else float(row["purity"]) for row in rows], 0.0, 1.0)
+        nines = -np.log10(np.maximum(1.0 - purity, 1.0e-4))
+        # A cycle whose purge and backfill take more product than it makes counts as making none: keeping its negative
+        # values sent the batches further to the bounds of the cube. A run below the target keeps (nines / target)^4 of
+        # its objectives: the cycles that are far off do not pull the batch to them, while those close to the boundary,
+        # where the Pareto front lies, still count.
+        objectives = np.array([[max(float(row["productivity"]), 0.0), max(float(row["recovery"]), 0.0)]
+                               if row["status"] != "failed" else [0.0, 0.0] for row in rows])
+        objectives *= np.minimum(1.0, nines / target)[:, None] ** 4
+        return objectives, nines, target
 
-    def from_unit(self, points):
-        """Setups (dicts in SI units) from points on the unit cube."""
-        values = self.low + np.atleast_2d(points) * (self.high - self.low)
-        values[:, self.logarithmic] = np.exp(values[:, self.logarithmic])
-        return [dict(zip(self.variables, map(float, row))) for row in values]
+    def progress(self, rows):
+        """A line on the campaign so far: the experiments at the purity target and the most productive of them."""
+        target = self.purity_target
+        feasible = [row for row in rows if row["status"] != "failed" and float(row["purity"]) >= target]
+        best = max(feasible, key=lambda row: float(row["productivity"]), default=None)
+        return (f"{len(feasible)} at purity >= {target}"
+                + (f", most productive {1e3 * float(best['productivity']):.3f} mmol/(kg s) at recovery "
+                   f"{float(best['recovery']):.3f} ({best['name']})" if best else ""))
 
     def result_columns(self):
         """The columns of the lab notebook that the KPIs of an experiment fill."""
@@ -217,16 +229,6 @@ class PressureSwingCycle:
         data["SwingAdsorptionPhases"] = [phase for phase in phases if phase["Duration"] >= self.shortest_phase_time]
         return data
 
-    def write(self, directory, setup):
-        """Writes one experiment: its setup, its input, and what its process needs to run it (robot.json)."""
-        directory = Path(directory)
-        directory.mkdir(parents=True, exist_ok=True)
-        (directory / "setup.json").write_text(json.dumps(setup, indent=2) + "\n", encoding="utf-8")
-        (directory / "simulation.json").write_text(json.dumps(self.simulation_input(setup), indent=2) + "\n",
-                                                   encoding="utf-8")
-        robot = {item.name: getattr(self, item.name) for item in fields(Robot)}
-        (directory / "robot.json").write_text(json.dumps(robot, indent=2) + "\n", encoding="utf-8")
-
 
 @dataclass
 class TwoBedPressureSwingCycle(PressureSwingCycle):
@@ -295,6 +297,39 @@ class TwoBedPressureSwingCycle(PressureSwingCycle):
         return data
 
 
+@dataclass
+class LayeredTwoBedPressureSwingCycle(TwoBedPressureSwingCycle):
+    """The two-bed cycle on columns of two adsorbents, with the share of the first as a variable (see the module
+    description).
+
+    base_input is a swing-adsorption input with BoundaryCondition MomentumBalance and two Adsorbents with their
+    AdsorbentLength, the first at the feed end; its ColumnVoidFraction is that of the first. layer_heat_capacities
+    gives the heat capacity of each adsorbent in J/(kg K), or nothing to keep heatCapacitySolid of the base input.
+    """
+
+    variables: dict = field(default_factory=lambda: dict(LAYERED_VARIABLES))
+    baseline: dict = field(default_factory=lambda: dict(LAYERED_BASELINE))
+    layer_heat_capacities: tuple = ()
+
+    @staticmethod
+    def name(index, setup):
+        """An explicit directory name: the experiment number and its setup."""
+        return f"{TwoBedPressureSwingCycle.name(index, setup)}_S{setup['first_layer_share']:.2f}"
+
+    def simulation_input(self, setup):
+        """The RUPTURA input of a setup: that of the two-bed cycle, with the two layers of the setup."""
+        data = super().simulation_input(setup)
+        shares = (setup["first_layer_share"], 1.0 - setup["first_layer_share"])
+        masses = []
+        for adsorbent, share in zip(data["Adsorbents"], shares):
+            adsorbent["AdsorbentLength"] = share * setup["length"]
+            masses.append(share * (1.0 - adsorbent["ColumnVoidFraction"]) * adsorbent["ParticleDensity"])
+        if self.layer_heat_capacities:
+            data["heatCapacitySolid"] = sum(
+                mass * capacity for mass, capacity in zip(masses, self.layer_heat_capacities)) / sum(masses)
+        return data
+
+
 def key_performance(records, setup, data, robot):
     """The KPIs of the last cycle of a run (see the module description for the equations).
 
@@ -304,7 +339,10 @@ def key_performance(records, setup, data, robot):
     names = [component["Name"] for component in data["Components"]]
     product = names.index(robot.product)
     beds = max(1, len(data.get("Columns", [])))  # the records of a phase are those of every column in turn
-    sorbent_mass = beds * (1.0 - data["ColumnVoidFraction"]) * data["ParticleDensity"] * setup["length"]  # kg/m^2
+    # kg/m^2: of the column, or of its layers where the column has adsorbents with their own lengths.
+    sorbent_mass = beds * sum(
+        (1.0 - layer["ColumnVoidFraction"]) * layer["ParticleDensity"] * layer["AdsorbentLength"]
+        for layer in data.get("Adsorbents", [{**data, "AdsorbentLength": setup["length"]}]))
     cycle = records[-beds * len(data["SwingAdsorptionPhases"]):]
     streams = [np.reshape(record.stream_amounts, (4, len(names))) for record in cycle]
     fed = sum(stream[0] for stream in streams)  # the feed enters at z = 0 only
@@ -333,38 +371,3 @@ def key_performance(records, setup, data, robot):
         "cycle_time": float(cycle_time),
         "gas_deviation": float(max(record.gas_deviation for record in cycle)),
     }
-
-
-def run_experiment(directory):
-    """Runs the experiment of a directory through the Python interface and writes its KPIs to kpis.json.
-
-    cycles.data of the run holds, for its last cycle, the changes from the cycle before, which the cyclic steady state
-    is measured by. A failed integration is a result of the experiment.
-    """
-    import ruptura
-
-    directory = Path(directory).resolve()
-    start = time.perf_counter()
-    setup = json.loads((directory / "setup.json").read_text(encoding="utf-8"))
-    data = json.loads((directory / "simulation.json").read_text(encoding="utf-8"))
-    robot = Robot(**json.loads((directory / "robot.json").read_text(encoding="utf-8")))
-    kpis = {"status": "failed"}
-    working_directory = Path.cwd()
-    try:
-        os.chdir(directory)  # RUPTURA writes its output next to the input
-        simulation = ruptura.load_simulation("simulation.json")
-        simulation.run()
-        kpis = key_performance(simulation.phase_records, setup, data, robot)
-        last = np.loadtxt("cycles.data", ndmin=2)[-1]  # cycle, time, change of state, amounts, streams, mass balance
-        kpis["cycle_amount_change"] = float(last[3])
-        kpis["cyclic_steady_state_change"] = float(last[2:5].max())
-        kpis["cycles"] = int(last[0])
-        converged = kpis["cyclic_steady_state_change"] <= data["CyclicSteadyState"]["Tolerance"]
-        kpis["status"] = "converged" if converged else "not_converged"
-    except Exception as error:
-        kpis = {"status": "failed", "error": str(error)}
-    finally:
-        os.chdir(working_directory)
-    kpis["wall_time"] = time.perf_counter() - start
-    (directory / "kpis.json").write_text(json.dumps(kpis, indent=2) + "\n", encoding="utf-8")
-    return kpis

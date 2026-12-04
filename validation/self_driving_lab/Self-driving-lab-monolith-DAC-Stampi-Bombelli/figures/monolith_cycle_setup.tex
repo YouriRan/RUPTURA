@@ -1,0 +1,44 @@
+% The setup of the campaign with regeneration (campaign_with_regeneration/): the adsorption step on the monolith, which
+% RUPTURA simulates, the regeneration, which is a formula, the five variables of the search (blue), and its two
+% objectives. Needs siunitx (\SI) and \usetikzlibrary{arrows.meta}; goes into a figure with \input.
+\begin{tikzpicture}[font=\footnotesize, line cap=round, line join=round, x=1cm, y=1cm,
+    flow/.style={-{Latex[length=2mm]}, line width=0.9pt},
+    dim/.style={{Latex[length=1.2mm]}-{Latex[length=1.2mm]}, line width=0.4pt},
+    box/.style={draw, minimum height=0.62cm, inner sep=0pt, anchor=south west},
+    var/.style={blue!70!black}]
+  \colorlet{AD}{orange!35}\colorlet{RG}{red!22}
+  % Monolith, side view: the channels run along z.
+  \draw[thick, fill=black!8] (0,0) rectangle (4.2,1.5);
+  \foreach \y in {0.25,0.5,...,1.25} {\draw[black!45, line width=0.4pt] (0,\y) -- (4.2,\y);}
+  \node[fill=black!8, inner sep=1.5pt] at (2.1,0.75) {monolith, sorbent mass $m_s$};
+  \draw[flow] (-1.55,0.75) -- (0,0.75) node[pos=0.45, above] {air, \textcolor{blue!70!black}{$F$}}
+    node[pos=0.45, below, align=center] {$y_{\mathrm{in}}$\\ \SI{295}{\kelvin}};
+  \draw[flow] (4.2,0.75) -- (5.45,0.75) node[pos=0.55, above] {$y_{\mathrm{out}}$};
+  \node[below] at (0,0) {$z=0$};
+  \draw[dim, var] (0.75,-0.22) -- (3.45,-0.22) node[midway, fill=white, inner sep=1.5pt] {$L$};
+  \node[below] at (4.2,0) {$z=L$};
+  % Cross-section: square channels in the wall.
+  \begin{scope}[shift={(6.35,0)}]
+    \fill[black!45] (0,0) rectangle (1.5,1.5);
+    \foreach \i in {0,1,2} {\foreach \j in {0,1,2} {\fill[white] (0.06+0.5*\i,0.06+0.5*\j) rectangle (0.44+0.5*\i,0.44+0.5*\j);}}
+    \draw[thick] (0,0) rectangle (1.5,1.5);
+    \draw[dim, var] (0.06,1.68) -- (0.44,1.68);
+    \node[var, above] at (0.25,1.68) {$w_1$};
+    \draw[var, line width=0.4pt] (0.44,1.68) -- (0.44,1.78) (0.56,1.68) -- (0.56,1.78);
+    \draw[var, line width=0.4pt, -{Latex[length=1.2mm]}] (0.95,1.73) -- (0.56,1.73);
+    \node[var, right] at (0.9,1.75) {$w_{\mathrm{wall}}$};
+    \node[below] at (0.75,0) {$N$ channels};
+  \end{scope}
+  % The cycle: one adsorption and one regeneration.
+  \node[box, fill=AD, minimum width=4.2cm] at (0,-1.95) {adsorption, \SI{295}{\kelvin}};
+  \node[box, fill=RG, minimum width=3.65cm] at (4.2,-1.95) {regeneration, \SI{373}{\kelvin}};
+  \draw[-{Latex[length=2mm]}] (0,-2.2) -- (8.25,-2.2) node[right] {$t$};
+  \foreach \x in {0,4.2,7.85} {\draw (\x,-2.12) -- (\x,-2.28);}
+  \node[below, align=center, text width=4.0cm] at (2.1,-2.25) {$t_{\mathrm{ads}}$: until $y_{\mathrm{out}} = \textcolor{blue!70!black}{\alpha}\,y_{\mathrm{in}}$\\ simulated: $q_{\mathrm{ads}}$, $W_{\mathrm{fan}}$};
+  \node[below, align=center, text width=3.55cm] at (6.025,-2.25) {$t_{\mathrm{reg}} = \SI{1}{\hour}$, not simulated\\ $Q_{\mathrm{reg}} = c_p\Delta T/q_{\mathrm{ads}} + Q_{\mathrm{ads}}$};
+  \draw[-{Latex[length=2mm]}, line width=0.7pt, rounded corners=0.12cm] (7.85,-1.64) -- (8.15,-1.64) -- (8.15,-0.95) -- (-0.3,-0.95) -- (-0.3,-1.64) -- (0,-1.64);
+  \node[fill=white, inner sep=1.5pt] at (3.9,-0.95) {next cycle};
+  % The objectives of the search.
+  \node[anchor=north west, align=left, text width=8.6cm] at (-0.3,-3.3)
+    {Objectives: cycle productivity $q_{\mathrm{ads}}/(t_{\mathrm{ads}} + t_{\mathrm{reg}})$ and total energy $W_{\mathrm{fan}} + Q_{\mathrm{reg}}$.};
+\end{tikzpicture}

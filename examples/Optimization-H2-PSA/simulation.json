@@ -1,0 +1,247 @@
+{
+  "SimulationType": "SwingAdsorption",
+  "DisplayName": "Optimization of the H2 PSA on activated carbon",
+  "BreakthroughIntegrator": "ROS34PW2",
+  "MixturePredictionMethod": "SCI",
+  "BoundaryCondition": "InletPressureInletVelocity",
+  "energyBalance": true,
+  "NumberOfGridPoints": 50,
+  "WriteInterval": 10.0,
+  "Temperature": {
+    "Value": 298.0,
+    "Optimize": [
+      288.0,
+      318.0
+    ],
+    "Name": "Temperature"
+  },
+  "InfluxTemperature": {
+    "Value": 298.0,
+    "Optimize": [
+      288.0,
+      318.0
+    ],
+    "Name": "Temperature"
+  },
+  "InletPressure": 100000.0,
+  "ColumnEntranceVelocity": 0.03,
+  "NumberOfCycles": 60,
+  "SwingAdsorptionPhases": [
+    {
+      "Name": "Pressurization",
+      "ClosedEnd": "ProductEnd",
+      "InletPressure": {
+        "Value": 1000000.0,
+        "Optimize": [
+          500000.0,
+          2000000.0,
+          "Log"
+        ],
+        "Name": "HighPressure"
+      },
+      "Duration": 40.0,
+      "PressureRamp": {
+        "Shape": "Linear",
+        "TimeConstant": 40.0
+      }
+    },
+    {
+      "Name": "Adsorption",
+      "InletPressure": {
+        "Value": 1000000.0,
+        "Optimize": [
+          500000.0,
+          2000000.0,
+          "Log"
+        ],
+        "Name": "HighPressure"
+      },
+      "ColumnEntranceVelocity": {
+        "Value": 0.03,
+        "Optimize": [
+          0.01,
+          0.1,
+          "Log"
+        ],
+        "Name": "FeedVelocity"
+      },
+      "Duration": {
+        "Value": 60.0,
+        "Optimize": [
+          15.0,
+          300.0,
+          "Log"
+        ],
+        "Name": "AdsorptionTime"
+      }
+    },
+    {
+      "Name": "Blowdown",
+      "ClosedEnd": "ProductEnd",
+      "InletPressure": 100000.0,
+      "Duration": 40.0,
+      "PressureRamp": {
+        "Shape": "Linear",
+        "TimeConstant": 40.0
+      }
+    },
+    {
+      "Name": "Purge",
+      "InletPressure": 100000.0,
+      "ColumnEntranceVelocity": {
+        "Value": 0.1,
+        "Optimize": [
+          0.02,
+          0.5,
+          "Log"
+        ],
+        "Name": "PurgeVelocity"
+      },
+      "FlowDirection": "Reverse",
+      "GasPhaseMolFractions": "Adsorption",
+      "Duration": {
+        "Value": 60.0,
+        "Optimize": [
+          15.0,
+          300.0,
+          "Log"
+        ],
+        "Name": "AdsorptionTime"
+      }
+    }
+  ],
+  "ColumnVoidFraction": 0.742096,
+  "ParticleDensity": 1946.46,
+  "ColumnLength": 1.2,
+  "PressureGradient": 0,
+  "wallDensity": 4000,
+  "gasThermalConductivity": 0.028,
+  "heatTransferGasSolid": 223.75,
+  "heatTransferGasWall": 54.26,
+  "heatTransferWallExternal": 5.0,
+  "heatCapacitySolid": 1000.0,
+  "heatCapacityWall": 1000,
+  "DynamicViscosity": 1.92e-05,
+  "ParticleDiameter": 0.003,
+  "Geometry": {
+    "Type": "PackedBed",
+    "ColumnVoidFraction": 0.742096,
+    "ParticleDiameter": 0.003,
+    "InternalDiameter": 0.025,
+    "OuterDiameter": 0.04
+  },
+  "Components": [
+    {
+      "Name": "Helium",
+      "GasPhaseMolFraction": 0.0,
+      "MolecularWeight": 0.004,
+      "AxialDispersionCoefficient": 1e-05,
+      "GasHeatCapacity": 29.51,
+      "CarrierGas": true
+    },
+    {
+      "Name": "CO2",
+      "GasPhaseMolFraction": 0.4,
+      "MolecularWeight": 0.044,
+      "AxialDispersionCoefficient": 4.3e-06,
+      "MassTransferCoefficient": 0.11,
+      "HeatOfAdsorption": 26000.0,
+      "PhysisorptionSites": [
+        {
+          "Type": "Sips",
+          "Parameters": [
+            {
+              "Value": 1.38,
+              "Law": "VantHoff",
+              "Energy": 5628.0
+            },
+            {
+              "Value": 1.6799999999999998e-08,
+              "Law": "VantHoff",
+              "Energy": 9159.0
+            },
+            {
+              "Value": 1.2048192771084338,
+              "Law": "Arctan",
+              "Alpha": 0.072,
+              "Beta": 0.106,
+              "ReferenceTemperature": 329.0
+            }
+          ]
+        }
+      ],
+      "GasHeatCapacity": 29.51
+    },
+    {
+      "Name": "N2",
+      "GasPhaseMolFraction": 0.3,
+      "MolecularWeight": 0.028,
+      "AxialDispersionCoefficient": 4.3e-06,
+      "MassTransferCoefficient": 0.3,
+      "HeatOfAdsorption": 15600.0,
+      "PhysisorptionSites": [
+        {
+          "Type": "Sips",
+          "Parameters": [
+            {
+              "Value": 2.82,
+              "Law": "VantHoff",
+              "Energy": 1706.0
+            },
+            {
+              "Value": 1.74e-09,
+              "Law": "VantHoff",
+              "Energy": 12661.0
+            },
+            1.1627906976744187
+          ]
+        }
+      ],
+      "GasHeatCapacity": 29.51
+    },
+    {
+      "Name": "H2",
+      "GasPhaseMolFraction": 0.3,
+      "MolecularWeight": 0.002016,
+      "AxialDispersionCoefficient": 4.3e-06,
+      "MassTransferCoefficient": 1.0,
+      "HeatOfAdsorption": 9800.0,
+      "PhysisorptionSites": [
+        {
+          "Type": "Sips",
+          "Parameters": [
+            6.66,
+            {
+              "Value": 6.97e-10,
+              "Law": "VantHoff",
+              "Energy": 9826.0
+            },
+            1.0416666666666667
+          ]
+        }
+      ],
+      "GasHeatCapacity": 29.51
+    }
+  ],
+  "WriteOutletOnly": true,
+  "CyclicSteadyState": {
+    "Tolerance": 0.002
+  },
+  "Performance": {
+    "Product": "H2"
+  },
+  "Optimization": {
+    "Objectives": [
+      "Productivity",
+      "Recovery"
+    ],
+    "Constraint": {
+      "Purity": 0.999
+    },
+    "Rounds": 15,
+    "BatchSize": 8,
+    "StartSize": 16,
+    "Workers": 8,
+    "Seed": 2026
+  }
+}

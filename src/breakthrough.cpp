@@ -78,6 +78,8 @@ Breakthrough::Breakthrough(const InputReader& inputReader)
     precompute(column, timings);
   }
 
+  quiet = inputReader.quiet;
+  cvode.quiet = quiet;
   if (integrationScheme == BreakthroughIntegrationScheme::CVODE) cvode.initialize(column, time);
 }
 
@@ -112,20 +114,23 @@ void Breakthrough::writeOutput()
     }
   }
 
-  std::print("Output {}, time: {:6.5f} [s]\n", numberOfOutputs, time);
-  std::print("    Average number of mixture-prediction steps: {:6.5f}\n",
-             column.iastPerformance.second == 0 ? 0.0
-                                                : static_cast<double>(column.iastPerformance.first) /
-                                                      static_cast<double>(column.iastPerformance.second));
-  // The continuity closures keep sum_j c_j at P/RT; a departure means the gas inventory is no longer consistent.
-  if (const double deviation = column.idealGasDeviation(); deviation > 0.0)
+  if (!quiet)
   {
-    std::print("    Max |R T sum(c) / P - 1|: {:.3e}\n", deviation);
-    if (deviation > 1.0e-2 && !warnedIdealGasDeviation)
+    std::print("Output {}, time: {:6.5f} [s]\n", numberOfOutputs, time);
+    std::print("    Average number of mixture-prediction steps: {:6.5f}\n",
+               column.iastPerformance.second == 0 ? 0.0
+                                                  : static_cast<double>(column.iastPerformance.first) /
+                                                        static_cast<double>(column.iastPerformance.second));
+    // The continuity closures keep sum_j c_j at P/RT; a departure means the gas inventory is no longer consistent.
+    if (const double deviation = column.idealGasDeviation(); deviation > 0.0)
     {
-      std::print("    Warning: R T sum(c) departs from the closure pressure by more than 1 %; the closures do "
-                 "not follow changes of the pressure drop\n");
-      warnedIdealGasDeviation = true;
+      std::print("    Max |R T sum(c) / P - 1|: {:.3e}\n", deviation);
+      if (deviation > 1.0e-2 && !warnedIdealGasDeviation)
+      {
+        std::print("    Warning: R T sum(c) departs from the closure pressure by more than 1 %; the closures do "
+                   "not follow changes of the pressure drop\n");
+        warnedIdealGasDeviation = true;
+      }
     }
   }
   std::fflush(stdout);

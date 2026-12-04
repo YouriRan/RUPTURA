@@ -1,0 +1,68 @@
+{
+    "SimulationType": "SwingAdsorption",
+    "DisplayName": "Bourneuf et al. (2016), MDEA feed and water wash, Freundlich fit of Table 1",
+    "FluidPhase": "Liquid",
+    "LiquidDensity": 1000.0,
+    "DynamicViscosity": 0.001,
+    "Temperature": 294.15,
+    "MixturePredictionMethod": "SPI",
+    "BreakthroughIntegrator": "CVODE",
+    "CVODERelativeTolerance": 1e-06,
+    "CVODEAbsoluteToleranceConcentration": 1e-08,
+    "CVODEAbsoluteToleranceLoading": 1e-09,
+    "ConvectionScheme": "TVD",
+    "InletCondition": "Danckwerts",
+    "BoundaryCondition": "InletPressureInletVelocity",
+    "InletPressure": 101325.0,
+    "ColumnEntranceVelocity": 0.000943140403507528,
+    "ColumnLength": 0.12,
+    "NumberOfGridPoints": 36,
+    "ParticleDensity": 785.9503362562734,
+    "WriteInterval": 180.0,
+    "WriteOutletOnly": true,
+    "Geometry": {
+        "Type": "PackedBed",
+        "ColumnVoidFraction": 0.4,
+        "ParticleDiameter": 0.001,
+        "InternalDiameter": 0.015
+    },
+    "NumberOfCycles": 3,
+    "ParticleTransport": {
+        "Model": "LDF",
+        "FilmMassTransferCoefficient": {
+            "MDEA": 5.9e-06
+        }
+    },
+    "Components": [
+        {
+            "Name": "MDEA",
+            "MolecularWeight": 0.1192,
+            "LiquidPhaseConcentration": 16.778523489932887,
+            "InitialLiquidPhaseConcentration": 0.0,
+            "AxialDispersionCoefficient": 4.2e-06,
+            "MassTransferCoefficient": 0.00064,
+            "PhysisorptionSites": [
+                {
+                    "Type": "Freundlich",
+                    "Parameters": [
+                        0.15125438628969648,
+                        2.272727272727273
+                    ]
+                }
+            ]
+        }
+    ],
+    "SwingAdsorptionPhases": [
+        {
+            "Name": "Feed",
+            "Duration": 18000.0
+        },
+        {
+            "Name": "Water wash",
+            "Duration": 61200.0,
+            "LiquidPhaseConcentrations": {
+                "MDEA": 0.0
+            }
+        }
+    ]
+}

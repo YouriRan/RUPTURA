@@ -637,6 +637,49 @@ A phase can hold the wall at a temperature, and the run lists what the cycle cos
   `HeatCapacity` default to water (1000 kg/m³, 4180 J/(kg K)). The wall heat in `phases.data`
   is then the heat that the fluid gave to the wall.
 
+A cycle reports its performance, and an optimization finds the cycles with the best one
+(`examples/Optimization-H2-PSA`):
+
+```json
+"Temperature": {"Value": 298.0, "Optimize": [288.0, 318.0]},
+"SwingAdsorptionPhases": [
+  {"Name": "Pressurization", "ClosedEnd": "ProductEnd", "Duration": 40.0,
+   "InletPressure": {"Value": 1.0e6, "Optimize": [5.0e5, 2.0e6, "Log"], "Name": "HighPressure"}},
+  {"Name": "Adsorption", "ColumnEntranceVelocity": 0.03, "Duration": 60.0,
+   "InletPressure": {"Value": 1.0e6, "Optimize": [5.0e5, 2.0e6, "Log"], "Name": "HighPressure"}}
+],
+"Performance": {"Product": "H2"},
+"Optimization": {"Objectives": ["Productivity", "Recovery"], "Constraint": {"Purity": 0.999},
+                 "Rounds": 15, "BatchSize": 8, "StartSize": 16, "Workers": 8, "Seed": 2026}
+```
+
+- `Performance` names the `Product` of the cycle, a component. At the end of the run, and as
+  `SwingAdsorption.performance()` in Python, the last cycle gives its `Purity`, `Recovery`,
+  `Productivity` in mol/(kg s) of all adsorbent, and `Heat` and `Work` in J per mole of
+  product, from the stream amounts. The product is what left at the `End` (`ProductEnd`, the
+  default, or `FeedEnd`), in the `Phases` named (default: all). One column takes the gas that
+  enters at z = L, its purge or backfill, from that product; several `Columns` pass it to each
+  other, so that their product is what left their ends minus what entered them. The recovery
+  is the product over what entered at z = 0. `Heat` is what entered through the outer wall in
+  the phases in which it entered, `Work` that of `ExhaustPressure`.
+- `{"Value": 1.0e6, "Optimize": [5.0e5, 2.0e6]}` in place of a number marks a parameter to
+  optimize between these bounds, anywhere in the input; `"Log"` as a third entry of `Optimize`
+  searches on a logarithmic scale. Parameters with the same `Name` are one variable, such as
+  a pressure that two phases set; they need the same `Value` and `Optimize`. Without
+  `Optimization`, the input runs at its `Value`s.
+- `Optimization` turns the run into a campaign of such runs. Round 0 runs the `Value`s and
+  `StartSize` - 1 setups that fill the bounds evenly, and each of the `Rounds` after it a batch
+  of `BatchSize` setups by Bayesian optimization (Gaussian processes, ParEGO, expected
+  improvement times the probability of meeting the constraint, and batches by Kriging
+  believer), `Workers` experiments at a time. The two `Objectives` and the optional
+  `Constraint` are entries of the performance: `Purity`, `Recovery`, and `Productivity` are
+  maximized or need at least their bound, `Heat` and `Work` are minimized or need at most
+  theirs. Each experiment is the input with its setup, in `round_<r>/experiment_<n>/`, where
+  it also runs by itself. `experiments.csv` is the lab notebook, one row per experiment with
+  its setup and performance; a campaign that was interrupted continues from it and gives the
+  experiments of one that ran in one go. The run ends with the experiments that meet the
+  constraint and that no other beats in both objectives, the Pareto front.
+
 Optional numerics and particle models
 -------------------------------------
 
@@ -895,9 +938,16 @@ All bound C++ objects, such as `InputReader`, `Component`, `Isotherm`,
 `MixturePrediction`, `Column`, `Breakthrough`, `Fitting`, and
 `SwingAdsorption`, are available from the top-level `ruptura` namespace.
 
-`ruptura.selfdriving` (needs scipy: `pip install "ruptura[selfdriving]"`) uses
-the interface for a closed-loop optimization in the manner of a self-driving
-lab: `PressureSwingCycle` runs a pressure-swing cycle with product backfill to
+An input with `Optimization` runs as a campaign from Python as it does from the
+command line: `ruptura.load_simulation("simulation.json").run()` fills
+`experiments.csv`, and the object holds its `experiments` (`setup`, `performance`,
+`status`), the names of its `variables`, and the `front()` of the Pareto-optimal
+ones.
+
+`ruptura.selfdriving` (needs scipy: `pip install "ruptura[selfdriving]"`) is the
+scripted way to such a campaign, for setups whose parameters depend on each
+other, with the same brain. It uses the interface for a closed-loop optimization
+in the manner of a self-driving lab: `PressureSwingCycle` runs a pressure-swing cycle with product backfill to
 its cyclic steady state and reads purity, recovery, and productivity from
 `SwingAdsorption.phase_records`, and `Campaign` proposes batches by Bayesian
 optimization, runs them in parallel processes, and keeps a lab notebook:
@@ -915,6 +965,20 @@ of the backfill, from a `MomentumBalance` input such as
 `examples/PSA-H2-activated-carbon-two-beds`.
 `validation/self_driving_lab/Self-driving-lab-H2-PSA/analysis.ipynb` runs and analyzes both
 campaigns for H2 from the T15 feed on activated carbon.
+
+A robot declares what a campaign optimizes: two objectives and, where it has
+one, a constraint. Three more robots take a process of a validation paper as
+their base case, each with a notebook in `validation/self_driving_lab/`:
+`PurificationStep` (one adsorption step until the first impurity breaks
+through; the experiments of Marx et al., `Self-driving-lab-H2-step-Marx`),
+`MonolithCaptureStep` (productivity against blower energy of a monolith
+contactor; Stampi-Bombelli et al., `Self-driving-lab-monolith-DAC-Stampi-Bombelli`),
+and `SorptionEnhancedReactionCycle` (reactive adsorption and regeneration on
+catalyst and sorbent; the sorption-enhanced water-gas shift of Stadler et al.,
+`Self-driving-lab-SEWGS-Stadler`). `LayeredTwoBedPressureSwingCycle` runs the
+two-bed cycle on columns of two adsorbents, with their split as one more
+variable (H2 from coal gas on activated carbon and zeolite 5A, with the measured
+cycles of Ahn et al., `Self-driving-lab-H2-PSA-layered-bed-Ahn`).
 
 A released version can also be installed from an index, without a source
 checkout:

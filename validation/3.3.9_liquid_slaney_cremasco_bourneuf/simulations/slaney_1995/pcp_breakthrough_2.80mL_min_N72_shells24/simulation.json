@@ -1,0 +1,56 @@
+{
+    "SimulationType": "Breakthrough",
+    "DisplayName": "Slaney (1995), pentachlorophenol on activated carbon, 2.80 mL/min",
+    "FluidPhase": "Liquid",
+    "LiquidDensity": 1000.0,
+    "DynamicViscosity": 0.001,
+    "Temperature": 298.0,
+    "MixturePredictionMethod": "SPI",
+    "BreakthroughIntegrator": "CVODE",
+    "CVODERelativeTolerance": 1e-06,
+    "CVODEAbsoluteToleranceConcentration": 1e-08,
+    "CVODEAbsoluteToleranceLoading": 1e-09,
+    "ConvectionScheme": "TVD",
+    "InletCondition": "Danckwerts",
+    "BoundaryCondition": "InletPressureInletVelocity",
+    "InletPressure": 101325.0,
+    "ColumnEntranceVelocity": 0.0015636275110782701,
+    "ColumnLength": 0.063,
+    "NumberOfGridPoints": 72,
+    "ParticleDensity": 811.0,
+    "WriteInterval": 60.0,
+    "WriteOutletOnly": true,
+    "Geometry": {
+        "Type": "PackedBed",
+        "ColumnVoidFraction": 0.38,
+        "ParticleDiameter": 0.000725,
+        "InternalDiameter": 0.01
+    },
+    "SimulationTime": 108000.0,
+    "ParticleTransport": {
+        "Model": "HSDM",
+        "RadialCells": 24,
+        "FilmMassTransferCoefficient": {
+            "PCP": 1.128e-05
+        }
+    },
+    "Components": [
+        {
+            "Name": "PCP",
+            "MolecularWeight": 0.26634,
+            "LiquidPhaseConcentration": 0.7471652774648944,
+            "InitialLiquidPhaseConcentration": 0.0,
+            "AxialDispersionCoefficient": 2.244e-06,
+            "MassTransferCoefficient": 2.5797859690844236e-05,
+            "PhysisorptionSites": [
+                {
+                    "Type": "Freundlich",
+                    "Parameters": [
+                        0.9746883183088602,
+                        5.555555555555555
+                    ]
+                }
+            ]
+        }
+    ]
+}

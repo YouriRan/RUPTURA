@@ -435,6 +435,8 @@ struct ColumnData
         pressureDropLaw(this->numberOfGridPoints + 1),
         dispersionLaw(this->numberOfGridPoints + 1),
         massTransferCoefficient((this->numberOfGridPoints + 1) * this->numberOfComponents),
+        filmMassTransferCoefficient((this->numberOfGridPoints + 1) * this->numberOfComponents),
+        filmUptakeCoefficient((this->numberOfGridPoints + 1) * this->numberOfComponents),
         molecularDispersionCoefficient((this->numberOfGridPoints + 1) * this->numberOfComponents),
         axialDispersionCoefficient((this->numberOfGridPoints + 1) * this->numberOfComponents),
         heatOfAdsorption((this->numberOfGridPoints + 1) * this->numberOfComponents),
@@ -725,6 +727,18 @@ struct ColumnData
   std::vector<DispersionLaw> dispersionLaw;      ///< Fraction-weighted dispersivity and Taylor-Aris coefficient.
   // Size (numberOfGridPoints + 1) * numberOfComponents. Grid-major index: grid * numberOfComponents + comp.
   std::vector<double> massTransferCoefficient;  ///< LDF coefficient in 1/s.
+  /// Film in front of the particle (ParticleTransport FilmMassTransferCoefficient): k_f in m/s, 0 without a film, and
+  /// the uptake of the particle per surface area and unit loading difference, alpha in kg/(m^2 s): rho_p k R/3 with the
+  /// linear driving force, rho_p D_s/(R/(2 N)) to the outermost of N radial cells. The surface concentration c_s of a
+  /// node follows from k_f (c - c_s) = alpha (q*(c_s) - q) (computeFilmSurfaceEquilibrium).
+  std::vector<double> filmMassTransferCoefficient;
+  std::vector<double> filmUptakeCoefficient;
+  bool filmResistance{false};  ///< Some component has a film.
+  /// The fluid at the surface of the particle behind the film, set with the equilibrium loadings when filmResistance:
+  /// concentrations and mole fractions (grid-major, as concentration) and the total pressure per node.
+  std::vector<double> filmSurfaceConcentration;
+  std::vector<double> filmSurfaceMoleFraction;
+  std::vector<double> filmSurfacePressure;
   /// Velocity-independent part D_0 of the axial dispersion (AxialDispersionCoefficient) in m^2/s, at the reference
   /// state when one is set.
   std::vector<double> molecularDispersionCoefficient;

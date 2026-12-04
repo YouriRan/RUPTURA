@@ -1,0 +1,46 @@
+case,run,quantity,source,value,uncertainty,origin
+slaney,5.07,t10_h,experiment,1.87,,Part I Table tab:slaney_hsdm (interpolated between the measured points)
+slaney,5.07,t50_h,experiment,4.80,,Part I Table tab:slaney_hsdm
+slaney,5.07,t10_h,Sharma,1.70,,Part I Table tab:slaney_hsdm (his HSDM with a film; 72 cells and 24 shells)
+slaney,5.07,t50_h,Sharma,4.43,,Part I Table tab:slaney_hsdm
+slaney,5.07,rmse,Sharma,0.024,,Part I Table tab:slaney_hsdm
+slaney,5.07,throughput_unit_h,Sharma,9.40,,Part I caption of Fig. fig:slaney_hsdm
+slaney,6.15,t10_h,experiment,1.28,,Part I Table tab:slaney_hsdm
+slaney,6.15,t50_h,experiment,3.61,,Part I Table tab:slaney_hsdm
+slaney,6.15,t10_h,Sharma,1.08,,Part I Table tab:slaney_hsdm
+slaney,6.15,t50_h,Sharma,3.54,,Part I Table tab:slaney_hsdm
+slaney,6.15,rmse,Sharma,0.021,,Part I Table tab:slaney_hsdm
+slaney,6.15,throughput_unit_h,Sharma,8.16,,Part I caption of Fig. fig:slaney_hsdm
+slaney,2.80,t10_h,experiment,5.52,,Part I Table tab:slaney_hsdm
+slaney,2.80,t50_h,experiment,10.28,,Part I Table tab:slaney_hsdm
+slaney,2.80,t10_h,Sharma,6.11,,Part I Table tab:slaney_hsdm
+slaney,2.80,t50_h,Sharma,12.12,,Part I Table tab:slaney_hsdm
+slaney,2.80,rmse,Sharma,0.076,,Part I Table tab:slaney_hsdm
+cremasco,1.0,mean_time_min,experiment,16.42,,Part I Table tab:cremasco_nacl (moments of the points of Fig. 6)
+cremasco,1.0,peak_time_min,experiment,16.32,,Part I Table tab:cremasco_nacl
+cremasco,1.0,width_min,experiment,6.06,,Part I Table tab:cremasco_nacl
+cremasco,1.0,volume_mL,experiment,16.17,,Part I Table tab:cremasco_nacl
+cremasco,1.0,mean_time_min,Sharma,16.07,,Part I Table tab:cremasco_nacl (refined grid; his HSDM with a film)
+cremasco,1.0,peak_time_min,Sharma,15.38,,Part I Table tab:cremasco_nacl (refined grid)
+cremasco,1.0,width_min,Sharma,6.49,,Part I Table tab:cremasco_nacl (refined grid)
+cremasco,1.0,volume_mL,Sharma,15.82,,Part I Table tab:cremasco_nacl (refined grid; 15.80 on the baseline grid)
+cremasco,2.5,mean_time_min,experiment,6.56,,Part I Table tab:cremasco_nacl
+cremasco,2.5,peak_time_min,experiment,6.35,,Part I Table tab:cremasco_nacl
+cremasco,2.5,width_min,experiment,2.99,,Part I Table tab:cremasco_nacl
+cremasco,2.5,volume_mL,experiment,16.15,,Part I Table tab:cremasco_nacl
+cremasco,2.5,mean_time_min,Sharma,6.43,,Part I Table tab:cremasco_nacl (refined grid)
+cremasco,2.5,peak_time_min,Sharma,6.12,,Part I Table tab:cremasco_nacl (refined grid)
+cremasco,2.5,width_min,Sharma,2.95,,Part I Table tab:cremasco_nacl (refined grid)
+cremasco,2.5,volume_mL,Sharma,15.82,,Part I Table tab:cremasco_nacl (refined grid; 15.80 on the baseline grid)
+bourneuf,capacity_48.3mg_g,uptake_cycle_1_mg,Sharma,499.5,,Part I Table tab:bourneuf_mdea_masses
+bourneuf,capacity_48.3mg_g,uptake_cycle_2_mg,Sharma,468.9,,Part I Table tab:bourneuf_mdea_masses
+bourneuf,capacity_48.3mg_g,uptake_cycle_3_mg,Sharma,468.9,,Part I Table tab:bourneuf_mdea_masses
+bourneuf,capacity_48.3mg_g,release_cycle_1_mg,Sharma,468.8,,Part I Table tab:bourneuf_mdea_masses
+bourneuf,capacity_48.3mg_g,release_cycle_2_mg,Sharma,468.9,,Part I Table tab:bourneuf_mdea_masses
+bourneuf,capacity_48.3mg_g,release_cycle_3_mg,Sharma,468.9,,Part I Table tab:bourneuf_mdea_masses
+bourneuf,freundlich_table1,uptake_cycle_1_mg,Sharma,639.3,,his examples/validation/liquid/README.md
+bourneuf,freundlich_table1,uptake_cycle_2_mg,Sharma,591.6,,his examples/validation/liquid/README.md
+bourneuf,freundlich_table1,uptake_cycle_3_mg,Sharma,591.6,,his examples/validation/liquid/README.md
+bourneuf,freundlich_table1,release_cycle_1_mg,Sharma,591.5,,his examples/validation/liquid/README.md
+bourneuf,freundlich_table1,release_cycle_2_mg,Sharma,591.6,,his examples/validation/liquid/README.md
+bourneuf,freundlich_table1,release_cycle_3_mg,Sharma,591.6,,his examples/validation/liquid/README.md

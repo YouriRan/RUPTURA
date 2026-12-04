@@ -1,0 +1,14 @@
+{
+  "runs": [
+    "slaney_1995/pcp_breakthrough_5.07mL_min_N72_shells24",
+    "slaney_1995/pcp_breakthrough_6.15mL_min_N72_shells24",
+    "slaney_1995/pcp_breakthrough_2.80mL_min_N72_shells24",
+    "slaney_1995/pcp_breakthrough_5.07mL_min_N108_shells36",
+    "cremasco_2001/nacl_pulse_1.0mL_min_N48_shells10",
+    "cremasco_2001/nacl_pulse_1.0mL_min_N96_shells20",
+    "cremasco_2001/nacl_pulse_2.5mL_min_N48_shells10",
+    "cremasco_2001/nacl_pulse_2.5mL_min_N96_shells20",
+    "bourneuf_2016/mdea_three_cycles_freundlich_table1",
+    "bourneuf_2016/mdea_three_cycles_capacity_48.3mg_g"
+  ]
+}
