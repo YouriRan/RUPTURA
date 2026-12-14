@@ -17,6 +17,7 @@
 #include "integrators/cvode.h"
 #include "integrators/jacobian.h"
 #include "integrators/rk3.h"
+#include "integrators/ros34pw2.h"
 #include "integrators/sorption.h"
 #include "integrators/transport.h"
 #include "json.h"
@@ -702,4 +703,199 @@ TEST(SorptionEquilibrium, FollowsTheAdsorbentTemperature)
   EXPECT_GT(reference, 0.0);
   EXPECT_NEAR(totalEquilibrium(300.0, 330.0), reference, 1.0e-4 * reference);
   EXPECT_GT(totalEquilibrium(330.0, 300.0), 1.1 * reference);
+}
+
+TEST(Chemisorption, RateDerivativesMatchCentralDifferences)
+{
+  Chemisorption firstOrder;
+  firstOrder.type = Chemisorption::Type::FirstOrder;
+  firstOrder.rateCoefficient = 0.3;
+  firstOrder.desorptionMassTransferCoefficient = 0.2;
+  firstOrder.desorptionCoverageEnergy = 3000.0;
+  firstOrder.coverageReferenceLoading = 1.5;
+  Chemisorption pseudoNth;
+  pseudoNth.type = Chemisorption::Type::PseudoNth;
+  pseudoNth.rateCoefficient = 0.3;
+  pseudoNth.order = 1.6;
+  pseudoNth.releaseRateCoefficient = TemperatureLaw(0.1);
+  pseudoNth.releaseOrder = 0.7;
+  Chemisorption avrami;
+  avrami.type = Chemisorption::Type::Avrami;
+  avrami.rateCoefficient = 0.3;
+  avrami.order = 1.8;
+  Chemisorption general;
+  general.type = Chemisorption::Type::General;
+  general.adsorptionRateCoefficient = 0.4;
+  general.desorptionRateCoefficient = 0.05;
+  general.capacityOrder = 2;
+  general.desorptionOrder = 2;
+  general.maximumLoading = 1.0;  // caps the first equilibrium loading below
+  Chemisorption elovich;
+  elovich.type = Chemisorption::Type::Elovich;
+  elovich.elovichAlpha = 0.25;
+  elovich.elovichBeta = 0.5;
+
+  const double c = 0.7;
+  const double temperature = 310.0;
+  const double step = 1.0e-6;
+  for (const Chemisorption& law : {firstOrder, pseudoNth, avrami, general, elovich})
+  {
+    // Uptake (q < q*) and release (q > q*).
+    for (const auto& [qeq, q] : {std::pair{1.2, 0.5}, std::pair{0.6, 0.9}})
+    {
+      const std::array<double, 3> slopes = law.rateDerivatives(qeq, q, c, temperature);
+      const std::string where = law.repr() + " at q* = " + std::to_string(qeq);
+      EXPECT_NEAR(slopes[0],
+                  (law.rate(qeq, q + step, c, temperature) - law.rate(qeq, q - step, c, temperature)) / (2.0 * step),
+                  1.0e-7)
+          << where;
+      EXPECT_NEAR(slopes[1],
+                  (law.rate(qeq, q, c + step, temperature) - law.rate(qeq, q, c - step, temperature)) / (2.0 * step),
+                  1.0e-7)
+          << where;
+      EXPECT_NEAR(slopes[2],
+                  (law.rate(qeq + step, q, c, temperature) - law.rate(qeq - step, q, c, temperature)) / (2.0 * step),
+                  1.0e-7)
+          << where;
+    }
+  }
+}
+
+TEST(Reaction, RateDerivativesMatchCentralDifferences)
+{
+  Reaction reaction;
+  reaction.reactants = {0, 1};
+  reaction.products = {2};
+  reaction.forwardOrders = {1.0, 0.5};
+  reaction.backwardOrders = {2.0};
+  reaction.forwardRateCoefficient = 2.0;
+  reaction.equilibriumConstant = 3.0;
+  reaction.adsorptionConstants = {0.4, 0.7, 1.5};
+  const std::vector<double> activity{0.8, 1.3, 0.6};
+  std::vector<double> coverage(3);
+  std::vector<double> slopes(3);
+  const double step = 1.0e-6;
+  for (const Reaction::Style style :
+       {Reaction::Style::GeneralPowerLaw, Reaction::Style::LangmuirHinshelwood,
+        Reaction::Style::LangmuirHinshelwoodHougenWatson})
+  {
+    reaction.style = style;
+    reaction.rateDerivatives(activity, 320.0, coverage, slopes);
+    for (size_t comp = 0; comp < activity.size(); ++comp)
+    {
+      std::vector<double> upper = activity;
+      std::vector<double> lower = activity;
+      upper[comp] += step;
+      lower[comp] -= step;
+      EXPECT_NEAR(slopes[comp],
+                  (reaction.rate(upper, 320.0, coverage) - reaction.rate(lower, 320.0, coverage)) / (2.0 * step), 1.0e-7)
+          << static_cast<int>(style) << " " << comp;
+    }
+  }
+}
+
+TEST(LocalJacobian, MatchesCentralDifferencesOfTheRightHandSide)
+{
+  // Liquid columns, whose velocity does not follow the state, so that the full right-hand side (precompute and
+  // computeDerivatives) is that of the Jacobian. The first takes up two solutes by physisorption and chemisorption (A
+  // through a film and a pore reservoir, B from the bulk) and turns A into B on the adsorbent and in the liquid; the
+  // second has one solute behind a film in the radial cells of HSDM.
+  const nlohmann::json base = {
+      {"SimulationType", "Breakthrough"}, {"FluidPhase", "Liquid"}, {"LiquidDensity", 997.0},
+      {"MixturePredictionMethod", "SPI"}, {"BreakthroughIntegrator", "ROS34PW2"}, {"Temperature", 300.0},
+      {"InletPressure", 1.0e5}, {"ColumnEntranceVelocity", 0.01}, {"ColumnLength", 0.1}, {"ColumnVoidFraction", 0.4},
+      {"ParticleDensity", 1000.0}, {"ParticleDiameter", 1.0e-3}, {"DynamicViscosity", 1.0e-3},
+      {"NumberOfGridPoints", 3}, {"SimulationTime", 20.0}, {"WriteInterval", 20.0},
+      {"Geometry", {{"Type", "PackedBed"}, {"ColumnVoidFraction", 0.4}, {"ParticleDiameter", 1.0e-3}}}};
+  const nlohmann::json solute = {
+      {"Name", "A"}, {"LiquidPhaseConcentration", 2.0}, {"InitialLiquidPhaseConcentration", 0.5},
+      {"MolecularWeight", 0.1}, {"MassTransferCoefficient", 0.3}, {"AxialDispersionCoefficient", 1.0e-6},
+      {"PhysisorptionSites", {{{"Type", "Langmuir"}, {"Parameters", {1.0, 0.4}}}}}};
+
+  nlohmann::json chemistry = base;
+  chemistry["Components"] = nlohmann::json::array({solute, solute});
+  chemistry["Components"][0]["ChemisorptionSites"] = {
+      {{"Type", "Langmuir"}, {"Parameters", {2.0, 0.3}}, {"MaximumLoading", 2.0}, {"RateEquation", "General"},
+       {"RateEquationParameters",
+        {{"AdsorptionRateCoefficient", 0.02}, {"DesorptionRateCoefficient", 0.01}, {"PoreConcentrationOrder", 1},
+         {"CapacityOrder", 2}, {"DesorptionOrder", 2}, {"FilmMassTransferCoefficient", 2.0e-5},
+         {"PoreDiffusivity", 1.0e-9}, {"UsePoreSurfaceTransport", true}}}}};
+  chemistry["Components"][1]["Name"] = "B";
+  chemistry["Components"][1]["LiquidPhaseConcentration"] = 1.0;
+  chemistry["Components"][1]["PhysisorptionSites"][0]["Parameters"] = {0.8, 0.6};
+  chemistry["Components"][1]["ChemisorptionSites"] = {
+      {{"Type", "Langmuir"}, {"Parameters", {1.5, 0.5}}, {"MaximumLoading", 1.5},
+       {"RateEquationParameters", {{"MassTransferCoefficient", 0.05}}}}};
+  for (const std::string phase : {"Physisorbed", "BulkConcentration"})
+  {
+    chemistry["Reactions"].push_back(
+        {{"Phase", phase}, {"Style", "GeneralPowerLaw"}, {"Reactants", {0}}, {"Products", {1}},
+         {"Stoichiometry", {{"Reactants", {1.0}}, {"Products", {1.0}}}},
+         {"Kinetics", {{"ForwardRateCoefficient", 0.05}, {"EquilibriumConstant", 2.0}}}});
+  }
+  nlohmann::json radialCells = base;
+  radialCells["Components"] = nlohmann::json::array({solute});
+  radialCells["ParticleTransport"] = {
+      {"Model", "HSDM"}, {"RadialCells", 4}, {"FilmMassTransferCoefficient", {{"A", 2.0e-5}}}};
+
+  for (const auto& [name, data] : {std::pair{"chemistry", chemistry}, std::pair{"radial_cells", radialCells}})
+  {
+    const std::filesystem::path file =
+        testTemporaryDirectory() / (std::string("ruptura_local_jacobian_") + name + ".json");
+    std::ofstream(file) << data;
+    const InputReader reader(file.string());
+    Column column(reader);
+    column.initialize();
+    Timing timings;
+    // A state with every field under way: 20 s of the integrator that uses the Jacobian.
+    ROS34PW2 rosenbrock(1.0e-6, 1.0e-8, 1.0e-9, 1.0e-6);
+    rosenbrock.advance(column, 0.0, 20.0, timings);
+    computeDerivatives(column);
+    SorptionJacobian jacobian(column);
+    LocalJacobian local(column);
+    assembleSorptionJacobian(column, column.concentration, column.gasTemperature, column.solidTemperature, jacobian);
+    assembleLocalJacobian(column, jacobian, local);
+
+    const size_t n = column.numberOfComponents;
+    const std::vector<double> state = column.state;
+    for (size_t node = 1; node <= column.numberOfGridPoints; ++node)
+    {
+      // The concentrations of the node, then its local states.
+      std::vector<size_t> indices;
+      for (size_t comp = 0; comp < n; ++comp) indices.push_back(node * n + comp);
+      for (const size_t offset : local.stateOffsets) indices.push_back(offset + node * n);
+      const size_t size = indices.size();
+      std::vector<double> reference(size * size, 0.0);
+      for (size_t col = 0; col < size; ++col)
+      {
+        const double step = 1.0e-6 * std::max(std::abs(state[indices[col]]), 1.0e-3);
+        for (const double sign : {1.0, -1.0})
+        {
+          std::ranges::copy(state, column.state.begin());
+          column.state[indices[col]] += sign * step;
+          precompute(column, timings);
+          computeDerivatives(column);
+          for (size_t row = 0; row < size; ++row)
+          {
+            reference[row + col * size] += sign * column.stateDot[indices[row]] / (2.0 * step);
+          }
+        }
+      }
+      for (size_t row = 0; row < size; ++row)
+      {
+        double rowScale = 0.0;
+        for (size_t col = 0; col < size; ++col) rowScale = std::max(rowScale, std::abs(reference[row + col * size]));
+        for (size_t col = 0; col < size; ++col)
+        {
+          const double assembled =
+              row < n ? (col < n ? jacobian(jacobian.concentrationIndex(node, row),
+                                            jacobian.concentrationIndex(node, col))
+                                 : local.toConcentration(node, row, col - n))
+                      : (col < n ? local.fromConcentration(node, row - n, col) : local(node, row - n, col - n));
+          EXPECT_NEAR(assembled, reference[row + col * size], 1.0e-5 * rowScale)
+              << name << ": node " << node << ", row " << row << ", column " << col;
+        }
+      }
+    }
+  }
 }

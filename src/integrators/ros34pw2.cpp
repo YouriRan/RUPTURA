@@ -44,7 +44,12 @@ void ROS34PW2::allocate(const Column& column)
   coupledVector.assign(pressureWork ? (n + 3) * nodes : 0, 0.0);
   gasRateByVelocity.assign(pressureWork ? 2 * nodes : 0, 0.0);
   sorptionJacobian.emplace(column);
-  loadingDiagonal.assign(nodes * n, 1.0);
+  localJacobian.emplace(column);
+  // Only reactions couple the local states of different components.
+  const size_t localBlocks = column.reactions.empty() ? n : 1;
+  localMatrix = BlockBandedMatrix(nodes * localBlocks, localJacobian->numberOfLocal / localBlocks, 0, 0);
+  localSolution.assign(n * nodes * localJacobian->numberOfLocal, 0.0);
+  localVector.assign(nodes * localJacobian->numberOfLocal, 0.0);
   // A WENO3 face flux reaches two nodes upstream, an upwind one one node; upstream lies on either side with the sign of
   // the velocity.
   const size_t reach = column.convectionScheme != Column::ConvectionScheme::Upwind ? 2 : 1;
@@ -82,15 +87,47 @@ bool ROS34PW2::factorize(double h)
   const size_t nodes = jacobian.numberOfNodes;
   const double gammaStep = gamma * h;
 
-  // The loading rows of J~ are -k_i on the diagonal and k_i dq*_i/dc on the concentrations of their node, and a
-  // concentration row couples to the loading of its own component and node only. Eliminating the loadings leaves
-  // W_cc - W_cq W_qq^-1 W_qc on the concentrations, with the transport blocks of the neighbouring nodes.
-  for (size_t node = 0; node < nodes; ++node)
+  // The local states L of a node (jacobian.h) couple to each other and to its concentrations only. Eliminating them
+  // leaves W_cc - W_cL W_LL^-1 W_Lc on the concentrations, with the transport blocks of the neighbouring nodes.
+  // shortcut: W_LL is inverted as dense blocks, cubic in the 1 + sites + radial cells states of a component (times N
+  // with reactions); the radial cells are tridiagonal chains, worth their own sweep once this shows up in a profile.
+  const LocalJacobian& local = *localJacobian;
+  const size_t localSize = local.numberOfLocal;
+  const size_t localBlock = localMatrix.blockSize;
+  // The blocks of a node follow each other in its local states; first is the first state of a block.
+  for (size_t node = 0, block = 0; node < nodes; ++node)
   {
-    for (size_t comp = 0; comp < n; ++comp)
+    for (size_t first = 0; first < localSize; first += localBlock, ++block)
     {
-      const size_t q = jacobian.loadingIndex(node, comp);
-      loadingDiagonal[node * n + comp] = 1.0 - gammaStep * jacobian(q, q);
+      for (size_t col = 0; col < localBlock; ++col)
+      {
+        for (size_t row = 0; row < localBlock; ++row)
+        {
+          const double value = (row == col ? 1.0 : 0.0) -
+                               gammaStep * local.local[(node * localSize + first + col) * localSize + first + row];
+          localMatrix(block, block, row, col) = localBlock == 1 ? 1.0 / value : value;
+        }
+      }
+    }
+  }
+  // Without blocks above or below the diagonal, factorize leaves the inverses of the blocks; a block of one state
+  // (physisorption alone) is inverted above, which saves the calls.
+  if (localBlock > 1 && !localMatrix.factorize()) return false;
+  for (size_t node = 0, block = 0; node < nodes; ++node)
+  {
+    for (size_t first = 0; first < localSize; first += localBlock, ++block)
+    {
+      const double* inverse = &localMatrix(block, block, 0, 0);
+      for (size_t k = 0; k < n; ++k)
+      {
+        const double* slopes = local.byConcentration.data() + (node * n + k) * localSize + first;
+        for (size_t row = 0; row < localBlock; ++row)
+        {
+          double sum = 0.0;
+          for (size_t col = 0; col < localBlock; ++col) sum += inverse[col * localBlock + row] * slopes[col];
+          localSolution[(k * nodes + node) * localSize + first + row] = gammaStep * sum;
+        }
+      }
     }
   }
   // With pressureWork the concentrations are the first entries of the node blocks of the coupled matrix.
@@ -106,15 +143,19 @@ bool ROS34PW2::factorize(double h)
         const size_t row = jacobian.concentrationIndex(node, i);
         for (size_t k = 0; k < n; ++k)
         {
-          double value = (other == node && i == k ? 1.0 : 0.0) -
-                         gammaStep * jacobian.entry(row, jacobian.concentrationIndex(other, k));
-          if (other == node)
-          {
-            const size_t q = jacobian.loadingIndex(node, i);
-            value -= gammaStep * gammaStep * jacobian(row, q) * jacobian(q, jacobian.concentrationIndex(node, k)) /
-                     loadingDiagonal[node * n + i];
-          }
-          matrix(node, other, i, k) = value;
+          matrix(node, other, i, k) = (other == node && i == k ? 1.0 : 0.0) -
+                                      gammaStep * jacobian.entry(row, jacobian.concentrationIndex(other, k));
+        }
+      }
+    }
+    for (size_t l = 0; l < localSize; ++l)
+    {
+      for (size_t i = 0; i < n; ++i)
+      {
+        const double coupling = gammaStep * local.concentrationByLocal[(node * localSize + l) * n + i];
+        for (size_t k = 0; coupling != 0.0 && k < n; ++k)
+        {
+          matrix(node, node, i, k) -= coupling * localSolution[(k * nodes + node) * localSize + l];
         }
       }
     }
@@ -192,7 +233,6 @@ void ROS34PW2::solve(std::span<double> x) const
   const size_t n = jacobian.numberOfComponents;
   const size_t nodes = jacobian.numberOfNodes;
   const std::span<double> concentration = layout.concentration(x.data());
-  const std::span<double> loading = layout.physisorption(x.data());
   const std::span<double> gasTemperature = layout.gasTemperature(x.data());
   for (size_t node = 1; node < totalIncrement.size(); ++node)
   {
@@ -223,15 +263,34 @@ void ROS34PW2::solve(std::span<double> x) const
     }
   }
 
-  // Concentrations from the system with the loadings eliminated, then the loadings of every node.
+  // Concentrations from the system with the local states eliminated, then the local states of every node.
+  const LocalJacobian& local = *localJacobian;
+  const size_t localSize = local.numberOfLocal;
+  const size_t localBlock = localMatrix.blockSize;
+  for (size_t node = 0, block = 0; node < nodes; ++node)
+  {
+    for (size_t first = 0; first < localSize; first += localBlock, ++block)
+    {
+      for (size_t row = 0; row < localBlock; ++row)
+      {
+        double sum = 0.0;
+        for (size_t col = 0; col < localBlock; ++col)
+        {
+          sum += localMatrix(block, block, row, col) * x[local.stateOffsets[first + col] + node * n];
+        }
+        localVector[node * localSize + first + row] = sum;
+      }
+    }
+  }
   for (size_t node = 0; node < nodes; ++node)
   {
-    for (size_t comp = 0; comp < n; ++comp)
+    for (size_t l = 0; l < localSize; ++l)
     {
-      const size_t index = node * n + comp;
-      concentration[index] += stageGammaStep *
-                              jacobian(jacobian.concentrationIndex(node, comp), jacobian.loadingIndex(node, comp)) *
-                              loading[index] / loadingDiagonal[index];
+      const double value = stageGammaStep * localVector[node * localSize + l];
+      for (size_t comp = 0; value != 0.0 && comp < n; ++comp)
+      {
+        concentration[node * n + comp] += value * local.concentrationByLocal[(node * localSize + l) * n + comp];
+      }
     }
   }
   if (pressureWork)
@@ -275,15 +334,14 @@ void ROS34PW2::solve(std::span<double> x) const
   }
   for (size_t node = 0; node < nodes; ++node)
   {
-    for (size_t comp = 0; comp < n; ++comp)
+    for (size_t l = 0; l < localSize; ++l)
     {
-      const size_t q = jacobian.loadingIndex(node, comp);
-      double sum = loading[node * n + comp];
-      for (size_t other = 0; other < n; ++other)
+      double sum = localVector[node * localSize + l];
+      for (size_t k = 0; k < n; ++k)
       {
-        sum += stageGammaStep * jacobian(q, jacobian.concentrationIndex(node, other)) * concentration[node * n + other];
+        sum += localSolution[(k * nodes + node) * localSize + l] * concentration[node * n + k];
       }
-      loading[node * n + comp] = sum / loadingDiagonal[node * n + comp];
+      x[local.stateOffsets[l] + node * n] = sum;
     }
   }
 
@@ -364,6 +422,7 @@ double ROS34PW2::advance(Column& column, double startTime, double endTime, Timin
     stepCachedGrandPotential = column.cachedGrandPotential;
     assembleSorptionJacobian(column, column.concentration, column.gasTemperature, column.solidTemperature,
                              *sorptionJacobian);
+    assembleLocalJacobian(column, *sorptionJacobian, *localJacobian);
     if (keepTotalConcentration) stepMoleFractions.assign(column.moleFraction.begin(), column.moleFraction.end());
     for (size_t node = 1; node < stepExpansion.size(); ++node)
     {

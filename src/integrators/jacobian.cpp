@@ -2,6 +2,8 @@
 
 #include <algorithm>
 #include <array>
+#include <cmath>
+#include <tuple>
 #include <utility>
 
 #include "compute.h"
@@ -493,6 +495,266 @@ void assembleSorptionJacobian(Column& column, std::span<const double> concentrat
                   fluxPerVelocity * byConcentration[m];
             }
             jacobian.temperatureCoupling[(3 * node + source + 1 - node) * n + k] += fluxPerVelocity * byTemperature;
+          }
+        }
+      }
+    }
+  }
+}
+
+LocalJacobian::LocalJacobian(const Column& column)
+    : numberOfComponents(column.numberOfComponents),
+      chemistry(!column.reactions.empty() ||
+                std::ranges::any_of(column.chemisorptionSites, [](size_t sites) { return sites > 0; }))
+{
+  const ColumnStateLayout layout = column.stateLayout();
+  const size_t nodes = layout.nodeCount();
+  for (size_t block = 1; block < (chemistry ? layout.componentBlockCount() : 2); ++block)
+  {
+    fieldOffsets.push_back(block * layout.componentBlockSize());
+  }
+  shellField = fieldOffsets.size();
+  for (size_t shell = 0; shell < layout.numberOfShells; ++shell)
+  {
+    fieldOffsets.push_back(layout.shellOffset() + shell * layout.componentBlockSize());
+  }
+  numberOfLocal = fieldOffsets.size() * numberOfComponents;
+  for (size_t comp = 0; comp < numberOfComponents; ++comp)
+  {
+    for (size_t offset : fieldOffsets) stateOffsets.push_back(offset + comp);
+  }
+  local.assign(nodes * numberOfLocal * numberOfLocal, 0.0);
+  byConcentration.assign(nodes * numberOfLocal * numberOfComponents, 0.0);
+  concentrationByLocal.assign(nodes * numberOfLocal * numberOfComponents, 0.0);
+  chemisorptionSensitivity.assign(chemistry ? nodes * numberOfComponents * numberOfComponents : 0, 0.0);
+}
+
+void assembleLocalJacobian(Column& column, SorptionJacobian& jacobian, LocalJacobian& local)
+{
+  const size_t n = column.numberOfComponents;
+  const size_t nodes = column.numberOfGridPoints + 1;
+  std::ranges::fill(local.local, 0.0);
+  std::ranges::fill(local.byConcentration, 0.0);
+  std::ranges::fill(local.concentrationByLocal, 0.0);
+
+  // Physisorption is field 0: the linear driving force of the sorption Jacobian.
+  for (size_t node = 0; node < nodes; ++node)
+  {
+    for (size_t comp = 0; comp < n; ++comp)
+    {
+      const size_t q = jacobian.loadingIndex(node, comp);
+      const size_t row = local.index(0, comp);
+      local(node, row, row) = jacobian(q, q);
+      local.toConcentration(node, comp, row) = jacobian(jacobian.concentrationIndex(node, comp), q);
+      for (size_t other = 0; other < n; ++other)
+      {
+        local.fromConcentration(node, row, other) = jacobian(q, jacobian.concentrationIndex(node, other));
+      }
+    }
+  }
+
+  // HSDM (computeDerivatives): the particle takes up through its outermost radial cell, at 2 N (k / 5) against the k of
+  // the linear driving force, and the cells exchange through the faces between them. Node 0 has no cells.
+  const size_t shells = column.numberOfShells;
+  const double cells = static_cast<double>(shells);
+  for (size_t node = 1; node < nodes && shells > 0; ++node)
+  {
+    for (size_t comp = 0; comp < n; ++comp)
+    {
+      const size_t particle = local.index(0, comp);
+      const size_t last = local.index(local.shellField + shells - 1, comp);
+      const double scale = 0.4 * cells;
+      const double surface = scale * local(node, particle, particle);  // -2 N (k / 5), with the factor of a film
+      const double lastVolume = 1.0 - std::pow((cells - 1.0) / cells, 3);
+      local(node, particle, particle) = 0.0;
+      local(node, particle, last) = surface;
+      local.toConcentration(node, comp, last) = scale * local.toConcentration(node, comp, particle);
+      local.toConcentration(node, comp, particle) = 0.0;
+      for (size_t other = 0; other < n; ++other)
+      {
+        double& slope = local.fromConcentration(node, particle, other);
+        jacobian(jacobian.concentrationIndex(node, comp), jacobian.concentrationIndex(node, other)) -=
+            (scale - 1.0) * column.loadingPrefactor[node] * slope;
+        slope *= scale;
+        local.fromConcentration(node, last, other) = slope / lastVolume;
+      }
+      const double rate = column.massTransferCoefficient[node * n + comp] / 5.0;
+      for (size_t shell = 0; shell < shells; ++shell)
+      {
+        const size_t row = local.index(local.shellField + shell, comp);
+        const double lower = static_cast<double>(shell) / cells;
+        const double upper = static_cast<double>(shell + 1) / cells;
+        const double volume = upper * upper * upper - lower * lower * lower;
+        const double inner = rate * lower * lower * cells / volume;
+        const double outer = shell + 1 < shells ? rate * upper * upper * cells / volume : -surface / volume;
+        local(node, row, row) = -inner - outer;
+        if (shell > 0) local(node, row, row - 1) = inner;
+        if (shell + 1 < shells) local(node, row, row + 1) = outer;
+      }
+    }
+  }
+  if (!local.chemistry) return;
+
+  // The fields of site s, as in ColumnStateLayout: chemisorbed loading 1 + s, then the surface and the pore
+  // concentrations of all sites.
+  const size_t sites = std::max<size_t>(1, column.maxChemisorptionSites);
+  const size_t siteBlock = nodes * n;
+  if (column.maxChemisorptionSites > 0)
+  {
+    computePhysisorptionEquilibriumSensitivities(
+        column.chemisorptionMixtures, column.numberOfGridPoints, n, column.numberOfAdsorbents,
+        column.fractionOfAdsorbent, column.hasAdsorbentOfType, column.maxChemisorptionSites,
+        column.idealGasMolFractions, jacobian.mixtureSensitivity, column.totalPressure,
+        column.cachedChemisorptionPressure, column.moleFraction, column.solidTemperature,
+        column.fluidPhase == Column::FluidPhase::Gas ? MixturePrediction::DrivingForceInput::MoleFraction
+                                                     : MixturePrediction::DrivingForceInput::Concentration,
+        column.concentration, column.pH, local.chemisorptionSensitivity,
+        column.boundaryCondition == Column::BoundaryCondition::MomentumBalance);
+  }
+  constexpr double poreInventoryLimitTime = 1.0e-4;  // that of computeChemisorption
+  for (size_t node = 0; node < nodes; ++node)
+  {
+    const double temperature = column.solidTemperature[node];
+    const double prefactor = column.loadingPrefactor[node];
+    for (size_t comp = 0; comp < n; ++comp)
+    {
+      const size_t c = jacobian.concentrationIndex(node, comp);
+      double equilibriumOfSites = 0.0;
+      for (size_t site = 0; site < column.chemisorptionSites[comp]; ++site)
+      {
+        equilibriumOfSites += std::max(0.0, column.equilibriumChemisorption[site * siteBlock + node * n + comp]);
+      }
+      for (size_t site = 0; site < column.chemisorptionSites[comp]; ++site)
+      {
+        const size_t row = local.index(1 + site, comp);
+        const size_t surface = local.index(1 + sites + site, comp);
+        const size_t pore = local.index(1 + 2 * sites + site, comp);
+        const size_t index = site * siteBlock + node * n + comp;
+        const double loading = column.chemisorption[index];
+        const double equilibrium = std::max(0.0, column.equilibriumChemisorption[index]);
+        // shortcut: the mixture sensitivities are those of all sites of a component together, and a site takes its
+        // share of the equilibrium loading of them; exact for one site, per-site sensitivities if several sites with
+        // different isotherms cost steps.
+        const double share = equilibriumOfSites > 0.0
+                                 ? equilibrium / equilibriumOfSites
+                                 : 1.0 / static_cast<double>(column.chemisorptionSites[comp]);
+        bool poreTransport = false;
+        double direct = 0.0;         // fraction of the adsorbents that take up from the bulk
+        double film = 0.0;           // film coefficient per solid volume, into the surface reservoir
+        double fluidFilm = 0.0;      // and per fluid volume, out of the bulk
+        double poreDiffusion = 0.0;  // linear driving force between the surface and pore reservoirs
+        for (size_t ads = 0; ads < column.numberOfAdsorbents; ++ads)
+        {
+          const double fraction = column.fractionOfAdsorbent[node * column.numberOfAdsorbents + ads];
+          const MultiSiteChemisorption& multisite = column.physisorptionMixtures[ads].components[comp].chemisorption;
+          if (fraction <= 0.0 || site >= multisite.numberOfSites || !multisite.sites[site].enabled()) continue;
+          const Chemisorption& kinetics = multisite.sites[site];
+          const bool pores = kinetics.usesSurfacePoreTransport();
+          const double driving = pores ? column.poreConcentration[index] : column.concentration[node * n + comp];
+          // The rate of computeChemisorption with its limits: the derivatives of the branch that it takes.
+          const double rate = kinetics.rate(equilibrium, loading, driving, temperature);
+          std::array<double, 3> slopes = kinetics.rateDerivatives(equilibrium, loading, driving, temperature);
+          const double inventory = column.particleDensities[ads] * poreInventoryLimitTime;
+          const bool limited = pores && rate > 0.0 && inventory > 0.0 && rate > driving / inventory;
+          if (limited) slopes = {0.0, 1.0 / inventory, 0.0};
+          const double taken = limited ? driving : rate;  // the sign of the rate after the inventory limit
+          const double capped = kinetics.maximumLoading > 0.0 ? std::min(equilibrium, kinetics.maximumLoading)
+                                                               : equilibrium;
+          if (loading >= capped ? taken > 0.0 : loading <= 0.0 && taken < 0.0) slopes = {0.0, 0.0, 0.0};
+
+          local(node, row, row) += fraction * slopes[0];
+          (pores ? local(node, row, pore) : local.fromConcentration(node, row, comp)) += fraction * slopes[1];
+          for (size_t other = 0; other < n; ++other)
+          {
+            local.fromConcentration(node, row, other) +=
+                fraction * slopes[2] * share * local.chemisorptionSensitivity[(node * n + other) * n + comp];
+          }
+          if (!pores)
+          {
+            direct += fraction;
+            continue;
+          }
+          poreTransport = true;
+          const double filmCoefficient = std::max(0.0, kinetics.filmMassTransferCoefficient);
+          const double length = std::max(1.0e-30, column.geometries[ads].dimensions.poreDiffusionLength);
+          film += fraction * column.geometries[ads].contactAreas.solidFluidPerSolidVolume * filmCoefficient;
+          fluidFilm += fraction * column.geometries[ads].contactAreas.fluidSolidPerFluidVolume * filmCoefficient;
+          poreDiffusion +=
+              fraction * 15.0 * std::max(0.0, kinetics.poreDiffusivity) / std::max(1.0e-30, length * length);
+        }
+
+        // The bulk loses the uptake of the direct fraction and the film flux (computeBulkSpeciesSink); node 0 is the
+        // prescribed inlet.
+        if (node > 0)
+        {
+          local.toConcentration(node, comp, row) -= prefactor * direct * local(node, row, row);
+          for (size_t other = 0; other < n; ++other)
+          {
+            jacobian(c, jacobian.concentrationIndex(node, other)) -=
+                prefactor * direct * local.fromConcentration(node, row, other);
+          }
+        }
+        if (!poreTransport) continue;
+        // The surface reservoir between the film and the pore reservoir, which loses poreLoadingConversion times the
+        // chemisorption rate (computeChemisorptionTransportDerivatives).
+        if (node > 0)
+        {
+          local.toConcentration(node, comp, pore) -= prefactor * direct * local(node, row, pore);
+          local.toConcentration(node, comp, surface) += fluidFilm;
+          jacobian(c, c) -= fluidFilm;
+        }
+        const double conversion = column.poreLoadingConversion[node];
+        local(node, pore, row) -= conversion * local(node, row, row);
+        local(node, pore, pore) -= conversion * local(node, row, pore) + poreDiffusion;
+        local(node, pore, surface) += poreDiffusion;
+        for (size_t other = 0; other < n; ++other)
+        {
+          local.fromConcentration(node, pore, other) -= conversion * local.fromConcentration(node, row, other);
+        }
+        local(node, surface, surface) -= film + poreDiffusion;
+        local(node, surface, pore) += poreDiffusion;
+        local.fromConcentration(node, surface, comp) += film;
+      }
+    }
+  }
+
+  // Reactions (computeReactionDerivatives): the sources of the species of each reaction by its activities, which are
+  // the states of one field, or the concentrations for a bulk reaction.
+  std::vector<double> activity(n);
+  std::vector<double> slopes(n);
+  for (const Reaction& reaction : column.reactions)
+  {
+    if (!reaction.enabled()) continue;
+    const bool bulk = reaction.phase == Reaction::Phase::BulkConcentration;
+    const size_t field = reaction.phase == Reaction::Phase::Physisorbed    ? 0
+                         : reaction.phase == Reaction::Phase::Chemisorbed ? 1 + reaction.site
+                                                                          : 1 + 2 * sites + reaction.site;
+    const std::span<const double> states =
+        bulk ? std::span<const double>(column.concentration)
+             : std::span<const double>(column.state).subspan(local.fieldOffsets[field], siteBlock);
+    for (size_t node = bulk ? 1 : 0; node < nodes; ++node)
+    {
+      double sectionWeight = reaction.adsorbents.empty() ? 1.0 : 0.0;
+      for (size_t ads : reaction.adsorbents)
+      {
+        sectionWeight += column.fractionOfAdsorbent[node * column.numberOfAdsorbents + ads];
+      }
+      if (sectionWeight <= 0.0) continue;
+      std::copy_n(states.begin() + static_cast<std::ptrdiff_t>(node * n), n, activity.begin());
+      reaction.rateDerivatives(activity, column.solidTemperature[node], column.reactionCoverage, slopes);
+      // Reactants are consumed (sign -1), products formed (+1); a missing stoichiometric coefficient is 1.
+      for (const auto& [species, stoichiometries, sign] :
+           {std::tuple{&reaction.reactants, &reaction.reactantStoichiometry, -1.0},
+            std::tuple{&reaction.products, &reaction.productStoichiometry, 1.0}})
+      {
+        for (size_t i = 0; i < species->size(); ++i)
+        {
+          const size_t comp = (*species)[i];
+          const double weight = sign * sectionWeight * (i < stoichiometries->size() ? (*stoichiometries)[i] : 1.0);
+          for (size_t other = 0; other < n; ++other)
+          {
+            (bulk ? jacobian(jacobian.concentrationIndex(node, comp), jacobian.concentrationIndex(node, other))
+                  : local(node, local.index(field, comp), local.index(field, other))) += weight * slopes[other];
           }
         }
       }

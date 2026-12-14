@@ -62,6 +62,10 @@ struct Reaction
   /// Net rate at the activities and temperature; coverage is a work array of at least activity.size() values for the
   /// LH and LHHW coverages.
   [[nodiscard]] double rate(std::span<const double> activity, double temperature, std::span<double> coverage) const;
+  /// The derivatives of rate() with respect to the activities, written to derivatives (of the size of activity). The
+  /// slope of an order below one, which diverges at a zero activity, is taken at an activity of 1e-10.
+  void rateDerivatives(std::span<const double> activity, double temperature, std::span<double> coverage,
+                       std::span<double> derivatives) const;
   [[nodiscard]] std::string repr() const;
 };
 

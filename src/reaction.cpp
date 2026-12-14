@@ -32,6 +32,26 @@ double productPower(std::span<const double> activity, const std::vector<size_t>&
   return std::isfinite(product) ? product : 0.0;
 }
 
+/**
+ * \brief Adds factor times the derivatives of productPower with respect to the activities to derivatives.
+ */
+void addProductPowerDerivatives(std::span<const double> activity, const std::vector<size_t>& components,
+                                const std::vector<double>& orders, double factor, std::span<double> derivatives)
+{
+  for (size_t i = 0; i < components.size(); ++i)
+  {
+    const double order = i < orders.size() ? orders[i] : 1.0;
+    if (order == 0.0) continue;
+    double product = order * std::pow(std::max(finiteNonNegative(activity[components[i]]), 1.0e-10), order - 1.0);
+    for (size_t j = 0; j < components.size(); ++j)
+    {
+      const double other = j < orders.size() ? orders[j] : 1.0;
+      if (j != i && other != 0.0) product *= std::pow(finiteNonNegative(activity[components[j]]), other);
+    }
+    if (std::isfinite(product)) derivatives[components[i]] += factor * product;
+  }
+}
+
 }  // namespace
 
 double Reaction::equilibriumConstantAt(double temperature) const
@@ -79,6 +99,48 @@ double Reaction::rate(std::span<const double> activity, double temperature, std:
     }
   }
   return 0.0;
+}
+
+void Reaction::rateDerivatives(std::span<const double> activity, double temperature, std::span<double> coverage,
+                               std::span<double> derivatives) const
+{
+  std::ranges::fill(derivatives, 0.0);
+  if (!enabled()) return;
+
+  const double kf = forwardRateConstant(temperature);
+  const double kb = kf / equilibriumConstantAt(temperature);
+  if (style == Style::GeneralPowerLaw)
+  {
+    addProductPowerDerivatives(activity, reactants, forwardOrders, kf, derivatives);
+    addProductPowerDerivatives(activity, products, backwardOrders, -kb, derivatives);
+    return;
+  }
+
+  // LH and LHHW: the derivatives with respect to the coverages that rate() leaves in the work array, then
+  // d theta_j / d a_k = K_k (delta_jk - theta_j) / (1 + sum_i K_i a_i).
+  static_cast<void>(rate(activity, temperature, coverage));
+  const std::span<const double> theta = coverage.first(activity.size());
+  addProductPowerDerivatives(theta, reactants, forwardOrders, kf, derivatives);
+  if (style == Style::LangmuirHinshelwoodHougenWatson)
+  {
+    addProductPowerDerivatives(theta, products, backwardOrders, -kb, derivatives);
+  }
+  double denominator = 1.0;
+  double weighted = 0.0;
+  for (size_t comp = 0; comp < activity.size(); ++comp)
+  {
+    if (comp < adsorptionConstants.size())
+    {
+      denominator += adsorptionConstants[comp](temperature) * finiteNonNegative(activity[comp]);
+    }
+    weighted += derivatives[comp] * theta[comp];
+  }
+  for (size_t comp = 0; comp < activity.size(); ++comp)
+  {
+    derivatives[comp] = comp < adsorptionConstants.size()
+                            ? adsorptionConstants[comp](temperature) * (derivatives[comp] - weighted) / denominator
+                            : 0.0;
+  }
 }
 
 std::string Reaction::repr() const

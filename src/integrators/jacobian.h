@@ -17,7 +17,8 @@
  * upwind convection, or WENO3 with its nonlinear weights and, in the gas phase, the mole fractions and the upwind
  * total molar flux; the equilibrium enters through computePhysisorptionEquilibriumSensitivities at a fixed total
  * pressure (for MPD the covariance of the particle numbers, MixturePrediction::predictMixtureSensitivities).
- * Chemisorption, reactions, pore transport, the velocity closures, and the energy balance are not included.
+ * Chemisorption, reactions, pore transport, the velocity closures, and the energy balance are not included; the first
+ * three are in the LocalJacobian of ROS34PW2 below.
  *
  * The matrix is kept in LAPACK general band storage with room for the fill-in of dgbtrf: with b sub- and
  * superdiagonals (2N with upwind convection, 5N with WENO3, whose stencil reaches two nodes upstream) and 3b + 1 rows,
@@ -94,6 +95,57 @@ struct SorptionJacobian
 void assembleSorptionJacobian(Column& column, std::span<const double> concentration,
                               std::span<const double> gasTemperature, std::span<const double> solidTemperature,
                               SorptionJacobian& jacobian);
+
+/**
+ * \brief J~ of ROS34PW2 on the local states of the nodes, the states that a node shares with no other node: its
+ *        physisorbed loadings, the chemisorbed loadings and the surface and pore concentrations of every site (only
+ *        with chemisorption or reactions), and the loadings of the radial cells of the particle (HSDM).
+ *
+ * The local states of a node are component-major: state index(field, component) is entry node N + component of the
+ * block of the column state that starts at fieldOffsets[field]. Only reactions couple the local states of different
+ * components. Per node, column-major: the derivatives of the local rates with respect to the local states (m x m,
+ * m = numberOfLocal) and to the concentrations of the node (m x N), and those of the concentration rates with respect
+ * to the local states (N x m).
+ */
+struct LocalJacobian
+{
+  explicit LocalJacobian(const Column& column);
+
+  size_t numberOfComponents;                     ///< N.
+  size_t numberOfLocal;                          ///< m, the local states of a node.
+  bool chemistry;                                ///< Chemisorption or reactions: every component block is local.
+  std::vector<size_t> fieldOffsets;              ///< Start of each local field in the column state.
+  std::vector<size_t> stateOffsets;              ///< Local state l of node i is column state stateOffsets[l] + i N.
+  size_t shellField;                             ///< The first field of the radial cells.
+  std::vector<double> local;                     ///< d(dL_row/dt)/dL_col per node.
+  std::vector<double> byConcentration;           ///< d(dL_row/dt)/dc_k per node.
+  std::vector<double> concentrationByLocal;      ///< d(dc_i/dt)/dL_col per node.
+  std::vector<double> chemisorptionSensitivity;  ///< dq*_i/dc_l of all chemisorption sites per node, N x N blocks.
+
+  size_t index(size_t field, size_t component) const noexcept { return component * fieldOffsets.size() + field; }
+  double& operator()(size_t node, size_t row, size_t col) noexcept
+  {
+    return local[(node * numberOfLocal + col) * numberOfLocal + row];
+  }
+  double& fromConcentration(size_t node, size_t row, size_t component) noexcept
+  {
+    return byConcentration[(node * numberOfComponents + component) * numberOfLocal + row];
+  }
+  double& toConcentration(size_t node, size_t component, size_t col) noexcept
+  {
+    return concentrationByLocal[(node * numberOfLocal + col) * numberOfComponents + component];
+  }
+};
+
+/**
+ * \brief Assembles the local Jacobian from the sorption Jacobian assembled at the same state, after computeDerivatives
+ *        there: the linear driving force of the latter, the radial diffusion of HSDM, and the analytical derivatives
+ *        of computeChemisorption, computeChemisorptionTransportDerivatives, computeReactionDerivatives, and
+ *        computeBulkSpeciesSink. What these add to the concentration rates by the concentrations of the same node is
+ *        added to the sorption Jacobian. The temperatures are held fixed, and a limited reaction rate takes the
+ *        derivatives of the unlimited one.
+ */
+void assembleLocalJacobian(Column& column, SorptionJacobian& jacobian, LocalJacobian& local);
 
 /**
  * \brief Jacobian of the gas, solid, and wall temperatures of computeEnergyDerivatives with respect to themselves, as a

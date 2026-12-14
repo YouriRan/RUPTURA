@@ -17,12 +17,14 @@
  *
  * The stages advance the whole column state with the right-hand side of RK3 (precompute, then computeDerivatives).
  * Their linear systems use W = I - gamma h J~ with an approximate Jacobian J~ (jacobian.h): the sorption Jacobian on
- * the concentrations and physisorbed loadings, whose transport rows are exact for both convection schemes; the heat
- * exchange, convection, and conduction on the temperatures; zero on every other state and between the two blocks. A
- * W-method keeps its order for any matrix in the stage systems, so what J~ leaves out (velocity closures,
- * chemisorption, pore transport, reactions, heats of sorption) costs no accuracy: it is treated explicitly and can only
- * limit the stable step. Each step assembles J~ once. The loadings are eliminated node by node, which leaves W as a
- * block-banded matrix on the concentrations, and one on the temperatures. The step size follows from the embedded
+ * the concentrations and physisorbed loadings, whose transport rows are exact for both convection schemes; the local
+ * Jacobian on the other states of a node that take up or react (chemisorbed loadings, surface and pore concentrations,
+ * radial cells of HSDM); the heat exchange, convection, and conduction on the temperatures; zero on every other state
+ * and between the temperatures and the rest. A W-method keeps its order for any matrix in the stage systems, so what
+ * J~ leaves out (velocity closures, heats of sorption and reaction, the coolant) costs no accuracy: it is treated
+ * explicitly and can only limit the stable step. Each step assembles J~ once. The local states are eliminated node by
+ * node, which leaves W as a block-banded matrix on the concentrations, and one on the temperatures. The step size
+ * follows from the embedded
  * second-order solution in the weighted RMS norm of CVODE, with a relative tolerance and per-block absolute
  * tolerances; a step with an error estimate above one is repeated with a smaller step.
  *
@@ -180,8 +182,8 @@ struct ROS34PW2
   bool factorize(double h);
 
   /**
-   * \brief Overwrites the state-sized vector x with W^-1 x; W is the identity outside the concentrations, physisorbed
-   *        loadings, and (with an energy balance) temperatures.
+   * \brief Overwrites the state-sized vector x with W^-1 x; W is the identity outside the concentrations, the local
+   *        states of the nodes, and (with an energy balance) the temperatures.
    */
   void solve(std::span<double> x) const;
 
@@ -189,7 +191,11 @@ struct ROS34PW2
   bool energyBalance{false};                   ///< The temperatures are integrated and have a block in W.
   double stageGammaStep{0.0};                  ///< gamma h of the factorized W.
   std::optional<SorptionJacobian> sorptionJacobian;  ///< J~ on the concentrations and physisorbed loadings.
-  std::vector<double> loadingDiagonal;         ///< 1 - gamma h dr_i/dq_i per node and component.
+  std::optional<LocalJacobian> localJacobian;  ///< J~ on the local states of the nodes (jacobian.h).
+  /// W on the local states, inverted by factorize: a block per node and component, or per node with reactions.
+  BlockBandedMatrix localMatrix;
+  std::vector<double> localSolution;           ///< W_LL^-1 gamma h J_Lc per component, node-major.
+  mutable std::vector<double> localVector;     ///< Node-major local states of a solve.
   BlockBandedMatrix concentrationMatrix;       ///< W on the concentrations with the loadings eliminated, factorized.
   /// Blocks above the diagonal of W that the Jacobian fills: two for WENO3 with some face velocity below zero, else one.
   size_t concentrationUpperBlocks{1};

@@ -705,8 +705,7 @@ Optional numerics and particle models
   with the gas. The diffusivity is that of the `MassTransferCoefficient` k of each component,
   D_s/R² = k/15 (Glueckauf), so that both models agree at long contact times and the particle
   takes up faster than the linear driving force at short ones; a temperature law of k carries
-  over. Not with `Reactions` or CVODE with KLU. ROS34PW2 treats the radial cells explicitly:
-  its step stays below about R²/(D_s N²).
+  over. Not with `Reactions` or CVODE with KLU.
 - A `PseudoNth` chemisorption site takes `DesorptionRateCoefficient` and `DesorptionOrder`
   in its `RateEquationParameters` for the release (q > q*); both default to those of the
   uptake, and the coefficient can be a temperature law with its own activation energy. Two

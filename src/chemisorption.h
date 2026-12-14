@@ -1,5 +1,6 @@
 #pragma once
 
+#include <array>
 #include <cstddef>
 #include <optional>
 #include <string>
@@ -47,6 +48,11 @@ struct Chemisorption
 
   [[nodiscard]] double rate(double equilibriumLoading, double loading, double concentration = 0.0,
                             double temperature = 298.15) const;
+  /// The derivatives of rate() with respect to the loading, the concentration, and the equilibrium loading, in that
+  /// order: those of the branch that rate() takes. A slope that diverges at a zero driving force (PseudoNth with an
+  /// order below one) is taken at 1e-10 mol/kg.
+  [[nodiscard]] std::array<double, 3> rateDerivatives(double equilibriumLoading, double loading,
+                                                      double concentration = 0.0, double temperature = 298.15) const;
   [[nodiscard]] bool enabled() const noexcept { return type != Type::None; }
   [[nodiscard]] bool usesSurfacePoreTransport() const noexcept
   {

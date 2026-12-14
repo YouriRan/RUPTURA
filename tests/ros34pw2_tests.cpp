@@ -422,3 +422,34 @@ TEST(ROS34PW2Column, StopsWhenItsStepsCrawl)
   rosenbrock.maximumTimeStep = 0.0;
   EXPECT_THROW(rosenbrock.advance(column, time, 60.0, timings, true), std::runtime_error);
 }
+
+TEST(ROS34PW2Column, TakesStiffChemisorptionWithStepsOfTheFront)
+{
+  // 400 ppm of CO2 that the sorbent chemisorbs from the gas at k+ c (q* - q)^2, as that of Goeppert et al.: the uptake
+  // couples the concentration and the loading of a node at 300 1/s, which held the steps at 8e-3 s while J~ left it
+  // out. The front needs 200 s to cross a cell.
+  const nlohmann::json data = {
+      {"SimulationType", "Breakthrough"}, {"BreakthroughIntegrator", "ROS34PW2"},
+      {"BoundaryCondition", "FixedVelocity"}, {"Temperature", 298.15}, {"InletPressure", 1.0e5},
+      {"ColumnEntranceVelocity", 0.2}, {"ColumnLength", 0.1}, {"ColumnVoidFraction", 0.4}, {"ParticleDensity", 1000.0},
+      {"ParticleDiameter", 0.001}, {"DynamicViscosity", 1.8e-5}, {"NumberOfGridPoints", 12},
+      {"SimulationTime", 1000.0}, {"WriteInterval", 1000.0},
+      {"Geometry", {{"Type", "PackedBed"}, {"ColumnVoidFraction", 0.4}, {"ParticleDiameter", 0.001}}},
+      {"Components",
+       {{{"Name", "Air"}, {"GasPhaseMolFraction", 0.9996}, {"MolecularWeight", 0.029}, {"CarrierGas", true}},
+        {{"Name", "CO2"}, {"GasPhaseMolFraction", 0.0004}, {"MolecularWeight", 0.044},
+         {"MassTransferCoefficient", 0.0}, {"PhysisorptionSites", {{{"Type", "Henry"}, {"Parameters", {0.0}}}}},
+         {"ChemisorptionSites",
+          {{{"Type", "Langmuir"}, {"Parameters", {2.0, 1.0}}, {"MaximumLoading", 2.0}, {"RateEquation", "General"},
+            {"RateEquationParameters",
+             {{"AdsorptionRateCoefficient", 0.05}, {"DesorptionRateCoefficient", 1.0e-6},
+              {"PoreConcentrationOrder", 1}, {"CapacityOrder", 2}, {"DesorptionOrder", 2},
+              {"FilmMassTransferCoefficient", 0.0}, {"PoreDiffusivity", 0.0},
+              {"UsePoreSurfaceTransport", false}}}}}}}}}};
+  const std::filesystem::path file = testTemporaryDirectory() / "ruptura_ros34pw2_stiff_chemisorption.json";
+  std::ofstream(file) << data;
+  const InputReader reader(file.string());
+  ROS34PW2 rosenbrock(1.0e-6, 1.0e-9, 1.0e-8, 1.0e-5);
+  EXPECT_LT(differenceFromRungeKutta3(reader, 2.0e-3, 1000.0, rosenbrock), 1.0e-4);
+  EXPECT_LT(rosenbrock.numberOfSteps, 500U);
+}
