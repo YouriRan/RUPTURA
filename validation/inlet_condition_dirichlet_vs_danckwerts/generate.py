@@ -33,23 +33,23 @@ SIMULATION_DIR = ROOT / "simulations"
 
 # Study name -> (directory the case paths are taken relative to, directories searched for simulation.json).
 STUDIES = {
-    "marx2_ternary": (REPOSITORY / "validation" / "3.3.1_energy_balance_marx_ternary" / "marx2" / "ternary", [REPOSITORY / "validation" / "3.3.1_energy_balance_marx_ternary" / "marx2" / "ternary"]),
+    "marx2_ternary": (REPOSITORY / "validation" / "I-3.2.1_energy_balance_marx" / "marx2" / "ternary", [REPOSITORY / "validation" / "I-3.2.1_energy_balance_marx" / "marx2" / "ternary"]),
     "stampi-bombelli": (
-        REPOSITORY / "validation" / "3.3.2_monoliths_stampi_bombelli" / "stampi-bombelli",
-        [REPOSITORY / "validation" / "3.3.2_monoliths_stampi_bombelli" / "stampi-bombelli" / "dl_from_literature", REPOSITORY / "validation" / "3.3.2_monoliths_stampi_bombelli" / "stampi-bombelli" / "dl_from_stampibombelli"],
+        REPOSITORY / "validation" / "I-3.2.2_monoliths_stampi_bombelli" / "stampi-bombelli",
+        [REPOSITORY / "validation" / "I-3.2.2_monoliths_stampi_bombelli" / "stampi-bombelli" / "dl_from_literature", REPOSITORY / "validation" / "I-3.2.2_monoliths_stampi_bombelli" / "stampi-bombelli" / "dl_from_stampibombelli"],
     ),
-    "stadler": (REPOSITORY / "validation" / "3.3.5_reactions_stadler" / "stadler", [REPOSITORY / "validation" / "3.3.5_reactions_stadler" / "stadler"]),
-    "3.4.1_boundary_conditions_marx_10bar": (
-        REPOSITORY / "validation" / "3.4.1_boundary_conditions_marx_10bar" / "simulations",
-        [REPOSITORY / "validation" / "3.4.1_boundary_conditions_marx_10bar" / "simulations"],
+    "stadler": (REPOSITORY / "validation" / "I-3.2.4_reactions_stadler" / "stadler", [REPOSITORY / "validation" / "I-3.2.4_reactions_stadler" / "stadler"]),
+    "I-3.4.1_boundary_conditions_marx_10bar": (
+        REPOSITORY / "validation" / "I-3.4.1_boundary_conditions_marx_10bar" / "simulations",
+        [REPOSITORY / "validation" / "I-3.4.1_boundary_conditions_marx_10bar" / "simulations"],
     ),
-    "3.4.2_swing_adsorption": (
-        REPOSITORY / "validation" / "3.4.2_swing_adsorption" / "simulations",
-        [REPOSITORY / "validation" / "3.4.2_swing_adsorption" / "simulations"],
+    "II-3.3_temperature_swing": (
+        REPOSITORY / "validation" / "II-3.3_temperature_swing" / "simulations",
+        [REPOSITORY / "validation" / "II-3.3_temperature_swing" / "simulations"],
     ),
-    "3.4.3_sensitivity": (
-        REPOSITORY / "validation" / "3.4.3_sensitivity" / "simulations",
-        [REPOSITORY / "validation" / "3.4.3_sensitivity" / "simulations"],
+    "I-3.4.3_sensitivity": (
+        REPOSITORY / "validation" / "I-3.4.3_sensitivity" / "simulations",
+        [REPOSITORY / "validation" / "I-3.4.3_sensitivity" / "simulations"],
     ),
 }
 

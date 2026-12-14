@@ -327,18 +327,19 @@ struct InputReader
   std::vector<OptimizationVariable> optimizationVariables;
   /**
    * \brief A campaign of swing runs over the optimizationVariables (Optimization): two entries of performanceNames as
-   *        objectives and at most one as a constraint with its target.
+   *        objectives and any others as constraints with their targets.
    */
   struct Optimization
   {
     std::array<size_t, 2> objectives{2, 1};
-    std::optional<size_t> constraint;
-    double constraintTarget{0.0};
+    std::vector<size_t> constraints;
+    std::vector<double> constraintTargets;  ///< One per constraint: at least it, or at most for Heat and Work.
     size_t rounds{15};      ///< Batches after the start.
     size_t batchSize{8};    ///< Experiments of a batch.
     size_t startSize{16};   ///< Experiments of the start: the Values and space-filling setups.
     size_t workers{8};      ///< Experiments that run at the same time.
     size_t seed{2026};
+    bool asynchronous{false};  ///< Each worker that frees up runs a new proposal, without waiting for the batch.
   };
   std::optional<Optimization> optimization;
   /// No progress lines on the standard output: set by a campaign for its experiments, which run side by side.

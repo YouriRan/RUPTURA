@@ -2,7 +2,7 @@
 
 The Skarstrom cycle of `examples/PSA-H2-activated-carbon`, with five of its parameters marked to optimize and an
 `Optimization` that searches them for the cycles with the highest H2 productivity and recovery at a purity of at least
-99.9 %. `ruptura` in this directory runs the campaign: 16 start experiments and 15 batches of eight, eight at a time.
+99.9 % and a recovery of at least 0, so that every cycle makes more H2 than its purge takes. `ruptura` in this directory runs the campaign: 16 start experiments and 15 batches of eight, eight at a time.
 
 | Variable (`Name`) | Where | Bounds | Scale |
 | --- | --- | --- | --- |
@@ -31,9 +31,9 @@ for experiment, optimal in zip(optimization.experiments, optimization.front()):
         print(dict(zip(optimization.variables, experiment.setup)), experiment.performance)
 ```
 
-A run of 2026-12-03 took 6 minutes on eight workers: 135 of the 136 experiments reached their cyclic steady state, 72
-met the purity, and the six Pareto-optimal cycles recover 0.30 to 0.37 of the H2 at 0.8 to 1.5 mmol/(kg s), against
-0.17 at 0.6 mmol/(kg s) for the `Value`s; all six are at the lowest temperature. `analysis.ipynb`, which the run writes,
+A run of 2026-12-07 took 3 minutes on eight workers: all 136 experiments reached their cyclic steady state, 80 met both
+constraints, and the five Pareto-optimal cycles recover 0.34 to 0.40 of the H2 at 0.56 to 1.39 mmol/(kg s), against
+0.17 at 0.60 mmol/(kg s) for the `Value`s; all five are at the lowest temperature. `analysis.ipynb`, which the run writes,
 shows the lab notebook, the Pareto front, the progress of the campaign, and the Pareto setups between their bounds.
 
 Without the `Optimization` key, the input runs once, at the `Value` of each marked parameter.

@@ -9,15 +9,17 @@
 #include "json.h"
 
 /**
- * \brief The brain of an optimization: batch Bayesian optimization of two objectives under at most one constraint.
+ * \brief The brain of an optimization: batch Bayesian optimization of two objectives under any number of constraints.
  *
- * Each objective and the constraint have a Gaussian-process surrogate on the unit cube. A batch is filled one setup at
- * a time. ParEGO (Knowles, IEEE Trans. Evol. Comput. 10 (2006) 50) draws a random weighting of the two objectives and
- * scalarizes them; the next setup maximizes the expected improvement of that scalarization (Jones et al., J. Global
- * Optim. 13 (1998) 455) times the probability that the constraint holds (Gardner et al., ICML 2014), or, before any
- * setup meets the constraint, that probability alone. The surrogates then take their own prediction at that setup as
- * if it had been measured (Kriging believer; Ginsbourger et al., 2010), so that the next setup of the batch goes
- * elsewhere. Without a constraint, every setup counts as feasible.
+ * Each objective and each constraint have a Gaussian-process surrogate on the unit cube. A batch is filled one setup at
+ * a time. The next setup maximizes the expected improvement of the hypervolume that the setups which meet the
+ * constraints dominate (Emmerich et al., IEEE Trans. Evol. Comput. 10 (2006) 421), exact in two dimensions, times the
+ * probability that every constraint holds (Gardner et al., ICML 2014), or, before any setup meets the constraints, that
+ * probability alone. It is the best of space-filling candidates, refined by Nelder-Mead and moved onto the bounds of
+ * the cube where it lies within 0.02 of them and that does not lower the acquisition. The surrogates then take their
+ * own prediction at that setup as if it had been measured (Kriging believer; Ginsbourger et al., 2010), so that the
+ * next setup of the batch goes elsewhere; setups that still run are taken so first. Without constraints, every setup
+ * counts as feasible.
  */
 namespace BayesianOptimization
 {
@@ -26,12 +28,14 @@ namespace BayesianOptimization
  *
  * \param inputs Setups of the finished runs on the unit cube.
  * \param objectives Two values per run, both maximized.
- * \param constraint One value per run, which must reach target; empty for a search without a constraint.
+ * \param constraints A value per run and constraint, which must reach its entry of targets; empty without targets.
+ * \param pending Setups on the unit cube that still run, which the batch avoids.
  */
-std::vector<std::vector<double>> proposeBatch(std::vector<std::vector<double>> inputs,
+std::vector<std::vector<double>> proposeBatch(const std::vector<std::vector<double>>& inputs,
                                               std::vector<std::array<double, 2>> objectives,
-                                              std::vector<double> constraint, double target, size_t batchSize,
-                                              size_t seed);
+                                              std::vector<std::vector<double>> constraints,
+                                              const std::vector<double>& targets, size_t batchSize, size_t seed,
+                                              const std::vector<std::vector<double>>& pending = {});
 /// Whether no other point beats a point in both objectives (both maximized), for every point.
 std::vector<bool> paretoFront(const std::vector<std::array<double, 2>>& objectives);
 /// Area that the points of a two-objective maximization dominate above the reference point.
@@ -48,7 +52,9 @@ std::vector<std::vector<double>> spaceFilling(size_t numberOfPoints, size_t dime
  * its own directory round_<r>/experiment_<n>/ under the working directory, where it also runs by itself; Workers of
  * them run at the same time. experiments.csv in the working directory is the lab notebook, one row per experiment with
  * its setup and its SwingAdsorption::performance; a campaign continues from it after an interruption, and gives the
- * same experiments as one that ran in one go.
+ * same experiments as one that ran in one go. An Asynchronous campaign does not wait for a batch to finish: after the
+ * start, each worker that frees up runs a setup of its own, proposed with the experiments that still run (pending in
+ * the lab notebook) believed. It keeps the workers busy, but its experiments depend on how long each one runs.
  */
 struct Optimization
 {

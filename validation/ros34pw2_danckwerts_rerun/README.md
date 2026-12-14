@@ -13,12 +13,12 @@ remains the record of the comparison against the CVODE runs.
 | `stampi-bombelli` | `stampi-bombelli/dl_from_literature`, `dl_from_stampibombelli` | 20 | CVODE (Dense) |
 | `stadler` | `stadler` (breakthrough and swing inputs) | 61 | CVODE |
 | `liu` | `liu/simulations` (breakthrough inputs) | 50 | CVODE |
-| `3.4.1_boundary_conditions_marx_10bar` | `validation/3.4.1_boundary_conditions_marx_10bar` | 20 | CVODE |
-| `3.4.1_boundary_conditions_bea_dilute` | `validation/3.4.1_boundary_conditions_bea_dilute` | 5 | CVODE |
-| `3.4.2_swing_adsorption` | `validation/3.4.2_swing_adsorption` | 5 | CVODE |
-| `3.4.3_sensitivity` | `validation/3.4.3_sensitivity` | 38 | CVODE |
+| `I-3.4.1_boundary_conditions_marx_10bar` | `validation/I-3.4.1_boundary_conditions_marx_10bar` | 20 | CVODE |
+| `I-3.4.1_boundary_conditions_bea_dilute` | `validation/I-3.4.1_boundary_conditions_bea_dilute` | 5 | CVODE |
+| `II-3.3_temperature_swing` | `validation/II-3.3_temperature_swing` | 5 | CVODE |
+| `I-3.4.3_sensitivity` | `validation/I-3.4.3_sensitivity` | 38 | CVODE |
 
-The integrator benchmark (`../3.5_numerical_performance/breakthrough`, Dirichlet by design) and the convection study compare
+The integrator benchmark (`../I-3.1_integrator_performance/breakthrough`, Dirichlet by design) and the convection study compare
 integrators and schemes themselves and are not part of this rerun.
 
 ## Settings
@@ -63,10 +63,10 @@ so the comparison is indicative only:
 | `stampi-bombelli` | 7.9 s | 2957 s (17 of 20 finish) | 1356 s (19 of 20) |
 | `stadler` | 407 s | 755 s | 912 s |
 | `liu` | 3.1 s | — | 61 s (14 of 50 finish) |
-| `3.4.1_boundary_conditions_marx_10bar` | 130 s | 168 s (14 of 20) | 202 s (14 of 20) |
-| `3.4.1_boundary_conditions_bea_dilute` | 18 s | — | 234 s |
-| `3.4.2_swing_adsorption` | 326 s | 282 s | 301 s |
-| `3.4.3_sensitivity` | 177 s | 124 s | 129 s |
+| `I-3.4.1_boundary_conditions_marx_10bar` | 130 s | 168 s (14 of 20) | 202 s (14 of 20) |
+| `I-3.4.1_boundary_conditions_bea_dilute` | 18 s | — | 234 s |
+| `II-3.3_temperature_swing` | 326 s | 282 s | 301 s |
+| `I-3.4.3_sensitivity` | 177 s | 124 s | 129 s |
 
 Largest |Δt50|/t50 over the fed components, against the CVODE + Danckwerts copies where they exist (scratch check
 with the functions of `../inlet_condition_dirichlet_vs_danckwerts/compare.py`): `marx2_ternary` 8e-6,

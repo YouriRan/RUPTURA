@@ -62,7 +62,17 @@ Breakthrough::Breakthrough(const InputReader& inputReader)
   column.initialize();
   if (inputReader.readColumnFile.has_value())
   {
+    const std::vector<double> feed(column.concentration.begin(),
+                                   column.concentration.begin() + static_cast<std::ptrdiff_t>(numberOfComponents));
+    const double feedTemperature = column.gasTemperature.empty() ? 0.0 : column.gasTemperature[0];
     const double stateTime = column.readJSON(*inputReader.readColumnFile);
+    // With ResetClock a new experiment starts from the state, fed as the input says: node 0 holds the feed, which the
+    // state would otherwise carry over from the run that wrote it (B-IO-22). A reverse feed enters at z = L.
+    if (inputReader.resetClock && column.flowDirection == Column::FlowDirection::Forward)
+    {
+      std::copy(feed.begin(), feed.end(), column.concentration.begin());
+      if (!column.gasTemperature.empty()) column.gasTemperature[0] = feedTemperature;
+    }
     // Without ResetClock the run goes on from the time of the state, for SimulationTime, with its outputs on the same
     // time grid.
     if (!inputReader.resetClock)

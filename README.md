@@ -649,7 +649,7 @@ A cycle reports its performance, and an optimization finds the cycles with the b
    "InletPressure": {"Value": 1.0e6, "Optimize": [5.0e5, 2.0e6, "Log"], "Name": "HighPressure"}}
 ],
 "Performance": {"Product": "H2"},
-"Optimization": {"Objectives": ["Productivity", "Recovery"], "Constraint": {"Purity": 0.999},
+"Optimization": {"Objectives": ["Productivity", "Recovery"], "Constraint": {"Purity": 0.999, "Recovery": 0},
                  "Rounds": 15, "BatchSize": 8, "StartSize": 16, "Workers": 8, "Seed": 2026}
 ```
 
@@ -669,16 +669,20 @@ A cycle reports its performance, and an optimization finds the cycles with the b
   `Optimization`, the input runs at its `Value`s.
 - `Optimization` turns the run into a campaign of such runs. Round 0 runs the `Value`s and
   `StartSize` - 1 setups that fill the bounds evenly, and each of the `Rounds` after it a batch
-  of `BatchSize` setups by Bayesian optimization (Gaussian processes, ParEGO, expected
-  improvement times the probability of meeting the constraint, and batches by Kriging
+  of `BatchSize` setups by Bayesian optimization (Gaussian processes, the expected improvement
+  of the hypervolume times the probability of meeting the constraints, and batches by Kriging
   believer), `Workers` experiments at a time. The two `Objectives` and the optional
-  `Constraint` are entries of the performance: `Purity`, `Recovery`, and `Productivity` are
-  maximized or need at least their bound, `Heat` and `Work` are minimized or need at most
-  theirs. Each experiment is the input with its setup, in `round_<r>/experiment_<n>/`, where
-  it also runs by itself. `experiments.csv` is the lab notebook, one row per experiment with
-  its setup and performance; a campaign that was interrupted continues from it and gives the
-  experiments of one that ran in one go. The run ends with the experiments that meet the
-  constraint and that no other beats in both objectives, the Pareto front.
+  `Constraint` bounds are entries of the performance: `Purity`, `Recovery`, and `Productivity`
+  are maximized or need at least their bound, `Heat` and `Work` are minimized or need at most
+  theirs; `"Recovery": 0` keeps the cycles that make more product than they use. Each
+  experiment is the input with its setup, in `round_<r>/experiment_<n>/`, where it also runs
+  by itself. `experiments.csv` is the lab notebook, one row per experiment with its setup and
+  performance; a campaign that was interrupted continues from it and gives the experiments of
+  one that ran in one go. With `"Asynchronous": true`, each worker that frees up after the
+  start runs a new proposal at once, with the experiments that still run (`pending`) taken as
+  predicted: no worker waits for the slowest experiment of a batch, but the experiments then
+  depend on how long each one runs. The run ends with the experiments that meet the
+  constraints and that no other beats in both objectives, the Pareto front.
 
 Optional numerics and particle models
 -------------------------------------
@@ -963,12 +967,12 @@ Campaign(cycle, "campaign", rounds=15, batch_size=8, workers=8).run()
 between their product ends, a product tank, and a pressure equalization in place
 of the backfill, from a `MomentumBalance` input such as
 `examples/PSA-H2-activated-carbon-two-beds`.
-`validation/self_driving_lab/Self-driving-lab-H2-PSA/analysis.ipynb` runs and analyzes both
+`validation/III-3_self_driving_lab/Self-driving-lab-H2-PSA/analysis.ipynb` runs and analyzes both
 campaigns for H2 from the T15 feed on activated carbon.
 
 A robot declares what a campaign optimizes: two objectives and, where it has
 one, a constraint. Three more robots take a process of a validation paper as
-their base case, each with a notebook in `validation/self_driving_lab/`:
+their base case, each with a notebook in `validation/III-3_self_driving_lab/`:
 `PurificationStep` (one adsorption step until the first impurity breaks
 through; the experiments of Marx et al., `Self-driving-lab-H2-step-Marx`),
 `MonolithCaptureStep` (productivity against blower energy of a monolith

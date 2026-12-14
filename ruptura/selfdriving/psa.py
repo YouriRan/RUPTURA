@@ -135,7 +135,8 @@ class PressureSwingCycle(SimulationRobot):
     robot_fields = tuple(item.name for item in fields(Robot))
 
     def scores(self, rows):
-        """Objectives (productivity and recovery), constraint (nines of the purity), and its target for the brain."""
+        """Objectives (productivity and recovery), constraints (nines of the purity, and the recovery), and their
+        targets (the purity target, and a net product of at least zero) for the brain."""
         target = -np.log10(1.0 - self.purity_target)
         # A failed run counts as a purity of 0, so that the batch stays away from where runs fail. The constraint is the
         # number of nines of the purity, up to 4: what lies far above the target only distorts the model.
@@ -148,7 +149,9 @@ class PressureSwingCycle(SimulationRobot):
         objectives = np.array([[max(float(row["productivity"]), 0.0), max(float(row["recovery"]), 0.0)]
                                if row["status"] != "failed" else [0.0, 0.0] for row in rows])
         objectives *= np.minimum(1.0, nines / target)[:, None] ** 4
-        return objectives, nines, target
+        # Those cycles are infeasible however pure their product, which the brain learns from the recovery itself.
+        recovery = np.array([0.0 if row["status"] == "failed" else float(row["recovery"]) for row in rows])
+        return objectives, np.column_stack([nines, recovery]), [target, 0.0]
 
     def progress(self, rows):
         """A line on the campaign so far: the experiments at the purity target and the most productive of them."""
@@ -359,7 +362,9 @@ def key_performance(records, setup, data, robot):
         backfilled = phase.get("Backfill", nothing)[2][product]
         net = out[product] - phase.get("Purge", nothing)[2][product] - backfilled
         kpis["backfill_to_feed"] = float(backfilled / phase["Adsorption"][0].sum())
-    total = out.sum() if out.sum() > 0.0 else np.inf  # without a product the purity is 0
+    # Without a product the purity is 0; two beds that send nothing to the tank leave a net outflow of rounding
+    # (about 1e-13 of the feed, either sign), so the product has to be a real share of the feed.
+    total = out.sum() if out.sum() > 1.0e-9 * fed.sum() else np.inf
     cycle_time = cycle[-1].end_time - cycle[0].start_time
     return {
         "purity": float(out[product] / total),

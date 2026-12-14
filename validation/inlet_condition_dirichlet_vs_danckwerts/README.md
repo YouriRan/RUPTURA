@@ -18,9 +18,9 @@ same binary and settings:
 | `marx2_ternary` | `marx2/ternary` | 24 | ≈ 3300 |
 | `stampi-bombelli` | `stampi-bombelli/dl_from_literature`, `dl_from_stampibombelli` | 20 | 7–450 (literature), 0.04–2 (fitted) |
 | `stadler` | `stadler` (breakthrough and swing inputs) | 61 | 120–490 |
-| `3.4.1_boundary_conditions_marx_10bar` | `validation/3.4.1_boundary_conditions_marx_10bar` | 20 | ≈ 3300 |
-| `3.4.2_swing_adsorption` | `validation/3.4.2_swing_adsorption` | 5 | ≈ 3300 |
-| `3.4.3_sensitivity` | `validation/3.4.3_sensitivity` | 38 | 33–3300 |
+| `I-3.4.1_boundary_conditions_marx_10bar` | `validation/I-3.4.1_boundary_conditions_marx_10bar` | 20 | ≈ 3300 |
+| `II-3.3_temperature_swing` | `validation/II-3.3_temperature_swing` | 5 | ≈ 3300 |
+| `I-3.4.3_sensitivity` | `validation/I-3.4.3_sensitivity` | 38 | 33–3300 |
 
 The BEA cases have no physical dispersion, so both inlets are identical there; they are not rerun.
 
@@ -39,7 +39,7 @@ finishes in 21 s with Dense for both inlets (TODO V-GEN-4).
 ```
 python generate.py --clean
 python run.py -j 4 --binary <frozen ruptura> simulations/dirichlet/stampi-bombelli simulations/danckwerts/stampi-bombelli ...
-python run.py -j 4 --binary <frozen ruptura> --timeout 900 simulations/*/3.4.1_boundary_conditions_marx_10bar
+python run.py -j 4 --binary <frozen ruptura> --timeout 900 simulations/*/I-3.4.1_boundary_conditions_marx_10bar
 python compare.py
 ```
 

@@ -4,11 +4,14 @@
 #include <atomic>
 #include <cctype>
 #include <cmath>
+#include <condition_variable>
+#include <exception>
 #include <filesystem>
 #include <format>
 #include <fstream>
 #include <functional>
 #include <limits>
+#include <mutex>
 #include <numbers>
 #include <numeric>
 #include <optional>
@@ -241,20 +244,21 @@ class GaussianProcess
 };
 
 /**
- * What the brain gets of the lab notebook: the two objectives, both to maximize, and the constraint with its target.
+ * What the brain gets of the lab notebook: the two objectives, both to maximize, and the constraints with their
+ * targets.
  *
  * Heat and Work count with a minus sign. A recovery or productivity below zero, of a cycle that uses more product than
  * it makes, counts as zero: keeping its negative value sends the batches to the bounds of the cube. A Purity bound is
  * taken in nines, -log10(1 - purity), up to one nine above the target: what lies far above it only distorts the
- * surrogate. A run short of the bound keeps the fourth power of the share of the bound that it reached of its
- * objectives, so that cycles far off do not pull the batch to them, while those close to the boundary, where the
- * Pareto front lies, still count. A failed run counts as the worst of the others.
+ * surrogate. A run short of its bounds keeps of its objectives the product of the fourth powers of the shares of the
+ * bounds that it reached, so that cycles far off do not pull the batch to them, while those close to the boundary,
+ * where the Pareto front lies, still count. A failed run counts as the worst of the others.
  */
 struct Scores
 {
   std::vector<std::array<double, 2>> objectives;
-  std::vector<double> constraint;  ///< Empty without a constraint.
-  double target{0.0};
+  std::vector<std::vector<double>> constraints;  ///< One row per experiment, with a value per constraint.
+  std::vector<double> targets;                   ///< One per constraint; empty without constraints.
 };
 
 Scores scoresOf(const std::vector<Optimization::Experiment>& experiments, const InputReader::Optimization& settings)
@@ -278,34 +282,47 @@ Scores scoresOf(const std::vector<Optimization::Experiment>& experiments, const 
       const double value = failed ? notANumber : experiment.performance[which];
       objectives[k] = which >= 3 ? -value : (which >= 1 ? std::max(value, 0.0) : value);
     }
-    if (!settings.constraint.has_value()) continue;
-    const double value = failed ? notANumber : experiment.performance[*settings.constraint];
-    if (*settings.constraint == 0)
+    std::vector<double>& constraints = scores.constraints.emplace_back();
+    for (size_t c = 0; c < settings.constraints.size(); ++c)
     {
-      const double impurity = std::max(1.0 - std::clamp(value, 0.0, 1.0), 0.1 * (1.0 - settings.constraintTarget));
-      scores.constraint.push_back(failed ? 0.0 : -std::log10(impurity));
-    }
-    else
-    {
-      scores.constraint.push_back(*settings.constraint >= 3 ? -value : value);
+      const size_t which = settings.constraints[c];
+      const double value = failed ? notANumber : experiment.performance[which];
+      if (which == 0)
+      {
+        const double impurity =
+            std::max(1.0 - std::clamp(value, 0.0, 1.0), 0.1 * (1.0 - settings.constraintTargets[c]));
+        constraints.push_back(failed ? 0.0 : -std::log10(impurity));
+      }
+      else
+      {
+        constraints.push_back(which >= 3 ? -value : value);
+      }
     }
   }
   for (size_t k = 0; k < 2; ++k)
   {
     worstInPlaceOfMissing(scores.objectives | std::views::transform([k](auto& row) -> double& { return row[k]; }));
   }
-  if (!settings.constraint.has_value()) return scores;
+  for (size_t c = 0; c < settings.constraints.size(); ++c)
+  {
+    worstInPlaceOfMissing(scores.constraints | std::views::transform([c](auto& row) -> double& { return row[c]; }));
+    const size_t which = settings.constraints[c];
+    const double bound = settings.constraintTargets[c];
+    scores.targets.push_back(which == 0 ? -std::log10(1.0 - bound) : (which >= 3 ? -bound : bound));
+  }
 
-  worstInPlaceOfMissing(scores.constraint);
-  scores.target = *settings.constraint == 0   ? -std::log10(1.0 - settings.constraintTarget)
-                  : *settings.constraint >= 3 ? -settings.constraintTarget
-                                              : settings.constraintTarget;
   for (size_t row = 0; row < experiments.size(); ++row)
   {
-    const double reached = scores.constraint[row];
-    if (reached >= scores.target) continue;
-    const double share = scores.target > 0.0 ? std::max(reached, 0.0) / scores.target : scores.target / reached;
-    const double kept = std::max(share * share * share * share, 1.0e-6);
+    double kept = 1.0;
+    for (size_t c = 0; c < scores.targets.size(); ++c)
+    {
+      const double reached = scores.constraints[row][c];
+      const double target = scores.targets[c];
+      if (reached >= target) continue;
+      const double share = target > 0.0 ? std::max(reached, 0.0) / target : target / reached;
+      kept *= share * share * share * share;
+    }
+    kept = std::max(kept, 1.0e-6);
     for (double& objective : scores.objectives[row]) objective = objective >= 0.0 ? objective * kept : objective / kept;
   }
   return scores;
@@ -373,112 +390,151 @@ double BayesianOptimization::hypervolume(const std::vector<std::array<double, 2>
   return area;
 }
 
-std::vector<std::vector<double>> BayesianOptimization::proposeBatch(std::vector<std::vector<double>> inputs,
+std::vector<std::vector<double>> BayesianOptimization::proposeBatch(const std::vector<std::vector<double>>& inputs,
                                                                     std::vector<std::array<double, 2>> objectives,
-                                                                    std::vector<double> constraint, double target,
-                                                                    size_t batchSize, size_t seed)
+                                                                    std::vector<std::vector<double>> constraints,
+                                                                    const std::vector<double>& targets,
+                                                                    size_t batchSize, size_t seed,
+                                                                    const std::vector<std::vector<double>>& pending)
 {
-  const bool constrained = !constraint.empty();
-  if (!constrained)
-  {
-    constraint.assign(inputs.size(), 1.0);
-    target = 0.0;
-  }
+  const size_t m = targets.size();
+  if (m == 0) constraints.assign(inputs.size(), {});
   const size_t d = inputs.front().size();
   std::mt19937_64 engine(seed);
-  const auto column = [&](size_t k)
+  const auto column = [](const auto& rows, size_t k)
   {
     std::vector<double> values;
-    for (const std::array<double, 2>& row : objectives) values.push_back(row[k]);
+    for (const auto& row : rows) values.push_back(row[k]);
     return values;
   };
-  std::array<GaussianProcess, 2> objectiveModels{GaussianProcess(inputs, column(0)),
-                                                 GaussianProcess(inputs, column(1))};
-  std::optional<GaussianProcess> constraintModel;
-  if (constrained) constraintModel.emplace(inputs, constraint);
+  std::array<GaussianProcess, 2> objectiveModels{GaussianProcess(inputs, column(objectives, 0)),
+                                                 GaussianProcess(inputs, column(objectives, 1))};
+  std::vector<GaussianProcess> constraintModels;
+  for (size_t c = 0; c < m; ++c) constraintModels.emplace_back(inputs, column(constraints, c));
   const std::vector<Point> candidates = spaceFilling(4096, d, engine());
   const Point zeros(d, 0.0);
   const Point ones(d, 1.0);
+  const auto feasibility = [&](const Point& point)
+  {
+    double probability = 1.0;
+    for (size_t c = 0; c < m; ++c)
+    {
+      const auto [predicted, deviation] = constraintModels[c].predict(point);
+      probability *= normalDistribution((predicted - targets[c]) / deviation);
+    }
+    return probability;
+  };
+  // E[max(y - a, 0)] of a normal y; zero for a at infinity.
+  const auto expectedExcess = [](double mean, double deviation, double a)
+  {
+    if (std::isinf(a)) return 0.0;
+    const double z = (mean - a) / deviation;
+    return deviation * (z * normalDistribution(z) + std::exp(-0.5 * z * z) / std::sqrt(2.0 * std::numbers::pi));
+  };
 
   std::vector<Point> batch;
-  while (batch.size() < batchSize)
+  for (size_t step = 0; batch.size() < batchSize; ++step)
   {
-    const auto feasibility = [&](const Point& point)
+    Point best;
+    if (step < pending.size())
     {
-      if (!constrained) return 1.0;
-      const auto [predicted, deviation] = constraintModel->predict(point);
-      return normalDistribution((predicted - target) / deviation);
-    };
-    std::function<double(const Point&)> acquisition = feasibility;
-    std::optional<GaussianProcess> model;
-    if (std::ranges::any_of(constraint, [&](double reached) { return reached >= target; }))
+      best = pending[step];  // still running: believed as a setup of the batch is
+    }
+    else
     {
-      std::array<double, 2> low = objectives.front();
-      std::array<double, 2> high = objectives.front();
-      for (const std::array<double, 2>& row : objectives)
-      {
-        for (size_t k = 0; k < 2; ++k)
-        {
-          low[k] = std::min(low[k], row[k]);
-          high[k] = std::max(high[k], row[k]);
-        }
-      }
-      const double weight = uniform(engine);
-      const std::array<double, 2> weights{weight, 1.0 - weight};
-      // ParEGO's augmented Chebyshev scalarization, negated so that larger is better.
-      std::vector<double> scalar;
-      double incumbent = -std::numeric_limits<double>::infinity();
+      std::vector<std::array<double, 2>> feasible;
       for (size_t row = 0; row < objectives.size(); ++row)
       {
-        double largest = 0.0;
-        double sum = 0.0;
-        for (size_t k = 0; k < 2; ++k)
+        bool meets = true;
+        for (size_t c = 0; c < m; ++c) meets &= constraints[row][c] >= targets[c];
+        if (meets) feasible.push_back(objectives[row]);
+      }
+      std::function<double(const Point&)> acquisition = feasibility;
+      if (!feasible.empty())
+      {
+        // The area that the feasible setups leave undominated above the reference point, as strips (lower, upper]
+        // of the first objective above a height of the second, from the front sorted by the first objective.
+        std::array<double, 2> low = feasible.front();
+        std::array<double, 2> high = feasible.front();
+        for (const std::array<double, 2>& row : feasible)
         {
-          const double shortfall = 1.0 - (objectives[row][k] - low[k]) / (high[k] > low[k] ? high[k] - low[k] : 1.0);
-          largest = std::max(largest, weights[k] * shortfall);
-          sum += weights[k] * shortfall;
+          for (size_t k = 0; k < 2; ++k)
+          {
+            low[k] = std::min(low[k], row[k]);
+            high[k] = std::max(high[k], row[k]);
+          }
         }
-        scalar.push_back(-(largest + 0.05 * sum));
-        if (constraint[row] >= target) incumbent = std::max(incumbent, scalar.back());
+        const std::vector<bool> optimal = paretoFront(feasible);
+        std::vector<std::array<double, 2>> front;
+        for (size_t row = 0; row < feasible.size(); ++row)
+        {
+          if (optimal[row]) front.push_back(feasible[row]);
+        }
+        std::ranges::sort(front);
+        // Below the worst feasible value by a tenth of the range, so that the ends of the front can still gain.
+        double left = low[0] - 0.1 * (high[0] - low[0]);
+        std::vector<std::array<double, 3>> strips;
+        for (const std::array<double, 2>& point : front)
+        {
+          strips.push_back({left, point[0], point[1]});
+          left = point[0];
+        }
+        strips.push_back({left, std::numeric_limits<double>::infinity(), low[1] - 0.1 * (high[1] - low[1])});
+        // The expected improvement of the hypervolume (Emmerich et al., 2006), exact in two dimensions: the
+        // surrogates of the objectives are independent, so each strip gives the product of two expected excesses.
+        acquisition = [&, strips](const Point& point)
+        {
+          const auto [first, firstDeviation] = objectiveModels[0].predict(point);
+          const auto [second, secondDeviation] = objectiveModels[1].predict(point);
+          double improvement = 0.0;
+          for (const auto& [lower, upper, height] : strips)
+          {
+            improvement +=
+                (expectedExcess(first, firstDeviation, lower) - expectedExcess(first, firstDeviation, upper)) *
+                expectedExcess(second, secondDeviation, height);
+          }
+          return improvement * feasibility(point);
+        };
       }
-      model.emplace(inputs, scalar);
-      acquisition = [&, incumbent](const Point& point)
+
+      // The best of the candidates, improved from the best five.
+      std::vector<double> values;
+      for (const Point& candidate : candidates) values.push_back(acquisition(candidate));
+      std::vector<size_t> order(candidates.size());
+      std::iota(order.begin(), order.end(), size_t{0});
+      std::ranges::partial_sort(order, order.begin() + 5, [&](size_t a, size_t b) { return values[a] > values[b]; });
+      best = candidates[order.front()];
+      double bestValue = values[order.front()];
+      for (size_t k = 0; k < 5; ++k)
       {
-        const auto [predicted, deviation] = model->predict(point);
-        const double z = (predicted - incumbent) / deviation;
-        const double density = std::exp(-0.5 * z * z) / std::sqrt(2.0 * std::numbers::pi);
-        return deviation * (z * normalDistribution(z) + density) * feasibility(point);
-      };
+        auto [point, value] = minimize([&](const Point& candidate) { return -acquisition(candidate); },
+                                       candidates[order[k]], 0.05, zeros, ones, 30 * d);
+        // The simplex seldom ends exactly on a bound of the cube, where the best setups of a process often lie.
+        Point snapped = point;
+        for (double& x : snapped) x = x < 0.02 ? 0.0 : (x > 0.98 ? 1.0 : x);
+        const double snappedValue = acquisition(snapped);
+        if (snappedValue >= -value)
+        {
+          point = std::move(snapped);
+          value = -snappedValue;
+        }
+        if (-value > bestValue)
+        {
+          best = point;
+          bestValue = -value;
+        }
+      }
+      batch.push_back(best);
     }
 
-    // The best of the candidates, improved from the best five.
-    std::vector<double> values;
-    for (const Point& candidate : candidates) values.push_back(acquisition(candidate));
-    std::vector<size_t> order(candidates.size());
-    std::iota(order.begin(), order.end(), size_t{0});
-    std::ranges::partial_sort(order, order.begin() + 5, [&](size_t a, size_t b) { return values[a] > values[b]; });
-    Point best = candidates[order.front()];
-    double bestValue = values[order.front()];
-    for (size_t k = 0; k < 5; ++k)
-    {
-      const auto [point, value] = minimize([&](const Point& candidate) { return -acquisition(candidate); },
-                                           candidates[order[k]], 0.05, zeros, ones, 30 * d);
-      if (-value > bestValue)
-      {
-        best = point;
-        bestValue = -value;
-      }
-    }
-    batch.push_back(best);
-
-    const std::array<double, 2> believed{objectiveModels[0].predict(best).first,
-                                         objectiveModels[1].predict(best).first};
-    const double believedConstraint = constrained ? constraintModel->predict(best).first : 1.0;
-    for (size_t k = 0; k < 2; ++k) objectiveModels[k].believe(best, believed[k]);
-    if (constrained) constraintModel->believe(best, believedConstraint);
-    inputs.push_back(best);
-    objectives.push_back(believed);
-    constraint.push_back(believedConstraint);
+    std::vector<double> believed;
+    for (size_t c = 0; c < m; ++c) believed.push_back(constraintModels[c].predict(best).first);
+    for (size_t c = 0; c < m; ++c) constraintModels[c].believe(best, believed[c]);
+    constraints.push_back(std::move(believed));
+    const std::array<double, 2> believedObjectives{objectiveModels[0].predict(best).first,
+                                                   objectiveModels[1].predict(best).first};
+    for (size_t k = 0; k < 2; ++k) objectiveModels[k].believe(best, believedObjectives[k]);
+    objectives.push_back(believedObjectives);
   }
   return batch;
 }
@@ -506,8 +562,9 @@ std::vector<bool> Optimization::front() const
   std::vector<size_t> rows;
   for (size_t row = 0; row < experiments.size(); ++row)
   {
-    if (experiments[row].status == "failed") continue;
-    if (!scores.constraint.empty() && scores.constraint[row] < scores.target) continue;
+    bool meets = experiments[row].status != "failed" && experiments[row].status != "pending";
+    for (size_t c = 0; c < scores.targets.size(); ++c) meets &= scores.constraints[row][c] >= scores.targets[c];
+    if (!meets) continue;
     feasible.push_back(scores.objectives[row]);
     rows.push_back(row);
   }
@@ -532,20 +589,36 @@ void Optimization::run()
     }
     return point;
   };
+  const auto fromUnit = [&](const Point& point)
+  {
+    std::vector<double> setup;
+    for (size_t k = 0; k < d; ++k)
+    {
+      const double lower = scaled(variables[k], variables[k].lower);
+      const double value = lower + point[k] * (scaled(variables[k], variables[k].upper) - lower);
+      // Within the bounds to the last digit, which exp(log()) passes at a bound.
+      setup.push_back(
+          std::clamp(variables[k].logarithmic ? std::exp(value) : value, variables[k].lower, variables[k].upper));
+    }
+    return setup;
+  };
 
   std::string names;
   for (const InputReader::OptimizationVariable& variable : variables)
     names += (names.empty() ? "" : ", ") + variable.name;
   const auto& performanceNames = InputReader::performanceNames;
+  std::string bounds;
+  for (size_t c = 0; c < settings.constraints.size(); ++c)
+  {
+    bounds += std::format("{} a {} of at {} {}", c == 0 ? ", with" : " and", performanceNames[settings.constraints[c]],
+                          settings.constraints[c] >= 3 ? "most" : "least", settings.constraintTargets[c]);
+  }
   std::print(
-      "Optimization of {} for {} and {}{}\n{} experiments, then {} batches of {}, {} at a time; lab notebook: "
+      "Optimization of {} for {} and {}{}\n{} experiments, then {} {} of {}, {} at a time; lab notebook: "
       "experiments.csv\n\n",
-      names, performanceNames[settings.objectives[0]], performanceNames[settings.objectives[1]],
-      settings.constraint.has_value()
-          ? std::format(", with a {} of at {} {}", performanceNames[*settings.constraint],
-                        *settings.constraint >= 3 ? "most" : "least", settings.constraintTarget)
-          : std::string{},
-      settings.startSize, settings.rounds, settings.batchSize, settings.workers);
+      names, performanceNames[settings.objectives[0]], performanceNames[settings.objectives[1]], bounds,
+      settings.startSize, settings.rounds, settings.asynchronous ? "asynchronous batches" : "batches",
+      settings.batchSize, settings.workers);
   std::fflush(stdout);
 
   // The lab notebook of an earlier run of this optimization.
@@ -583,9 +656,8 @@ void Optimization::run()
     }
   }
 
-  const auto runExperiment = [&](size_t index)
+  const auto runExperiment = [&](Experiment& experiment, size_t index)
   {
-    Experiment& experiment = experiments[index];
     const std::string directory = std::format("round_{:02}/experiment_{:03}/", experiment.round, index);
     try
     {
@@ -619,70 +691,10 @@ void Optimization::run()
     }
   };
 
-  for (size_t round = 0; round <= settings.rounds; ++round)
+  // The lab notebook, written anew and moved into place so that an interruption leaves the one before, and a line on
+  // the campaign so far.
+  const auto record = [&](const std::string& what)
   {
-    if (std::ranges::any_of(experiments, [&](const Experiment& experiment) { return experiment.round == round; }))
-    {
-      continue;
-    }
-    // Seeded by the round, so that a campaign that continues gives the experiments of one that ran in one go.
-    std::vector<Point> setups;
-    if (round == 0)
-    {
-      Point values(d);
-      for (size_t k = 0; k < d; ++k) values[k] = variables[k].value;
-      setups = BayesianOptimization::spaceFilling(settings.startSize - 1, d, settings.seed);
-      setups.insert(setups.begin(), toUnit(values));
-    }
-    else
-    {
-      std::vector<Point> inputs;
-      for (const Experiment& experiment : experiments) inputs.push_back(toUnit(experiment.setup));
-      const Scores scores = scoresOf(experiments, settings);
-      setups = BayesianOptimization::proposeBatch(inputs, scores.objectives, scores.constraint, scores.target,
-                                                  settings.batchSize, settings.seed + round);
-    }
-
-    const size_t first = experiments.size();
-    for (const Point& point : setups)
-    {
-      Experiment& experiment = experiments.emplace_back();
-      experiment.round = round;
-      for (size_t k = 0; k < d; ++k)
-      {
-        const double lower = scaled(variables[k], variables[k].lower);
-        const double value = lower + point[k] * (scaled(variables[k], variables[k].upper) - lower);
-        // Within the bounds to the last digit, which exp(log()) passes at a bound.
-        experiment.setup.push_back(
-            std::clamp(variables[k].logarithmic ? std::exp(value) : value, variables[k].lower, variables[k].upper));
-      }
-    }
-    // The first experiment is the input at its Values, to the last digit.
-    for (size_t k = 0; round == 0 && k < d; ++k) experiments[first].setup[k] = variables[k].value;
-    std::atomic<size_t> next{first};
-    std::vector<std::thread> workers;
-    for (size_t worker = 0; worker < std::min(settings.workers, setups.size()); ++worker)
-    {
-      workers.emplace_back(
-          [&]
-          {
-            for (size_t index; (index = next++) < experiments.size();) runExperiment(index);
-          });
-    }
-    for (std::thread& worker : workers) worker.join();
-    // A start without a single finished run has nothing to learn from: an input that does not run at all.
-    if (std::ranges::all_of(experiments, [](const Experiment& experiment) { return experiment.status == "failed"; }))
-    {
-      std::ifstream reason("round_00/experiment_000/error.txt");
-      std::string message;
-      std::getline(reason, message);
-      throw std::runtime_error(
-          "Error: every experiment of the start failed (error.txt in each of round_00), the "
-          "first with: " +
-          message + "\n");
-    }
-
-    // Written anew and moved into place, so that an interruption leaves the lab notebook of the round before.
     {
       std::ofstream notebook("experiments.csv.new");
       notebook << header << "\n";
@@ -703,14 +715,167 @@ void Optimization::run()
     size_t feasible = 0;
     for (size_t row = 0; row < experiments.size(); ++row)
     {
-      feasible +=
-          experiments[row].status != "failed" && (scores.constraint.empty() || scores.constraint[row] >= scores.target);
+      bool meets = experiments[row].status != "failed" && experiments[row].status != "pending";
+      for (size_t c = 0; c < scores.targets.size(); ++c) meets &= scores.constraints[row][c] >= scores.targets[c];
+      feasible += meets;
     }
-    std::print("round {:2}: {} experiments, {} {}, {} on the Pareto front\n", round, experiments.size(), feasible,
-               scores.constraint.empty() ? "finished" : "meet the constraint",
+    std::print("{}: {} experiments, {} {}, {} on the Pareto front\n", what, experiments.size(), feasible,
+               scores.targets.empty() ? "finished" : "meet the constraints",
                std::count(optimal.begin(), optimal.end(), true));
     std::fflush(stdout);
+  };
+
+  for (size_t round = 0; round <= (settings.asynchronous ? 0 : settings.rounds); ++round)
+  {
+    if (std::ranges::any_of(experiments, [&](const Experiment& experiment) { return experiment.round == round; }))
+    {
+      continue;
+    }
+    // Seeded by the round, so that a campaign that continues gives the experiments of one that ran in one go.
+    std::vector<Point> setups;
+    if (round == 0)
+    {
+      Point values(d);
+      for (size_t k = 0; k < d; ++k) values[k] = variables[k].value;
+      setups = BayesianOptimization::spaceFilling(settings.startSize - 1, d, settings.seed);
+      setups.insert(setups.begin(), toUnit(values));
+    }
+    else
+    {
+      std::vector<Point> inputs;
+      for (const Experiment& experiment : experiments) inputs.push_back(toUnit(experiment.setup));
+      const Scores scores = scoresOf(experiments, settings);
+      setups = BayesianOptimization::proposeBatch(inputs, scores.objectives, scores.constraints, scores.targets,
+                                                  settings.batchSize, settings.seed + round);
+    }
+
+    const size_t first = experiments.size();
+    for (const Point& point : setups) experiments.push_back({round, "", fromUnit(point), {}});
+    // The first experiment is the input at its Values, to the last digit.
+    for (size_t k = 0; round == 0 && k < d; ++k) experiments[first].setup[k] = variables[k].value;
+    std::atomic<size_t> next{first};
+    std::vector<std::thread> workers;
+    for (size_t worker = 0; worker < std::min(settings.workers, setups.size()); ++worker)
+    {
+      workers.emplace_back(
+          [&]
+          {
+            for (size_t index; (index = next++) < experiments.size();) runExperiment(experiments[index], index);
+          });
+    }
+    for (std::thread& worker : workers) worker.join();
+    // A start without a single finished run has nothing to learn from: an input that does not run at all.
+    if (std::ranges::all_of(experiments, [](const Experiment& experiment) { return experiment.status == "failed"; }))
+    {
+      std::ifstream reason("round_00/experiment_000/error.txt");
+      std::string message;
+      std::getline(reason, message);
+      throw std::runtime_error(
+          "Error: every experiment of the start failed (error.txt in each of round_00), the "
+          "first with: " +
+          message + "\n");
+    }
+
+    record(std::format("round {:2}", round));
     if (afterRound) afterRound();
+  }
+
+  if (settings.asynchronous)
+  {
+    // Each worker that frees up runs a setup proposed from the finished experiments, with those still running (pending
+    // in the lab notebook) believed, until the campaign has as many experiments as its rounds of batches. The pending
+    // experiments of an interrupted campaign run first.
+    const size_t total = settings.startSize + settings.rounds * settings.batchSize;
+    std::vector<size_t> waiting;
+    for (size_t index = experiments.size(); index-- > 0;)
+    {
+      if (experiments[index].status == "pending") waiting.push_back(index);
+    }
+    std::mutex mutex;
+    std::condition_variable changed;
+    std::exception_ptr error;
+    size_t active = settings.workers;
+    std::vector<std::thread> workers;
+    for (size_t worker = 0; worker < settings.workers; ++worker)
+    {
+      workers.emplace_back(
+          [&]
+          {
+            std::unique_lock lock(mutex);
+            try
+            {
+              while (!error && (!waiting.empty() || experiments.size() < total))
+              {
+                size_t index = experiments.size();
+                if (!waiting.empty())
+                {
+                  index = waiting.back();
+                  waiting.pop_back();
+                }
+                else
+                {
+                  std::vector<Experiment> finished;
+                  std::vector<Point> inputs;
+                  std::vector<Point> pending;
+                  for (const Experiment& experiment : experiments)
+                  {
+                    if (experiment.status == "pending")
+                    {
+                      pending.push_back(toUnit(experiment.setup));
+                      continue;
+                    }
+                    finished.push_back(experiment);
+                    inputs.push_back(toUnit(experiment.setup));
+                  }
+                  const Scores scores = scoresOf(finished, settings);
+                  const Point point =
+                      BayesianOptimization::proposeBatch(inputs, scores.objectives, scores.constraints, scores.targets,
+                                                         1, settings.seed + index, pending)
+                          .front();
+                  const size_t round = (index - settings.startSize) / settings.batchSize + 1;
+                  experiments.push_back({round, "pending", fromUnit(point), {}});
+                  experiments.back().performance.fill(std::numeric_limits<double>::quiet_NaN());
+                }
+                Experiment experiment = experiments[index];
+                lock.unlock();
+                runExperiment(experiment, index);
+                lock.lock();
+                experiments[index] = std::move(experiment);
+                record(std::format("finished {:3}", index));
+                changed.notify_all();
+              }
+            }
+            catch (...)
+            {
+              if (!lock.owns_lock()) lock.lock();
+              if (!error) error = std::current_exception();
+            }
+            --active;
+            changed.notify_all();
+          });
+    }
+    // On this thread, and not on the workers, so that a frontend can interrupt the campaign between experiments; the
+    // workers then finish the experiments that they run.
+    std::unique_lock lock(mutex);
+    while (active > 0)
+    {
+      changed.wait(lock);
+      lock.unlock();
+      std::exception_ptr interruption;
+      try
+      {
+        if (afterRound) afterRound();
+      }
+      catch (...)
+      {
+        interruption = std::current_exception();
+      }
+      lock.lock();
+      if (interruption && !error) error = interruption;
+    }
+    lock.unlock();
+    for (std::thread& worker : workers) worker.join();
+    if (error) std::rethrow_exception(error);
   }
 
   const std::vector<bool> optimal = front();

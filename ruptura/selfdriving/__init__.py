@@ -8,8 +8,8 @@ next batch from all results so far:
   recovery, and productivity from SwingAdsorption.phase_records; psa.TwoBedPressureSwingCycle runs it on two columns
   with valves, a product tank, and pressure equalization, and psa.LayeredTwoBedPressureSwingCycle on columns of two
   adsorbents, with the share of each as a variable;
-- optimizer.propose_batch is the brain, that of the core: Gaussian processes, ParEGO, expected improvement times the
-  probability of feasibility, and batches by Kriging believer;
+- optimizer.propose_batch is the brain, that of the core: Gaussian processes, the expected improvement of the
+  hypervolume times the probability of feasibility, and batches by Kriging believer;
 - campaign.Campaign closes the loop, runs the experiments of a batch in parallel processes, and keeps the lab notebook.
 
 A robot declares what the brain optimizes: two objectives and, where it has one, a constraint (robot.SimulationRobot).

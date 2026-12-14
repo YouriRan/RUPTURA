@@ -79,12 +79,16 @@ and the gas is rescaled to it at its composition.
   between these bounds (`"Log"` as a third entry: logarithmic scale). Marks with the same `"Name"`
   are one variable and need the same `Value` and `Optimize`; use it for a pressure or duration that
   several phases set. Without `Optimization` the input runs at the `Value`s.
-- `"Optimization": {"Objectives": ["Productivity", "Recovery"], "Constraint": {"Purity": 0.999},
-  "Rounds": 15, "BatchSize": 8, "StartSize": 16, "Workers": 8, "Seed": 2026}` (root) makes the run a
-  campaign over the marked parameters; it needs `Performance` and at least one mark. Objectives and
-  the optional constraint are two and one of `Purity`, `Recovery`, `Productivity` (maximized, or at
-  least the bound) and `Heat`, `Work` (minimized, or at most the bound). Output: `experiments.csv`
-  (one row per experiment: setup, status, performance) and `round_<r>/experiment_<n>/` with the
+- `"Optimization": {"Objectives": ["Productivity", "Recovery"], "Constraint": {"Purity": 0.999,
+  "Recovery": 0}, "Rounds": 15, "BatchSize": 8, "StartSize": 16, "Workers": 8, "Seed": 2026}` (root)
+  makes the run a campaign over the marked parameters; it needs `Performance` and at least one mark.
+  The two objectives and the optional constraints are entries of `Purity`, `Recovery`,
+  `Productivity` (maximized, or at least the bound) and `Heat`, `Work` (minimized, or at most the
+  bound); a bound is at least 0, a `Purity` between 0 and 1, and `"Recovery": 0` keeps cycles that
+  make more product than they use. `"Asynchronous": true` (default false) runs a new proposal as
+  soon as a worker frees up instead of waiting for the batch: busier workers, but the experiments
+  depend on run times. Output: `experiments.csv` (one row per experiment: setup, status, performance;
+  `pending` while it runs in an asynchronous campaign) and `round_<r>/experiment_<n>/` with the
   input and output of each experiment. Give every experiment a `CyclicSteadyState` to compare
   cycles at their steady state.
 

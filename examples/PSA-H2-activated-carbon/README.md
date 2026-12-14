@@ -2,7 +2,7 @@
 
 A four-step pressure swing adsorption cycle for the 40/30/30 CO2/N2/H2 feed of experiment T15 of Marx et al., with the
 sorbent, column, and heat-transfer data of that experiment, the inputs of the model of Marx et al.
-(`validation/3.3.1_energy_balance_marx_ternary/marx2/ternary/T15`; since 2026-11-20). The cycle itself is an illustration,
+(`validation/I-3.2.1_energy_balance_marx/marx2/ternary/T15`; since 2026-11-20). The cycle itself is an illustration,
 not an experiment. The column starts filled with helium at 1 bar; about 10 of the 20 cycles reach the cyclic steady
 state.
 
@@ -42,7 +42,7 @@ print("H2 recovery", (product[3] - purge_gas) / fed_h2)  # 0.170
 
 N2 limits the purity: it adsorbs weakly on activated carbon and breaks through soon after H2, while CO2 stays in the
 column. A longer adsorption step or less purge gas raises the recovery at the cost of the purity.
-`validation/self_driving_lab/Self-driving-lab-H2-PSA` searches this trade-off.
+`validation/III-3_self_driving_lab/Self-driving-lab-H2-PSA` searches this trade-off.
 
 ## Model limits
 

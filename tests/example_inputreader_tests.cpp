@@ -2610,13 +2610,20 @@ TEST(Restart, ContinuesTheClockAndTheOutputFilesUnlessResetClock)
   const std::string contents{std::istreambuf_iterator<char>(columnData), std::istreambuf_iterator<char>()};
   EXPECT_EQ(contents.find("# column 1:"), contents.rfind("# column 1:"));
 
-  // ResetClock starts a new experiment from the state: t = 0 and new output files.
+  // ResetClock starts a new experiment from the state: t = 0, new output files, and the feed of the input, not the
+  // one the state holds at node 0 (B-IO-22).
   data["ResetClock"] = true;
+  data["Components"][0]["GasPhaseMolFraction"] = 0.9;
+  data["Components"][1]["GasPhaseMolFraction"] = 0.0;
   std::ofstream("reset.json") << data;
   {
     InputReader reader("reset.json");
     Breakthrough third(reader);
     EXPECT_DOUBLE_EQ(third.time, 0.0);
+    const size_t n = third.numberOfComponents;
+    EXPECT_EQ(third.column.concentration[1], 0.0);
+    EXPECT_NEAR(third.column.concentration[0] / third.column.concentration[2], 9.0, 1.0e-12);
+    EXPECT_GT(third.column.concentration[n + 1], 0.0);  // the first cell keeps the gas of the state
     third.run();
     EXPECT_DOUBLE_EQ(third.time, 2.0e-3);
   }

@@ -5,7 +5,7 @@
     nohup python run.py > rerun.out 2>&1 &
     python run.py --dry-run             # list what would run, longest first, with the expected core time
     python run.py --resume              # after an interruption: skip what already finished in rerun_results.csv
-    python run.py --only validation/3.3.4_humid_dac_liu validation/3.4.3_sensitivity   # only under these paths
+    python run.py --only validation/humid_dac_liu validation/I-3.4.3_sensitivity   # only under these paths
     python run.py --skip-benchmarks     # leave out the timed benchmark studies
     python run.py --paper               # only the cases of validation/cases.csv: the paper and its cross-checks
     python run.py --paper --generate    # first rewrite their inputs with the generators that cases.csv lists
@@ -55,13 +55,13 @@ CASES_PATH = ROOT / "validation" / "cases.csv"
 JOBS_PATH = ROOT / "validation" / "jobs.csv"
 JOB_FIELDS = ("job", "paper_section", "case", "directory", "timed", "timeout_s", "in_paper", "previous_wall_time_s")
 # Marked for deletion, and the run records of Ruptura Lab.
-EXCLUDED = ("validation/3.3.2_monoliths_stampi_bombelli/stampi-bombelli/_to_delete", "simulations")
+EXCLUDED = ("validation/I-3.2.2_monoliths_stampi_bombelli/stampi-bombelli/_to_delete", "simulations")
 # Timed studies with their own run.py, and its option for the binary.
 TIMED_STUDIES = {
-    "validation/3.5_numerical_performance/breakthrough": "--binary",
+    "validation/I-3.1_integrator_performance/breakthrough": "--binary",
     "benchmark/cvode-max-step": "--binary",
-    "validation/3.5_numerical_performance/convection": "--binary",
-    "validation/3.5_numerical_performance/figures": "--executable",
+    "validation/I-3.1_integrator_performance/convection": "--binary",
+    "validation/I-3.1_integrator_performance/figures": "--executable",
 }
 # Expected core time of a simulation without a previous log, for the run order only.
 DEFAULT_SECONDS = 600.0

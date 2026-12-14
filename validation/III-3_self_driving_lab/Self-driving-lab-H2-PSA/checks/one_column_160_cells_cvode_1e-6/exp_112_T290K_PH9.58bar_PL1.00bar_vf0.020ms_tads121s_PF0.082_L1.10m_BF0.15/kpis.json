@@ -1,0 +1,15 @@
+{
+  "purity": 0.9999566868033124,
+  "product_fraction_CO2": 0.0,
+  "product_fraction_N2": 4.331319668762666e-05,
+  "recovery": 0.46819539315665626,
+  "productivity": 0.0011249780596946568,
+  "backfill_to_feed": 0.08552909792349656,
+  "cycle_time": 305.9380629804991,
+  "gas_deviation": 0.0011602426876984318,
+  "status": "converged",
+  "cycle_amount_change": 0.001222232431189626,
+  "cyclic_steady_state_change": 0.0018753482281017562,
+  "cycles": 15,
+  "wall_time": 145.7570459577255
+}

@@ -14,11 +14,11 @@ write to. Left out:
     cycles.data, buffers.data, connections.data, failed_state.json, fitted.json and *_fitted.json (multicolumn runs
     write them into one subdirectory per column), and the run logs run.log, ruptura.log, run.sh.log, nohup.out, and
     rerun_results.csv. Other .data files are inputs and are kept, such as the MPD distributions
-    validation/3.2.2_mpd/sharma/mpd/particle_distribution_*.data. The restart files of the Dantas runs (precondition/column.json) are
+    validation/I-3.3_mpd/sharma/mpd/particle_distribution_*.data. The restart files of the Dantas runs (precondition/column.json) are
     written again by their run.sh.
   * .git (also that of the paper), the build trees (build* at the top), .worktrees, invruptura, tmp, simulations (the
     Ruptura Lab records), __pycache__, .ipynb_checkpoints, *.egg-info, compiled modules (*.so, *.dylib), .DS_Store.
-  * validation/3.2.2_mpd/sharma/tmmc: the RASPA3 TMMC data behind the MPD distributions (11 GB, not a RUPTURA job).
+  * validation/I-3.3_mpd/sharma/tmmc: the RASPA3 TMMC data behind the MPD distributions (11 GB, not a RUPTURA job).
 
 Symlinks are packed as links. Pack once no run is writing.
 """

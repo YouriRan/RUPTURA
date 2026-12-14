@@ -45,4 +45,5 @@ along the wall and per-phase wall control, see [swing-adsorption.md](swing-adsor
 components, sites and adsorbents. The run goes on from the time of that state: `SimulationTime` (or
 the phase durations) further, with the outputs appended to the files of the run directory.
 `"ResetClock": true` starts a new experiment from the state instead, at t = 0 and with new output
-files. Use them only on request.
+files, fed as the input says (the gas and liquid feed of the input, not the one the state held at
+z = 0). Use them only on request.

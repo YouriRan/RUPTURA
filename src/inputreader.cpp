@@ -4374,7 +4374,9 @@ InputReader::InputReader(const std::string fileName, bool withoutProgressLines)
   if (const nlohmann::json* campaign = findKeyCaseInsensitive(parsed_data, "Optimization"))
   {
     if (!campaign->is_object()) throw std::runtime_error("Error: Optimization must be an object");
-    requireOnlyKnownKeys(*campaign, {"Objectives", "Constraint", "Rounds", "BatchSize", "StartSize", "Workers", "Seed"},
+    requireOnlyKnownKeys(*campaign,
+                         {"Objectives", "Constraint", "Rounds", "BatchSize", "StartSize", "Workers", "Seed",
+                          "Asynchronous"},
                          "Optimization");
     const auto performanceIndex = [](const std::string& name)
     {
@@ -4400,32 +4402,45 @@ InputReader::InputReader(const std::string fileName, bool withoutProgressLines)
     }
     if (const nlohmann::json* constraint = findKeyCaseInsensitive(*campaign, "Constraint"))
     {
-      if (!constraint->is_object() || constraint->size() != 1)
+      if (!constraint->is_object())
       {
-        throw std::runtime_error("Error: Constraint of Optimization is one name with its bound, such as {\"Purity\": "
-                                 "0.999}");
+        throw std::runtime_error("Error: Constraint of Optimization is names with their bounds, such as {\"Purity\": "
+                                 "0.999, \"Recovery\": 0}");
       }
-      settings.constraint = performanceIndex(constraint->begin().key());
-      settings.constraintTarget = getNumberOrThrow<double>(constraint->begin().value(), constraint->begin().key(),
-                                                           "Constraint of Optimization");
+      for (const auto& [name, bound] : constraint->items())
+      {
+        const size_t index = performanceIndex(name);
+        if (std::ranges::find(settings.constraints, index) != settings.constraints.end())
+        {
+          throw std::runtime_error("Error: Constraint of Optimization names " + name + " twice");
+        }
+        settings.constraints.push_back(index);
+        settings.constraintTargets.push_back(getNumberOrThrow<double>(bound, name, "Constraint of Optimization"));
+      }
     }
     readOptionalNonNegativeInteger(*campaign, "Rounds", settings.rounds);
     readOptionalNonNegativeInteger(*campaign, "BatchSize", settings.batchSize);
     readOptionalNonNegativeInteger(*campaign, "StartSize", settings.startSize);
     readOptionalNonNegativeInteger(*campaign, "Workers", settings.workers);
     readOptionalNonNegativeInteger(*campaign, "Seed", settings.seed);
-    // A purity is a share below one; every other bound is a positive amount, rate, or energy.
-    const bool boundFits = !settings.constraint.has_value() ||
-                           (settings.constraintTarget > 0.0 && std::isfinite(settings.constraintTarget) &&
-                            (*settings.constraint != 0 || settings.constraintTarget < 1.0));
+    readOptionalBool(*campaign, "Asynchronous", settings.asynchronous);
+    // A purity is a share between zero and one; every other bound is an amount, rate, or energy of at least zero, such
+    // as a Recovery of at least 0 for a cycle that makes more product than it uses.
+    bool boundFits = true;
+    for (size_t k = 0; k < settings.constraints.size(); ++k)
+    {
+      const double bound = settings.constraintTargets[k];
+      boundFits &= bound >= 0.0 && std::isfinite(bound) &&
+                   (settings.constraints[k] != 0 || (bound > 0.0 && bound < 1.0));
+    }
     if (!performance.product.has_value() || optimizationVariables.empty() ||
         settings.objectives[0] == settings.objectives[1] || settings.batchSize == 0 || settings.startSize < 2 ||
         settings.workers == 0 || !boundFits)
     {
       throw std::runtime_error(
           "Error: Optimization needs Performance, at least one parameter written {\"Value\": number, \"Optimize\": "
-          "[lower, upper]}, two different Objectives, a positive Constraint bound (a Purity below 1), a BatchSize and "
-          "Workers of at least 1, and a StartSize of at least 2");
+          "[lower, upper]}, two different Objectives, Constraint bounds of at least 0 (a Purity between 0 and 1), a "
+          "BatchSize and Workers of at least 1, and a StartSize of at least 2");
     }
     optimization = settings;
   }

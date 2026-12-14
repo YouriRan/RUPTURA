@@ -236,7 +236,8 @@
       "Recovery"
     ],
     "Constraint": {
-      "Purity": 0.999
+      "Purity": 0.999,
+      "Recovery": 0
     },
     "Rounds": 15,
     "BatchSize": 8,

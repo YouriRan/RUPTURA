@@ -11,7 +11,7 @@ NumberOfInitTimeSteps (RK3; ROS34PW2 rejects them) and every CVODE key. ROS34PW2
 tolerances (relative 1e-6; absolute 1e-7 mol/m^3, 1e-8 mol/kg, 1e-5 K) without a step cap. Nothing else changes, and
 the source inputs are only read. The studies and case paths are those of ../inlet_condition_dirichlet_vs_danckwerts
 where they overlap, so that compare.py finds the CVODE runs with the Danckwerts inlet there. The integrator benchmark
-(../3.5_numerical_performance/breakthrough) and the convection study compare integrators and schemes themselves; they are left out.
+(../I-3.1_integrator_performance/breakthrough) and the convection study compare integrators and schemes themselves; they are left out.
 
     python generate.py            # write simulations/ and simulations/index.json
     python generate.py --clean    # delete simulations/ first, including any output
@@ -32,29 +32,29 @@ SIMULATION_DIR = ROOT / "simulations"
 
 # Study name -> (directory the case paths are taken relative to, directories searched for simulation.json).
 STUDIES = {
-    "marx2_ternary": (REPOSITORY / "validation" / "3.3.1_energy_balance_marx_ternary" / "marx2" / "ternary", [REPOSITORY / "validation" / "3.3.1_energy_balance_marx_ternary" / "marx2" / "ternary"]),
+    "marx2_ternary": (REPOSITORY / "validation" / "I-3.2.1_energy_balance_marx" / "marx2" / "ternary", [REPOSITORY / "validation" / "I-3.2.1_energy_balance_marx" / "marx2" / "ternary"]),
     "stampi-bombelli": (
-        REPOSITORY / "validation" / "3.3.2_monoliths_stampi_bombelli" / "stampi-bombelli",
-        [REPOSITORY / "validation" / "3.3.2_monoliths_stampi_bombelli" / "stampi-bombelli" / "dl_from_literature", REPOSITORY / "validation" / "3.3.2_monoliths_stampi_bombelli" / "stampi-bombelli" / "dl_from_stampibombelli"],
+        REPOSITORY / "validation" / "I-3.2.2_monoliths_stampi_bombelli" / "stampi-bombelli",
+        [REPOSITORY / "validation" / "I-3.2.2_monoliths_stampi_bombelli" / "stampi-bombelli" / "dl_from_literature", REPOSITORY / "validation" / "I-3.2.2_monoliths_stampi_bombelli" / "stampi-bombelli" / "dl_from_stampibombelli"],
     ),
-    "stadler": (REPOSITORY / "validation" / "3.3.5_reactions_stadler" / "stadler", [REPOSITORY / "validation" / "3.3.5_reactions_stadler" / "stadler"]),
+    "stadler": (REPOSITORY / "validation" / "I-3.2.4_reactions_stadler" / "stadler", [REPOSITORY / "validation" / "I-3.2.4_reactions_stadler" / "stadler"]),
     # Elfving is left out until its water model is decided: ROS34PW2 crawls on the stored inputs (TODO B-EX-9, B-EX-16).
-    "liu": (REPOSITORY / "validation" / "3.3.4_humid_dac_liu" / "liu" / "simulations", [REPOSITORY / "validation" / "3.3.4_humid_dac_liu" / "liu" / "simulations"]),
-    "3.4.1_boundary_conditions_marx_10bar": (
-        REPOSITORY / "validation" / "3.4.1_boundary_conditions_marx_10bar" / "simulations",
-        [REPOSITORY / "validation" / "3.4.1_boundary_conditions_marx_10bar" / "simulations"],
+    "liu": (REPOSITORY / "validation" / "humid_dac_liu" / "liu" / "simulations", [REPOSITORY / "validation" / "humid_dac_liu" / "liu" / "simulations"]),
+    "I-3.4.1_boundary_conditions_marx_10bar": (
+        REPOSITORY / "validation" / "I-3.4.1_boundary_conditions_marx_10bar" / "simulations",
+        [REPOSITORY / "validation" / "I-3.4.1_boundary_conditions_marx_10bar" / "simulations"],
     ),
-    "3.4.1_boundary_conditions_bea_dilute": (
-        REPOSITORY / "validation" / "3.4.1_boundary_conditions_bea_dilute" / "simulations",
-        [REPOSITORY / "validation" / "3.4.1_boundary_conditions_bea_dilute" / "simulations"],
+    "I-3.4.1_boundary_conditions_bea_dilute": (
+        REPOSITORY / "validation" / "I-3.4.1_boundary_conditions_bea_dilute" / "simulations",
+        [REPOSITORY / "validation" / "I-3.4.1_boundary_conditions_bea_dilute" / "simulations"],
     ),
-    "3.4.2_swing_adsorption": (
-        REPOSITORY / "validation" / "3.4.2_swing_adsorption" / "simulations",
-        [REPOSITORY / "validation" / "3.4.2_swing_adsorption" / "simulations"],
+    "II-3.3_temperature_swing": (
+        REPOSITORY / "validation" / "II-3.3_temperature_swing" / "simulations",
+        [REPOSITORY / "validation" / "II-3.3_temperature_swing" / "simulations"],
     ),
-    "3.4.3_sensitivity": (
-        REPOSITORY / "validation" / "3.4.3_sensitivity" / "simulations",
-        [REPOSITORY / "validation" / "3.4.3_sensitivity" / "simulations"],
+    "I-3.4.3_sensitivity": (
+        REPOSITORY / "validation" / "I-3.4.3_sensitivity" / "simulations",
+        [REPOSITORY / "validation" / "I-3.4.3_sensitivity" / "simulations"],
     ),
 }
 

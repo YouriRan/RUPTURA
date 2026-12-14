@@ -254,7 +254,8 @@ void bindOptimization(nb::module_& module)
       .def("front", [](const Optimization& self) { return asList(self.front()); })
       .def("run", [](Optimization& self) { self.afterRound = &checkSignals; self.run(); });
   module.def("propose_batch", &BayesianOptimization::proposeBatch, nb::arg("inputs"), nb::arg("objectives"),
-             nb::arg("constraint"), nb::arg("target"), nb::arg("batch_size"), nb::arg("seed"));
+             nb::arg("constraints"), nb::arg("targets"), nb::arg("batch_size"), nb::arg("seed"),
+             nb::arg("pending") = std::vector<std::vector<double>>{});
   module.def("pareto_front", [](const std::vector<std::array<double, 2>>& objectives)
              { return asList(BayesianOptimization::paretoFront(objectives)); }, nb::arg("objectives"));
   module.def("hypervolume", &BayesianOptimization::hypervolume, nb::arg("objectives"), nb::arg("reference"));

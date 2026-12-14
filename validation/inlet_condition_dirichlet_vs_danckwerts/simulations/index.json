@@ -1470,885 +1470,885 @@
     "source": "stadler/figure7_8b_sewgs_cycles_8bar-1bar_523K"
   },
   {
-    "study": "3.4.1_boundary_conditions_marx_10bar",
+    "study": "I-3.4.1_boundary_conditions_marx_10bar",
     "case": "T15_40-30-30_298K_1e6Pa_1e-5m3s/FixedPressureInletVelocity",
     "inlet": "Dirichlet",
-    "directory": "simulations/dirichlet/3.4.1_boundary_conditions_marx_10bar/T15_40-30-30_298K_1e6Pa_1e-5m3s/FixedPressureInletVelocity",
-    "source": "validation/3.4.1_boundary_conditions_marx_10bar/simulations/T15_40-30-30_298K_1e6Pa_1e-5m3s/FixedPressureInletVelocity"
+    "directory": "simulations/dirichlet/I-3.4.1_boundary_conditions_marx_10bar/T15_40-30-30_298K_1e6Pa_1e-5m3s/FixedPressureInletVelocity",
+    "source": "validation/I-3.4.1_boundary_conditions_marx_10bar/simulations/T15_40-30-30_298K_1e6Pa_1e-5m3s/FixedPressureInletVelocity"
   },
   {
-    "study": "3.4.1_boundary_conditions_marx_10bar",
+    "study": "I-3.4.1_boundary_conditions_marx_10bar",
     "case": "T15_40-30-30_298K_1e6Pa_1e-5m3s/FixedPressureInletVelocity",
     "inlet": "Danckwerts",
-    "directory": "simulations/danckwerts/3.4.1_boundary_conditions_marx_10bar/T15_40-30-30_298K_1e6Pa_1e-5m3s/FixedPressureInletVelocity",
-    "source": "validation/3.4.1_boundary_conditions_marx_10bar/simulations/T15_40-30-30_298K_1e6Pa_1e-5m3s/FixedPressureInletVelocity"
+    "directory": "simulations/danckwerts/I-3.4.1_boundary_conditions_marx_10bar/T15_40-30-30_298K_1e6Pa_1e-5m3s/FixedPressureInletVelocity",
+    "source": "validation/I-3.4.1_boundary_conditions_marx_10bar/simulations/T15_40-30-30_298K_1e6Pa_1e-5m3s/FixedPressureInletVelocity"
   },
   {
-    "study": "3.4.1_boundary_conditions_marx_10bar",
+    "study": "I-3.4.1_boundary_conditions_marx_10bar",
     "case": "T15_40-30-30_298K_1e6Pa_1e-5m3s/FixedVelocity",
     "inlet": "Dirichlet",
-    "directory": "simulations/dirichlet/3.4.1_boundary_conditions_marx_10bar/T15_40-30-30_298K_1e6Pa_1e-5m3s/FixedVelocity",
-    "source": "validation/3.4.1_boundary_conditions_marx_10bar/simulations/T15_40-30-30_298K_1e6Pa_1e-5m3s/FixedVelocity"
+    "directory": "simulations/dirichlet/I-3.4.1_boundary_conditions_marx_10bar/T15_40-30-30_298K_1e6Pa_1e-5m3s/FixedVelocity",
+    "source": "validation/I-3.4.1_boundary_conditions_marx_10bar/simulations/T15_40-30-30_298K_1e6Pa_1e-5m3s/FixedVelocity"
   },
   {
-    "study": "3.4.1_boundary_conditions_marx_10bar",
+    "study": "I-3.4.1_boundary_conditions_marx_10bar",
     "case": "T15_40-30-30_298K_1e6Pa_1e-5m3s/FixedVelocity",
     "inlet": "Danckwerts",
-    "directory": "simulations/danckwerts/3.4.1_boundary_conditions_marx_10bar/T15_40-30-30_298K_1e6Pa_1e-5m3s/FixedVelocity",
-    "source": "validation/3.4.1_boundary_conditions_marx_10bar/simulations/T15_40-30-30_298K_1e6Pa_1e-5m3s/FixedVelocity"
+    "directory": "simulations/danckwerts/I-3.4.1_boundary_conditions_marx_10bar/T15_40-30-30_298K_1e6Pa_1e-5m3s/FixedVelocity",
+    "source": "validation/I-3.4.1_boundary_conditions_marx_10bar/simulations/T15_40-30-30_298K_1e6Pa_1e-5m3s/FixedVelocity"
   },
   {
-    "study": "3.4.1_boundary_conditions_marx_10bar",
+    "study": "I-3.4.1_boundary_conditions_marx_10bar",
     "case": "T15_40-30-30_298K_1e6Pa_1e-5m3s/InletPressureInletVelocity",
     "inlet": "Dirichlet",
-    "directory": "simulations/dirichlet/3.4.1_boundary_conditions_marx_10bar/T15_40-30-30_298K_1e6Pa_1e-5m3s/InletPressureInletVelocity",
-    "source": "validation/3.4.1_boundary_conditions_marx_10bar/simulations/T15_40-30-30_298K_1e6Pa_1e-5m3s/InletPressureInletVelocity"
+    "directory": "simulations/dirichlet/I-3.4.1_boundary_conditions_marx_10bar/T15_40-30-30_298K_1e6Pa_1e-5m3s/InletPressureInletVelocity",
+    "source": "validation/I-3.4.1_boundary_conditions_marx_10bar/simulations/T15_40-30-30_298K_1e6Pa_1e-5m3s/InletPressureInletVelocity"
   },
   {
-    "study": "3.4.1_boundary_conditions_marx_10bar",
+    "study": "I-3.4.1_boundary_conditions_marx_10bar",
     "case": "T15_40-30-30_298K_1e6Pa_1e-5m3s/InletPressureInletVelocity",
     "inlet": "Danckwerts",
-    "directory": "simulations/danckwerts/3.4.1_boundary_conditions_marx_10bar/T15_40-30-30_298K_1e6Pa_1e-5m3s/InletPressureInletVelocity",
-    "source": "validation/3.4.1_boundary_conditions_marx_10bar/simulations/T15_40-30-30_298K_1e6Pa_1e-5m3s/InletPressureInletVelocity"
+    "directory": "simulations/danckwerts/I-3.4.1_boundary_conditions_marx_10bar/T15_40-30-30_298K_1e6Pa_1e-5m3s/InletPressureInletVelocity",
+    "source": "validation/I-3.4.1_boundary_conditions_marx_10bar/simulations/T15_40-30-30_298K_1e6Pa_1e-5m3s/InletPressureInletVelocity"
   },
   {
-    "study": "3.4.1_boundary_conditions_marx_10bar",
+    "study": "I-3.4.1_boundary_conditions_marx_10bar",
     "case": "T15_40-30-30_298K_1e6Pa_1e-5m3s/InletPressureOutletPressure",
     "inlet": "Dirichlet",
-    "directory": "simulations/dirichlet/3.4.1_boundary_conditions_marx_10bar/T15_40-30-30_298K_1e6Pa_1e-5m3s/InletPressureOutletPressure",
-    "source": "validation/3.4.1_boundary_conditions_marx_10bar/simulations/T15_40-30-30_298K_1e6Pa_1e-5m3s/InletPressureOutletPressure"
+    "directory": "simulations/dirichlet/I-3.4.1_boundary_conditions_marx_10bar/T15_40-30-30_298K_1e6Pa_1e-5m3s/InletPressureOutletPressure",
+    "source": "validation/I-3.4.1_boundary_conditions_marx_10bar/simulations/T15_40-30-30_298K_1e6Pa_1e-5m3s/InletPressureOutletPressure"
   },
   {
-    "study": "3.4.1_boundary_conditions_marx_10bar",
+    "study": "I-3.4.1_boundary_conditions_marx_10bar",
     "case": "T15_40-30-30_298K_1e6Pa_1e-5m3s/InletPressureOutletPressure",
     "inlet": "Danckwerts",
-    "directory": "simulations/danckwerts/3.4.1_boundary_conditions_marx_10bar/T15_40-30-30_298K_1e6Pa_1e-5m3s/InletPressureOutletPressure",
-    "source": "validation/3.4.1_boundary_conditions_marx_10bar/simulations/T15_40-30-30_298K_1e6Pa_1e-5m3s/InletPressureOutletPressure"
+    "directory": "simulations/danckwerts/I-3.4.1_boundary_conditions_marx_10bar/T15_40-30-30_298K_1e6Pa_1e-5m3s/InletPressureOutletPressure",
+    "source": "validation/I-3.4.1_boundary_conditions_marx_10bar/simulations/T15_40-30-30_298K_1e6Pa_1e-5m3s/InletPressureOutletPressure"
   },
   {
-    "study": "3.4.1_boundary_conditions_marx_10bar",
+    "study": "I-3.4.1_boundary_conditions_marx_10bar",
     "case": "T15_40-30-30_298K_1e6Pa_1e-5m3s/InletVelocityOutletPressure",
     "inlet": "Dirichlet",
-    "directory": "simulations/dirichlet/3.4.1_boundary_conditions_marx_10bar/T15_40-30-30_298K_1e6Pa_1e-5m3s/InletVelocityOutletPressure",
-    "source": "validation/3.4.1_boundary_conditions_marx_10bar/simulations/T15_40-30-30_298K_1e6Pa_1e-5m3s/InletVelocityOutletPressure"
+    "directory": "simulations/dirichlet/I-3.4.1_boundary_conditions_marx_10bar/T15_40-30-30_298K_1e6Pa_1e-5m3s/InletVelocityOutletPressure",
+    "source": "validation/I-3.4.1_boundary_conditions_marx_10bar/simulations/T15_40-30-30_298K_1e6Pa_1e-5m3s/InletVelocityOutletPressure"
   },
   {
-    "study": "3.4.1_boundary_conditions_marx_10bar",
+    "study": "I-3.4.1_boundary_conditions_marx_10bar",
     "case": "T15_40-30-30_298K_1e6Pa_1e-5m3s/InletVelocityOutletPressure",
     "inlet": "Danckwerts",
-    "directory": "simulations/danckwerts/3.4.1_boundary_conditions_marx_10bar/T15_40-30-30_298K_1e6Pa_1e-5m3s/InletVelocityOutletPressure",
-    "source": "validation/3.4.1_boundary_conditions_marx_10bar/simulations/T15_40-30-30_298K_1e6Pa_1e-5m3s/InletVelocityOutletPressure"
+    "directory": "simulations/danckwerts/I-3.4.1_boundary_conditions_marx_10bar/T15_40-30-30_298K_1e6Pa_1e-5m3s/InletVelocityOutletPressure",
+    "source": "validation/I-3.4.1_boundary_conditions_marx_10bar/simulations/T15_40-30-30_298K_1e6Pa_1e-5m3s/InletVelocityOutletPressure"
   },
   {
-    "study": "3.4.1_boundary_conditions_marx_10bar",
+    "study": "I-3.4.1_boundary_conditions_marx_10bar",
     "case": "T21_40-30-30_318K_1e6Pa_1e-5m3s/FixedPressureInletVelocity",
     "inlet": "Dirichlet",
-    "directory": "simulations/dirichlet/3.4.1_boundary_conditions_marx_10bar/T21_40-30-30_318K_1e6Pa_1e-5m3s/FixedPressureInletVelocity",
-    "source": "validation/3.4.1_boundary_conditions_marx_10bar/simulations/T21_40-30-30_318K_1e6Pa_1e-5m3s/FixedPressureInletVelocity"
+    "directory": "simulations/dirichlet/I-3.4.1_boundary_conditions_marx_10bar/T21_40-30-30_318K_1e6Pa_1e-5m3s/FixedPressureInletVelocity",
+    "source": "validation/I-3.4.1_boundary_conditions_marx_10bar/simulations/T21_40-30-30_318K_1e6Pa_1e-5m3s/FixedPressureInletVelocity"
   },
   {
-    "study": "3.4.1_boundary_conditions_marx_10bar",
+    "study": "I-3.4.1_boundary_conditions_marx_10bar",
     "case": "T21_40-30-30_318K_1e6Pa_1e-5m3s/FixedPressureInletVelocity",
     "inlet": "Danckwerts",
-    "directory": "simulations/danckwerts/3.4.1_boundary_conditions_marx_10bar/T21_40-30-30_318K_1e6Pa_1e-5m3s/FixedPressureInletVelocity",
-    "source": "validation/3.4.1_boundary_conditions_marx_10bar/simulations/T21_40-30-30_318K_1e6Pa_1e-5m3s/FixedPressureInletVelocity"
+    "directory": "simulations/danckwerts/I-3.4.1_boundary_conditions_marx_10bar/T21_40-30-30_318K_1e6Pa_1e-5m3s/FixedPressureInletVelocity",
+    "source": "validation/I-3.4.1_boundary_conditions_marx_10bar/simulations/T21_40-30-30_318K_1e6Pa_1e-5m3s/FixedPressureInletVelocity"
   },
   {
-    "study": "3.4.1_boundary_conditions_marx_10bar",
+    "study": "I-3.4.1_boundary_conditions_marx_10bar",
     "case": "T21_40-30-30_318K_1e6Pa_1e-5m3s/FixedVelocity",
     "inlet": "Dirichlet",
-    "directory": "simulations/dirichlet/3.4.1_boundary_conditions_marx_10bar/T21_40-30-30_318K_1e6Pa_1e-5m3s/FixedVelocity",
-    "source": "validation/3.4.1_boundary_conditions_marx_10bar/simulations/T21_40-30-30_318K_1e6Pa_1e-5m3s/FixedVelocity"
+    "directory": "simulations/dirichlet/I-3.4.1_boundary_conditions_marx_10bar/T21_40-30-30_318K_1e6Pa_1e-5m3s/FixedVelocity",
+    "source": "validation/I-3.4.1_boundary_conditions_marx_10bar/simulations/T21_40-30-30_318K_1e6Pa_1e-5m3s/FixedVelocity"
   },
   {
-    "study": "3.4.1_boundary_conditions_marx_10bar",
+    "study": "I-3.4.1_boundary_conditions_marx_10bar",
     "case": "T21_40-30-30_318K_1e6Pa_1e-5m3s/FixedVelocity",
     "inlet": "Danckwerts",
-    "directory": "simulations/danckwerts/3.4.1_boundary_conditions_marx_10bar/T21_40-30-30_318K_1e6Pa_1e-5m3s/FixedVelocity",
-    "source": "validation/3.4.1_boundary_conditions_marx_10bar/simulations/T21_40-30-30_318K_1e6Pa_1e-5m3s/FixedVelocity"
+    "directory": "simulations/danckwerts/I-3.4.1_boundary_conditions_marx_10bar/T21_40-30-30_318K_1e6Pa_1e-5m3s/FixedVelocity",
+    "source": "validation/I-3.4.1_boundary_conditions_marx_10bar/simulations/T21_40-30-30_318K_1e6Pa_1e-5m3s/FixedVelocity"
   },
   {
-    "study": "3.4.1_boundary_conditions_marx_10bar",
+    "study": "I-3.4.1_boundary_conditions_marx_10bar",
     "case": "T21_40-30-30_318K_1e6Pa_1e-5m3s/InletPressureInletVelocity",
     "inlet": "Dirichlet",
-    "directory": "simulations/dirichlet/3.4.1_boundary_conditions_marx_10bar/T21_40-30-30_318K_1e6Pa_1e-5m3s/InletPressureInletVelocity",
-    "source": "validation/3.4.1_boundary_conditions_marx_10bar/simulations/T21_40-30-30_318K_1e6Pa_1e-5m3s/InletPressureInletVelocity"
+    "directory": "simulations/dirichlet/I-3.4.1_boundary_conditions_marx_10bar/T21_40-30-30_318K_1e6Pa_1e-5m3s/InletPressureInletVelocity",
+    "source": "validation/I-3.4.1_boundary_conditions_marx_10bar/simulations/T21_40-30-30_318K_1e6Pa_1e-5m3s/InletPressureInletVelocity"
   },
   {
-    "study": "3.4.1_boundary_conditions_marx_10bar",
+    "study": "I-3.4.1_boundary_conditions_marx_10bar",
     "case": "T21_40-30-30_318K_1e6Pa_1e-5m3s/InletPressureInletVelocity",
     "inlet": "Danckwerts",
-    "directory": "simulations/danckwerts/3.4.1_boundary_conditions_marx_10bar/T21_40-30-30_318K_1e6Pa_1e-5m3s/InletPressureInletVelocity",
-    "source": "validation/3.4.1_boundary_conditions_marx_10bar/simulations/T21_40-30-30_318K_1e6Pa_1e-5m3s/InletPressureInletVelocity"
+    "directory": "simulations/danckwerts/I-3.4.1_boundary_conditions_marx_10bar/T21_40-30-30_318K_1e6Pa_1e-5m3s/InletPressureInletVelocity",
+    "source": "validation/I-3.4.1_boundary_conditions_marx_10bar/simulations/T21_40-30-30_318K_1e6Pa_1e-5m3s/InletPressureInletVelocity"
   },
   {
-    "study": "3.4.1_boundary_conditions_marx_10bar",
+    "study": "I-3.4.1_boundary_conditions_marx_10bar",
     "case": "T21_40-30-30_318K_1e6Pa_1e-5m3s/InletPressureOutletPressure",
     "inlet": "Dirichlet",
-    "directory": "simulations/dirichlet/3.4.1_boundary_conditions_marx_10bar/T21_40-30-30_318K_1e6Pa_1e-5m3s/InletPressureOutletPressure",
-    "source": "validation/3.4.1_boundary_conditions_marx_10bar/simulations/T21_40-30-30_318K_1e6Pa_1e-5m3s/InletPressureOutletPressure"
+    "directory": "simulations/dirichlet/I-3.4.1_boundary_conditions_marx_10bar/T21_40-30-30_318K_1e6Pa_1e-5m3s/InletPressureOutletPressure",
+    "source": "validation/I-3.4.1_boundary_conditions_marx_10bar/simulations/T21_40-30-30_318K_1e6Pa_1e-5m3s/InletPressureOutletPressure"
   },
   {
-    "study": "3.4.1_boundary_conditions_marx_10bar",
+    "study": "I-3.4.1_boundary_conditions_marx_10bar",
     "case": "T21_40-30-30_318K_1e6Pa_1e-5m3s/InletPressureOutletPressure",
     "inlet": "Danckwerts",
-    "directory": "simulations/danckwerts/3.4.1_boundary_conditions_marx_10bar/T21_40-30-30_318K_1e6Pa_1e-5m3s/InletPressureOutletPressure",
-    "source": "validation/3.4.1_boundary_conditions_marx_10bar/simulations/T21_40-30-30_318K_1e6Pa_1e-5m3s/InletPressureOutletPressure"
+    "directory": "simulations/danckwerts/I-3.4.1_boundary_conditions_marx_10bar/T21_40-30-30_318K_1e6Pa_1e-5m3s/InletPressureOutletPressure",
+    "source": "validation/I-3.4.1_boundary_conditions_marx_10bar/simulations/T21_40-30-30_318K_1e6Pa_1e-5m3s/InletPressureOutletPressure"
   },
   {
-    "study": "3.4.1_boundary_conditions_marx_10bar",
+    "study": "I-3.4.1_boundary_conditions_marx_10bar",
     "case": "T21_40-30-30_318K_1e6Pa_1e-5m3s/InletVelocityOutletPressure",
     "inlet": "Dirichlet",
-    "directory": "simulations/dirichlet/3.4.1_boundary_conditions_marx_10bar/T21_40-30-30_318K_1e6Pa_1e-5m3s/InletVelocityOutletPressure",
-    "source": "validation/3.4.1_boundary_conditions_marx_10bar/simulations/T21_40-30-30_318K_1e6Pa_1e-5m3s/InletVelocityOutletPressure"
+    "directory": "simulations/dirichlet/I-3.4.1_boundary_conditions_marx_10bar/T21_40-30-30_318K_1e6Pa_1e-5m3s/InletVelocityOutletPressure",
+    "source": "validation/I-3.4.1_boundary_conditions_marx_10bar/simulations/T21_40-30-30_318K_1e6Pa_1e-5m3s/InletVelocityOutletPressure"
   },
   {
-    "study": "3.4.1_boundary_conditions_marx_10bar",
+    "study": "I-3.4.1_boundary_conditions_marx_10bar",
     "case": "T21_40-30-30_318K_1e6Pa_1e-5m3s/InletVelocityOutletPressure",
     "inlet": "Danckwerts",
-    "directory": "simulations/danckwerts/3.4.1_boundary_conditions_marx_10bar/T21_40-30-30_318K_1e6Pa_1e-5m3s/InletVelocityOutletPressure",
-    "source": "validation/3.4.1_boundary_conditions_marx_10bar/simulations/T21_40-30-30_318K_1e6Pa_1e-5m3s/InletVelocityOutletPressure"
+    "directory": "simulations/danckwerts/I-3.4.1_boundary_conditions_marx_10bar/T21_40-30-30_318K_1e6Pa_1e-5m3s/InletVelocityOutletPressure",
+    "source": "validation/I-3.4.1_boundary_conditions_marx_10bar/simulations/T21_40-30-30_318K_1e6Pa_1e-5m3s/InletVelocityOutletPressure"
   },
   {
-    "study": "3.4.1_boundary_conditions_marx_10bar",
+    "study": "I-3.4.1_boundary_conditions_marx_10bar",
     "case": "T3_15-80-5_298K_1e6Pa_1e-5m3s/FixedPressureInletVelocity",
     "inlet": "Dirichlet",
-    "directory": "simulations/dirichlet/3.4.1_boundary_conditions_marx_10bar/T3_15-80-5_298K_1e6Pa_1e-5m3s/FixedPressureInletVelocity",
-    "source": "validation/3.4.1_boundary_conditions_marx_10bar/simulations/T3_15-80-5_298K_1e6Pa_1e-5m3s/FixedPressureInletVelocity"
+    "directory": "simulations/dirichlet/I-3.4.1_boundary_conditions_marx_10bar/T3_15-80-5_298K_1e6Pa_1e-5m3s/FixedPressureInletVelocity",
+    "source": "validation/I-3.4.1_boundary_conditions_marx_10bar/simulations/T3_15-80-5_298K_1e6Pa_1e-5m3s/FixedPressureInletVelocity"
   },
   {
-    "study": "3.4.1_boundary_conditions_marx_10bar",
+    "study": "I-3.4.1_boundary_conditions_marx_10bar",
     "case": "T3_15-80-5_298K_1e6Pa_1e-5m3s/FixedPressureInletVelocity",
     "inlet": "Danckwerts",
-    "directory": "simulations/danckwerts/3.4.1_boundary_conditions_marx_10bar/T3_15-80-5_298K_1e6Pa_1e-5m3s/FixedPressureInletVelocity",
-    "source": "validation/3.4.1_boundary_conditions_marx_10bar/simulations/T3_15-80-5_298K_1e6Pa_1e-5m3s/FixedPressureInletVelocity"
+    "directory": "simulations/danckwerts/I-3.4.1_boundary_conditions_marx_10bar/T3_15-80-5_298K_1e6Pa_1e-5m3s/FixedPressureInletVelocity",
+    "source": "validation/I-3.4.1_boundary_conditions_marx_10bar/simulations/T3_15-80-5_298K_1e6Pa_1e-5m3s/FixedPressureInletVelocity"
   },
   {
-    "study": "3.4.1_boundary_conditions_marx_10bar",
+    "study": "I-3.4.1_boundary_conditions_marx_10bar",
     "case": "T3_15-80-5_298K_1e6Pa_1e-5m3s/FixedVelocity",
     "inlet": "Dirichlet",
-    "directory": "simulations/dirichlet/3.4.1_boundary_conditions_marx_10bar/T3_15-80-5_298K_1e6Pa_1e-5m3s/FixedVelocity",
-    "source": "validation/3.4.1_boundary_conditions_marx_10bar/simulations/T3_15-80-5_298K_1e6Pa_1e-5m3s/FixedVelocity"
+    "directory": "simulations/dirichlet/I-3.4.1_boundary_conditions_marx_10bar/T3_15-80-5_298K_1e6Pa_1e-5m3s/FixedVelocity",
+    "source": "validation/I-3.4.1_boundary_conditions_marx_10bar/simulations/T3_15-80-5_298K_1e6Pa_1e-5m3s/FixedVelocity"
   },
   {
-    "study": "3.4.1_boundary_conditions_marx_10bar",
+    "study": "I-3.4.1_boundary_conditions_marx_10bar",
     "case": "T3_15-80-5_298K_1e6Pa_1e-5m3s/FixedVelocity",
     "inlet": "Danckwerts",
-    "directory": "simulations/danckwerts/3.4.1_boundary_conditions_marx_10bar/T3_15-80-5_298K_1e6Pa_1e-5m3s/FixedVelocity",
-    "source": "validation/3.4.1_boundary_conditions_marx_10bar/simulations/T3_15-80-5_298K_1e6Pa_1e-5m3s/FixedVelocity"
+    "directory": "simulations/danckwerts/I-3.4.1_boundary_conditions_marx_10bar/T3_15-80-5_298K_1e6Pa_1e-5m3s/FixedVelocity",
+    "source": "validation/I-3.4.1_boundary_conditions_marx_10bar/simulations/T3_15-80-5_298K_1e6Pa_1e-5m3s/FixedVelocity"
   },
   {
-    "study": "3.4.1_boundary_conditions_marx_10bar",
+    "study": "I-3.4.1_boundary_conditions_marx_10bar",
     "case": "T3_15-80-5_298K_1e6Pa_1e-5m3s/InletPressureInletVelocity",
     "inlet": "Dirichlet",
-    "directory": "simulations/dirichlet/3.4.1_boundary_conditions_marx_10bar/T3_15-80-5_298K_1e6Pa_1e-5m3s/InletPressureInletVelocity",
-    "source": "validation/3.4.1_boundary_conditions_marx_10bar/simulations/T3_15-80-5_298K_1e6Pa_1e-5m3s/InletPressureInletVelocity"
+    "directory": "simulations/dirichlet/I-3.4.1_boundary_conditions_marx_10bar/T3_15-80-5_298K_1e6Pa_1e-5m3s/InletPressureInletVelocity",
+    "source": "validation/I-3.4.1_boundary_conditions_marx_10bar/simulations/T3_15-80-5_298K_1e6Pa_1e-5m3s/InletPressureInletVelocity"
   },
   {
-    "study": "3.4.1_boundary_conditions_marx_10bar",
+    "study": "I-3.4.1_boundary_conditions_marx_10bar",
     "case": "T3_15-80-5_298K_1e6Pa_1e-5m3s/InletPressureInletVelocity",
     "inlet": "Danckwerts",
-    "directory": "simulations/danckwerts/3.4.1_boundary_conditions_marx_10bar/T3_15-80-5_298K_1e6Pa_1e-5m3s/InletPressureInletVelocity",
-    "source": "validation/3.4.1_boundary_conditions_marx_10bar/simulations/T3_15-80-5_298K_1e6Pa_1e-5m3s/InletPressureInletVelocity"
+    "directory": "simulations/danckwerts/I-3.4.1_boundary_conditions_marx_10bar/T3_15-80-5_298K_1e6Pa_1e-5m3s/InletPressureInletVelocity",
+    "source": "validation/I-3.4.1_boundary_conditions_marx_10bar/simulations/T3_15-80-5_298K_1e6Pa_1e-5m3s/InletPressureInletVelocity"
   },
   {
-    "study": "3.4.1_boundary_conditions_marx_10bar",
+    "study": "I-3.4.1_boundary_conditions_marx_10bar",
     "case": "T3_15-80-5_298K_1e6Pa_1e-5m3s/InletPressureOutletPressure",
     "inlet": "Dirichlet",
-    "directory": "simulations/dirichlet/3.4.1_boundary_conditions_marx_10bar/T3_15-80-5_298K_1e6Pa_1e-5m3s/InletPressureOutletPressure",
-    "source": "validation/3.4.1_boundary_conditions_marx_10bar/simulations/T3_15-80-5_298K_1e6Pa_1e-5m3s/InletPressureOutletPressure"
+    "directory": "simulations/dirichlet/I-3.4.1_boundary_conditions_marx_10bar/T3_15-80-5_298K_1e6Pa_1e-5m3s/InletPressureOutletPressure",
+    "source": "validation/I-3.4.1_boundary_conditions_marx_10bar/simulations/T3_15-80-5_298K_1e6Pa_1e-5m3s/InletPressureOutletPressure"
   },
   {
-    "study": "3.4.1_boundary_conditions_marx_10bar",
+    "study": "I-3.4.1_boundary_conditions_marx_10bar",
     "case": "T3_15-80-5_298K_1e6Pa_1e-5m3s/InletPressureOutletPressure",
     "inlet": "Danckwerts",
-    "directory": "simulations/danckwerts/3.4.1_boundary_conditions_marx_10bar/T3_15-80-5_298K_1e6Pa_1e-5m3s/InletPressureOutletPressure",
-    "source": "validation/3.4.1_boundary_conditions_marx_10bar/simulations/T3_15-80-5_298K_1e6Pa_1e-5m3s/InletPressureOutletPressure"
+    "directory": "simulations/danckwerts/I-3.4.1_boundary_conditions_marx_10bar/T3_15-80-5_298K_1e6Pa_1e-5m3s/InletPressureOutletPressure",
+    "source": "validation/I-3.4.1_boundary_conditions_marx_10bar/simulations/T3_15-80-5_298K_1e6Pa_1e-5m3s/InletPressureOutletPressure"
   },
   {
-    "study": "3.4.1_boundary_conditions_marx_10bar",
+    "study": "I-3.4.1_boundary_conditions_marx_10bar",
     "case": "T3_15-80-5_298K_1e6Pa_1e-5m3s/InletVelocityOutletPressure",
     "inlet": "Dirichlet",
-    "directory": "simulations/dirichlet/3.4.1_boundary_conditions_marx_10bar/T3_15-80-5_298K_1e6Pa_1e-5m3s/InletVelocityOutletPressure",
-    "source": "validation/3.4.1_boundary_conditions_marx_10bar/simulations/T3_15-80-5_298K_1e6Pa_1e-5m3s/InletVelocityOutletPressure"
+    "directory": "simulations/dirichlet/I-3.4.1_boundary_conditions_marx_10bar/T3_15-80-5_298K_1e6Pa_1e-5m3s/InletVelocityOutletPressure",
+    "source": "validation/I-3.4.1_boundary_conditions_marx_10bar/simulations/T3_15-80-5_298K_1e6Pa_1e-5m3s/InletVelocityOutletPressure"
   },
   {
-    "study": "3.4.1_boundary_conditions_marx_10bar",
+    "study": "I-3.4.1_boundary_conditions_marx_10bar",
     "case": "T3_15-80-5_298K_1e6Pa_1e-5m3s/InletVelocityOutletPressure",
     "inlet": "Danckwerts",
-    "directory": "simulations/danckwerts/3.4.1_boundary_conditions_marx_10bar/T3_15-80-5_298K_1e6Pa_1e-5m3s/InletVelocityOutletPressure",
-    "source": "validation/3.4.1_boundary_conditions_marx_10bar/simulations/T3_15-80-5_298K_1e6Pa_1e-5m3s/InletVelocityOutletPressure"
+    "directory": "simulations/danckwerts/I-3.4.1_boundary_conditions_marx_10bar/T3_15-80-5_298K_1e6Pa_1e-5m3s/InletVelocityOutletPressure",
+    "source": "validation/I-3.4.1_boundary_conditions_marx_10bar/simulations/T3_15-80-5_298K_1e6Pa_1e-5m3s/InletVelocityOutletPressure"
   },
   {
-    "study": "3.4.1_boundary_conditions_marx_10bar",
+    "study": "I-3.4.1_boundary_conditions_marx_10bar",
     "case": "T9_15-80-5_318K_1e6Pa_1e-5m3s/FixedPressureInletVelocity",
     "inlet": "Dirichlet",
-    "directory": "simulations/dirichlet/3.4.1_boundary_conditions_marx_10bar/T9_15-80-5_318K_1e6Pa_1e-5m3s/FixedPressureInletVelocity",
-    "source": "validation/3.4.1_boundary_conditions_marx_10bar/simulations/T9_15-80-5_318K_1e6Pa_1e-5m3s/FixedPressureInletVelocity"
+    "directory": "simulations/dirichlet/I-3.4.1_boundary_conditions_marx_10bar/T9_15-80-5_318K_1e6Pa_1e-5m3s/FixedPressureInletVelocity",
+    "source": "validation/I-3.4.1_boundary_conditions_marx_10bar/simulations/T9_15-80-5_318K_1e6Pa_1e-5m3s/FixedPressureInletVelocity"
   },
   {
-    "study": "3.4.1_boundary_conditions_marx_10bar",
+    "study": "I-3.4.1_boundary_conditions_marx_10bar",
     "case": "T9_15-80-5_318K_1e6Pa_1e-5m3s/FixedPressureInletVelocity",
     "inlet": "Danckwerts",
-    "directory": "simulations/danckwerts/3.4.1_boundary_conditions_marx_10bar/T9_15-80-5_318K_1e6Pa_1e-5m3s/FixedPressureInletVelocity",
-    "source": "validation/3.4.1_boundary_conditions_marx_10bar/simulations/T9_15-80-5_318K_1e6Pa_1e-5m3s/FixedPressureInletVelocity"
+    "directory": "simulations/danckwerts/I-3.4.1_boundary_conditions_marx_10bar/T9_15-80-5_318K_1e6Pa_1e-5m3s/FixedPressureInletVelocity",
+    "source": "validation/I-3.4.1_boundary_conditions_marx_10bar/simulations/T9_15-80-5_318K_1e6Pa_1e-5m3s/FixedPressureInletVelocity"
   },
   {
-    "study": "3.4.1_boundary_conditions_marx_10bar",
+    "study": "I-3.4.1_boundary_conditions_marx_10bar",
     "case": "T9_15-80-5_318K_1e6Pa_1e-5m3s/FixedVelocity",
     "inlet": "Dirichlet",
-    "directory": "simulations/dirichlet/3.4.1_boundary_conditions_marx_10bar/T9_15-80-5_318K_1e6Pa_1e-5m3s/FixedVelocity",
-    "source": "validation/3.4.1_boundary_conditions_marx_10bar/simulations/T9_15-80-5_318K_1e6Pa_1e-5m3s/FixedVelocity"
+    "directory": "simulations/dirichlet/I-3.4.1_boundary_conditions_marx_10bar/T9_15-80-5_318K_1e6Pa_1e-5m3s/FixedVelocity",
+    "source": "validation/I-3.4.1_boundary_conditions_marx_10bar/simulations/T9_15-80-5_318K_1e6Pa_1e-5m3s/FixedVelocity"
   },
   {
-    "study": "3.4.1_boundary_conditions_marx_10bar",
+    "study": "I-3.4.1_boundary_conditions_marx_10bar",
     "case": "T9_15-80-5_318K_1e6Pa_1e-5m3s/FixedVelocity",
     "inlet": "Danckwerts",
-    "directory": "simulations/danckwerts/3.4.1_boundary_conditions_marx_10bar/T9_15-80-5_318K_1e6Pa_1e-5m3s/FixedVelocity",
-    "source": "validation/3.4.1_boundary_conditions_marx_10bar/simulations/T9_15-80-5_318K_1e6Pa_1e-5m3s/FixedVelocity"
+    "directory": "simulations/danckwerts/I-3.4.1_boundary_conditions_marx_10bar/T9_15-80-5_318K_1e6Pa_1e-5m3s/FixedVelocity",
+    "source": "validation/I-3.4.1_boundary_conditions_marx_10bar/simulations/T9_15-80-5_318K_1e6Pa_1e-5m3s/FixedVelocity"
   },
   {
-    "study": "3.4.1_boundary_conditions_marx_10bar",
+    "study": "I-3.4.1_boundary_conditions_marx_10bar",
     "case": "T9_15-80-5_318K_1e6Pa_1e-5m3s/InletPressureInletVelocity",
     "inlet": "Dirichlet",
-    "directory": "simulations/dirichlet/3.4.1_boundary_conditions_marx_10bar/T9_15-80-5_318K_1e6Pa_1e-5m3s/InletPressureInletVelocity",
-    "source": "validation/3.4.1_boundary_conditions_marx_10bar/simulations/T9_15-80-5_318K_1e6Pa_1e-5m3s/InletPressureInletVelocity"
+    "directory": "simulations/dirichlet/I-3.4.1_boundary_conditions_marx_10bar/T9_15-80-5_318K_1e6Pa_1e-5m3s/InletPressureInletVelocity",
+    "source": "validation/I-3.4.1_boundary_conditions_marx_10bar/simulations/T9_15-80-5_318K_1e6Pa_1e-5m3s/InletPressureInletVelocity"
   },
   {
-    "study": "3.4.1_boundary_conditions_marx_10bar",
+    "study": "I-3.4.1_boundary_conditions_marx_10bar",
     "case": "T9_15-80-5_318K_1e6Pa_1e-5m3s/InletPressureInletVelocity",
     "inlet": "Danckwerts",
-    "directory": "simulations/danckwerts/3.4.1_boundary_conditions_marx_10bar/T9_15-80-5_318K_1e6Pa_1e-5m3s/InletPressureInletVelocity",
-    "source": "validation/3.4.1_boundary_conditions_marx_10bar/simulations/T9_15-80-5_318K_1e6Pa_1e-5m3s/InletPressureInletVelocity"
+    "directory": "simulations/danckwerts/I-3.4.1_boundary_conditions_marx_10bar/T9_15-80-5_318K_1e6Pa_1e-5m3s/InletPressureInletVelocity",
+    "source": "validation/I-3.4.1_boundary_conditions_marx_10bar/simulations/T9_15-80-5_318K_1e6Pa_1e-5m3s/InletPressureInletVelocity"
   },
   {
-    "study": "3.4.1_boundary_conditions_marx_10bar",
+    "study": "I-3.4.1_boundary_conditions_marx_10bar",
     "case": "T9_15-80-5_318K_1e6Pa_1e-5m3s/InletPressureOutletPressure",
     "inlet": "Dirichlet",
-    "directory": "simulations/dirichlet/3.4.1_boundary_conditions_marx_10bar/T9_15-80-5_318K_1e6Pa_1e-5m3s/InletPressureOutletPressure",
-    "source": "validation/3.4.1_boundary_conditions_marx_10bar/simulations/T9_15-80-5_318K_1e6Pa_1e-5m3s/InletPressureOutletPressure"
+    "directory": "simulations/dirichlet/I-3.4.1_boundary_conditions_marx_10bar/T9_15-80-5_318K_1e6Pa_1e-5m3s/InletPressureOutletPressure",
+    "source": "validation/I-3.4.1_boundary_conditions_marx_10bar/simulations/T9_15-80-5_318K_1e6Pa_1e-5m3s/InletPressureOutletPressure"
   },
   {
-    "study": "3.4.1_boundary_conditions_marx_10bar",
+    "study": "I-3.4.1_boundary_conditions_marx_10bar",
     "case": "T9_15-80-5_318K_1e6Pa_1e-5m3s/InletPressureOutletPressure",
     "inlet": "Danckwerts",
-    "directory": "simulations/danckwerts/3.4.1_boundary_conditions_marx_10bar/T9_15-80-5_318K_1e6Pa_1e-5m3s/InletPressureOutletPressure",
-    "source": "validation/3.4.1_boundary_conditions_marx_10bar/simulations/T9_15-80-5_318K_1e6Pa_1e-5m3s/InletPressureOutletPressure"
+    "directory": "simulations/danckwerts/I-3.4.1_boundary_conditions_marx_10bar/T9_15-80-5_318K_1e6Pa_1e-5m3s/InletPressureOutletPressure",
+    "source": "validation/I-3.4.1_boundary_conditions_marx_10bar/simulations/T9_15-80-5_318K_1e6Pa_1e-5m3s/InletPressureOutletPressure"
   },
   {
-    "study": "3.4.1_boundary_conditions_marx_10bar",
+    "study": "I-3.4.1_boundary_conditions_marx_10bar",
     "case": "T9_15-80-5_318K_1e6Pa_1e-5m3s/InletVelocityOutletPressure",
     "inlet": "Dirichlet",
-    "directory": "simulations/dirichlet/3.4.1_boundary_conditions_marx_10bar/T9_15-80-5_318K_1e6Pa_1e-5m3s/InletVelocityOutletPressure",
-    "source": "validation/3.4.1_boundary_conditions_marx_10bar/simulations/T9_15-80-5_318K_1e6Pa_1e-5m3s/InletVelocityOutletPressure"
+    "directory": "simulations/dirichlet/I-3.4.1_boundary_conditions_marx_10bar/T9_15-80-5_318K_1e6Pa_1e-5m3s/InletVelocityOutletPressure",
+    "source": "validation/I-3.4.1_boundary_conditions_marx_10bar/simulations/T9_15-80-5_318K_1e6Pa_1e-5m3s/InletVelocityOutletPressure"
   },
   {
-    "study": "3.4.1_boundary_conditions_marx_10bar",
+    "study": "I-3.4.1_boundary_conditions_marx_10bar",
     "case": "T9_15-80-5_318K_1e6Pa_1e-5m3s/InletVelocityOutletPressure",
     "inlet": "Danckwerts",
-    "directory": "simulations/danckwerts/3.4.1_boundary_conditions_marx_10bar/T9_15-80-5_318K_1e6Pa_1e-5m3s/InletVelocityOutletPressure",
-    "source": "validation/3.4.1_boundary_conditions_marx_10bar/simulations/T9_15-80-5_318K_1e6Pa_1e-5m3s/InletVelocityOutletPressure"
+    "directory": "simulations/danckwerts/I-3.4.1_boundary_conditions_marx_10bar/T9_15-80-5_318K_1e6Pa_1e-5m3s/InletVelocityOutletPressure",
+    "source": "validation/I-3.4.1_boundary_conditions_marx_10bar/simulations/T9_15-80-5_318K_1e6Pa_1e-5m3s/InletVelocityOutletPressure"
   },
   {
-    "study": "3.4.2_swing_adsorption",
+    "study": "II-3.3_temperature_swing",
     "case": "T15_TSA_298K-373K_half-cycle-1000s",
     "inlet": "Dirichlet",
-    "directory": "simulations/dirichlet/3.4.2_swing_adsorption/T15_TSA_298K-373K_half-cycle-1000s",
-    "source": "validation/3.4.2_swing_adsorption/simulations/T15_TSA_298K-373K_half-cycle-1000s"
+    "directory": "simulations/dirichlet/II-3.3_temperature_swing/T15_TSA_298K-373K_half-cycle-1000s",
+    "source": "validation/II-3.3_temperature_swing/simulations/T15_TSA_298K-373K_half-cycle-1000s"
   },
   {
-    "study": "3.4.2_swing_adsorption",
+    "study": "II-3.3_temperature_swing",
     "case": "T15_TSA_298K-373K_half-cycle-1000s",
     "inlet": "Danckwerts",
-    "directory": "simulations/danckwerts/3.4.2_swing_adsorption/T15_TSA_298K-373K_half-cycle-1000s",
-    "source": "validation/3.4.2_swing_adsorption/simulations/T15_TSA_298K-373K_half-cycle-1000s"
+    "directory": "simulations/danckwerts/II-3.3_temperature_swing/T15_TSA_298K-373K_half-cycle-1000s",
+    "source": "validation/II-3.3_temperature_swing/simulations/T15_TSA_298K-373K_half-cycle-1000s"
   },
   {
-    "study": "3.4.2_swing_adsorption",
+    "study": "II-3.3_temperature_swing",
     "case": "T15_TSA_298K-373K_half-cycle-16000s",
     "inlet": "Dirichlet",
-    "directory": "simulations/dirichlet/3.4.2_swing_adsorption/T15_TSA_298K-373K_half-cycle-16000s",
-    "source": "validation/3.4.2_swing_adsorption/simulations/T15_TSA_298K-373K_half-cycle-16000s"
+    "directory": "simulations/dirichlet/II-3.3_temperature_swing/T15_TSA_298K-373K_half-cycle-16000s",
+    "source": "validation/II-3.3_temperature_swing/simulations/T15_TSA_298K-373K_half-cycle-16000s"
   },
   {
-    "study": "3.4.2_swing_adsorption",
+    "study": "II-3.3_temperature_swing",
     "case": "T15_TSA_298K-373K_half-cycle-16000s",
     "inlet": "Danckwerts",
-    "directory": "simulations/danckwerts/3.4.2_swing_adsorption/T15_TSA_298K-373K_half-cycle-16000s",
-    "source": "validation/3.4.2_swing_adsorption/simulations/T15_TSA_298K-373K_half-cycle-16000s"
+    "directory": "simulations/danckwerts/II-3.3_temperature_swing/T15_TSA_298K-373K_half-cycle-16000s",
+    "source": "validation/II-3.3_temperature_swing/simulations/T15_TSA_298K-373K_half-cycle-16000s"
   },
   {
-    "study": "3.4.2_swing_adsorption",
+    "study": "II-3.3_temperature_swing",
     "case": "T15_TSA_298K-373K_half-cycle-2000s",
     "inlet": "Dirichlet",
-    "directory": "simulations/dirichlet/3.4.2_swing_adsorption/T15_TSA_298K-373K_half-cycle-2000s",
-    "source": "validation/3.4.2_swing_adsorption/simulations/T15_TSA_298K-373K_half-cycle-2000s"
+    "directory": "simulations/dirichlet/II-3.3_temperature_swing/T15_TSA_298K-373K_half-cycle-2000s",
+    "source": "validation/II-3.3_temperature_swing/simulations/T15_TSA_298K-373K_half-cycle-2000s"
   },
   {
-    "study": "3.4.2_swing_adsorption",
+    "study": "II-3.3_temperature_swing",
     "case": "T15_TSA_298K-373K_half-cycle-2000s",
     "inlet": "Danckwerts",
-    "directory": "simulations/danckwerts/3.4.2_swing_adsorption/T15_TSA_298K-373K_half-cycle-2000s",
-    "source": "validation/3.4.2_swing_adsorption/simulations/T15_TSA_298K-373K_half-cycle-2000s"
+    "directory": "simulations/danckwerts/II-3.3_temperature_swing/T15_TSA_298K-373K_half-cycle-2000s",
+    "source": "validation/II-3.3_temperature_swing/simulations/T15_TSA_298K-373K_half-cycle-2000s"
   },
   {
-    "study": "3.4.2_swing_adsorption",
+    "study": "II-3.3_temperature_swing",
     "case": "T15_TSA_298K-373K_half-cycle-4000s",
     "inlet": "Dirichlet",
-    "directory": "simulations/dirichlet/3.4.2_swing_adsorption/T15_TSA_298K-373K_half-cycle-4000s",
-    "source": "validation/3.4.2_swing_adsorption/simulations/T15_TSA_298K-373K_half-cycle-4000s"
+    "directory": "simulations/dirichlet/II-3.3_temperature_swing/T15_TSA_298K-373K_half-cycle-4000s",
+    "source": "validation/II-3.3_temperature_swing/simulations/T15_TSA_298K-373K_half-cycle-4000s"
   },
   {
-    "study": "3.4.2_swing_adsorption",
+    "study": "II-3.3_temperature_swing",
     "case": "T15_TSA_298K-373K_half-cycle-4000s",
     "inlet": "Danckwerts",
-    "directory": "simulations/danckwerts/3.4.2_swing_adsorption/T15_TSA_298K-373K_half-cycle-4000s",
-    "source": "validation/3.4.2_swing_adsorption/simulations/T15_TSA_298K-373K_half-cycle-4000s"
+    "directory": "simulations/danckwerts/II-3.3_temperature_swing/T15_TSA_298K-373K_half-cycle-4000s",
+    "source": "validation/II-3.3_temperature_swing/simulations/T15_TSA_298K-373K_half-cycle-4000s"
   },
   {
-    "study": "3.4.2_swing_adsorption",
+    "study": "II-3.3_temperature_swing",
     "case": "T15_TSA_298K-373K_half-cycle-8000s",
     "inlet": "Dirichlet",
-    "directory": "simulations/dirichlet/3.4.2_swing_adsorption/T15_TSA_298K-373K_half-cycle-8000s",
-    "source": "validation/3.4.2_swing_adsorption/simulations/T15_TSA_298K-373K_half-cycle-8000s"
+    "directory": "simulations/dirichlet/II-3.3_temperature_swing/T15_TSA_298K-373K_half-cycle-8000s",
+    "source": "validation/II-3.3_temperature_swing/simulations/T15_TSA_298K-373K_half-cycle-8000s"
   },
   {
-    "study": "3.4.2_swing_adsorption",
+    "study": "II-3.3_temperature_swing",
     "case": "T15_TSA_298K-373K_half-cycle-8000s",
     "inlet": "Danckwerts",
-    "directory": "simulations/danckwerts/3.4.2_swing_adsorption/T15_TSA_298K-373K_half-cycle-8000s",
-    "source": "validation/3.4.2_swing_adsorption/simulations/T15_TSA_298K-373K_half-cycle-8000s"
+    "directory": "simulations/danckwerts/II-3.3_temperature_swing/T15_TSA_298K-373K_half-cycle-8000s",
+    "source": "validation/II-3.3_temperature_swing/simulations/T15_TSA_298K-373K_half-cycle-8000s"
   },
   {
-    "study": "3.4.3_sensitivity",
+    "study": "I-3.4.3_sensitivity",
     "case": "affinity_CO2/x0.90",
     "inlet": "Dirichlet",
-    "directory": "simulations/dirichlet/3.4.3_sensitivity/affinity_CO2/x0.90",
-    "source": "validation/3.4.3_sensitivity/simulations/affinity_CO2/x0.90"
+    "directory": "simulations/dirichlet/I-3.4.3_sensitivity/affinity_CO2/x0.90",
+    "source": "validation/I-3.4.3_sensitivity/simulations/affinity_CO2/x0.90"
   },
   {
-    "study": "3.4.3_sensitivity",
+    "study": "I-3.4.3_sensitivity",
     "case": "affinity_CO2/x0.90",
     "inlet": "Danckwerts",
-    "directory": "simulations/danckwerts/3.4.3_sensitivity/affinity_CO2/x0.90",
-    "source": "validation/3.4.3_sensitivity/simulations/affinity_CO2/x0.90"
+    "directory": "simulations/danckwerts/I-3.4.3_sensitivity/affinity_CO2/x0.90",
+    "source": "validation/I-3.4.3_sensitivity/simulations/affinity_CO2/x0.90"
   },
   {
-    "study": "3.4.3_sensitivity",
+    "study": "I-3.4.3_sensitivity",
     "case": "affinity_CO2/x1.10",
     "inlet": "Dirichlet",
-    "directory": "simulations/dirichlet/3.4.3_sensitivity/affinity_CO2/x1.10",
-    "source": "validation/3.4.3_sensitivity/simulations/affinity_CO2/x1.10"
+    "directory": "simulations/dirichlet/I-3.4.3_sensitivity/affinity_CO2/x1.10",
+    "source": "validation/I-3.4.3_sensitivity/simulations/affinity_CO2/x1.10"
   },
   {
-    "study": "3.4.3_sensitivity",
+    "study": "I-3.4.3_sensitivity",
     "case": "affinity_CO2/x1.10",
     "inlet": "Danckwerts",
-    "directory": "simulations/danckwerts/3.4.3_sensitivity/affinity_CO2/x1.10",
-    "source": "validation/3.4.3_sensitivity/simulations/affinity_CO2/x1.10"
+    "directory": "simulations/danckwerts/I-3.4.3_sensitivity/affinity_CO2/x1.10",
+    "source": "validation/I-3.4.3_sensitivity/simulations/affinity_CO2/x1.10"
   },
   {
-    "study": "3.4.3_sensitivity",
+    "study": "I-3.4.3_sensitivity",
     "case": "axial_dispersion_coefficient/0",
     "inlet": "Dirichlet",
-    "directory": "simulations/dirichlet/3.4.3_sensitivity/axial_dispersion_coefficient/0",
-    "source": "validation/3.4.3_sensitivity/simulations/axial_dispersion_coefficient/0"
+    "directory": "simulations/dirichlet/I-3.4.3_sensitivity/axial_dispersion_coefficient/0",
+    "source": "validation/I-3.4.3_sensitivity/simulations/axial_dispersion_coefficient/0"
   },
   {
-    "study": "3.4.3_sensitivity",
+    "study": "I-3.4.3_sensitivity",
     "case": "axial_dispersion_coefficient/0",
     "inlet": "Danckwerts",
-    "directory": "simulations/danckwerts/3.4.3_sensitivity/axial_dispersion_coefficient/0",
-    "source": "validation/3.4.3_sensitivity/simulations/axial_dispersion_coefficient/0"
+    "directory": "simulations/danckwerts/I-3.4.3_sensitivity/axial_dispersion_coefficient/0",
+    "source": "validation/I-3.4.3_sensitivity/simulations/axial_dispersion_coefficient/0"
   },
   {
-    "study": "3.4.3_sensitivity",
+    "study": "I-3.4.3_sensitivity",
     "case": "axial_dispersion_coefficient/1e-3",
     "inlet": "Dirichlet",
-    "directory": "simulations/dirichlet/3.4.3_sensitivity/axial_dispersion_coefficient/1e-3",
-    "source": "validation/3.4.3_sensitivity/simulations/axial_dispersion_coefficient/1e-3"
+    "directory": "simulations/dirichlet/I-3.4.3_sensitivity/axial_dispersion_coefficient/1e-3",
+    "source": "validation/I-3.4.3_sensitivity/simulations/axial_dispersion_coefficient/1e-3"
   },
   {
-    "study": "3.4.3_sensitivity",
+    "study": "I-3.4.3_sensitivity",
     "case": "axial_dispersion_coefficient/1e-3",
     "inlet": "Danckwerts",
-    "directory": "simulations/danckwerts/3.4.3_sensitivity/axial_dispersion_coefficient/1e-3",
-    "source": "validation/3.4.3_sensitivity/simulations/axial_dispersion_coefficient/1e-3"
+    "directory": "simulations/danckwerts/I-3.4.3_sensitivity/axial_dispersion_coefficient/1e-3",
+    "source": "validation/I-3.4.3_sensitivity/simulations/axial_dispersion_coefficient/1e-3"
   },
   {
-    "study": "3.4.3_sensitivity",
+    "study": "I-3.4.3_sensitivity",
     "case": "axial_dispersion_coefficient/1e-4",
     "inlet": "Dirichlet",
-    "directory": "simulations/dirichlet/3.4.3_sensitivity/axial_dispersion_coefficient/1e-4",
-    "source": "validation/3.4.3_sensitivity/simulations/axial_dispersion_coefficient/1e-4"
+    "directory": "simulations/dirichlet/I-3.4.3_sensitivity/axial_dispersion_coefficient/1e-4",
+    "source": "validation/I-3.4.3_sensitivity/simulations/axial_dispersion_coefficient/1e-4"
   },
   {
-    "study": "3.4.3_sensitivity",
+    "study": "I-3.4.3_sensitivity",
     "case": "axial_dispersion_coefficient/1e-4",
     "inlet": "Danckwerts",
-    "directory": "simulations/danckwerts/3.4.3_sensitivity/axial_dispersion_coefficient/1e-4",
-    "source": "validation/3.4.3_sensitivity/simulations/axial_dispersion_coefficient/1e-4"
+    "directory": "simulations/danckwerts/I-3.4.3_sensitivity/axial_dispersion_coefficient/1e-4",
+    "source": "validation/I-3.4.3_sensitivity/simulations/axial_dispersion_coefficient/1e-4"
   },
   {
-    "study": "3.4.3_sensitivity",
+    "study": "I-3.4.3_sensitivity",
     "case": "axial_dispersion_coefficient/1e-5",
     "inlet": "Dirichlet",
-    "directory": "simulations/dirichlet/3.4.3_sensitivity/axial_dispersion_coefficient/1e-5",
-    "source": "validation/3.4.3_sensitivity/simulations/axial_dispersion_coefficient/1e-5"
+    "directory": "simulations/dirichlet/I-3.4.3_sensitivity/axial_dispersion_coefficient/1e-5",
+    "source": "validation/I-3.4.3_sensitivity/simulations/axial_dispersion_coefficient/1e-5"
   },
   {
-    "study": "3.4.3_sensitivity",
+    "study": "I-3.4.3_sensitivity",
     "case": "axial_dispersion_coefficient/1e-5",
     "inlet": "Danckwerts",
-    "directory": "simulations/danckwerts/3.4.3_sensitivity/axial_dispersion_coefficient/1e-5",
-    "source": "validation/3.4.3_sensitivity/simulations/axial_dispersion_coefficient/1e-5"
+    "directory": "simulations/danckwerts/I-3.4.3_sensitivity/axial_dispersion_coefficient/1e-5",
+    "source": "validation/I-3.4.3_sensitivity/simulations/axial_dispersion_coefficient/1e-5"
   },
   {
-    "study": "3.4.3_sensitivity",
+    "study": "I-3.4.3_sensitivity",
     "case": "axial_dispersion_coefficient/x0.90",
     "inlet": "Dirichlet",
-    "directory": "simulations/dirichlet/3.4.3_sensitivity/axial_dispersion_coefficient/x0.90",
-    "source": "validation/3.4.3_sensitivity/simulations/axial_dispersion_coefficient/x0.90"
+    "directory": "simulations/dirichlet/I-3.4.3_sensitivity/axial_dispersion_coefficient/x0.90",
+    "source": "validation/I-3.4.3_sensitivity/simulations/axial_dispersion_coefficient/x0.90"
   },
   {
-    "study": "3.4.3_sensitivity",
+    "study": "I-3.4.3_sensitivity",
     "case": "axial_dispersion_coefficient/x0.90",
     "inlet": "Danckwerts",
-    "directory": "simulations/danckwerts/3.4.3_sensitivity/axial_dispersion_coefficient/x0.90",
-    "source": "validation/3.4.3_sensitivity/simulations/axial_dispersion_coefficient/x0.90"
+    "directory": "simulations/danckwerts/I-3.4.3_sensitivity/axial_dispersion_coefficient/x0.90",
+    "source": "validation/I-3.4.3_sensitivity/simulations/axial_dispersion_coefficient/x0.90"
   },
   {
-    "study": "3.4.3_sensitivity",
+    "study": "I-3.4.3_sensitivity",
     "case": "axial_dispersion_coefficient/x1.10",
     "inlet": "Dirichlet",
-    "directory": "simulations/dirichlet/3.4.3_sensitivity/axial_dispersion_coefficient/x1.10",
-    "source": "validation/3.4.3_sensitivity/simulations/axial_dispersion_coefficient/x1.10"
+    "directory": "simulations/dirichlet/I-3.4.3_sensitivity/axial_dispersion_coefficient/x1.10",
+    "source": "validation/I-3.4.3_sensitivity/simulations/axial_dispersion_coefficient/x1.10"
   },
   {
-    "study": "3.4.3_sensitivity",
+    "study": "I-3.4.3_sensitivity",
     "case": "axial_dispersion_coefficient/x1.10",
     "inlet": "Danckwerts",
-    "directory": "simulations/danckwerts/3.4.3_sensitivity/axial_dispersion_coefficient/x1.10",
-    "source": "validation/3.4.3_sensitivity/simulations/axial_dispersion_coefficient/x1.10"
+    "directory": "simulations/danckwerts/I-3.4.3_sensitivity/axial_dispersion_coefficient/x1.10",
+    "source": "validation/I-3.4.3_sensitivity/simulations/axial_dispersion_coefficient/x1.10"
   },
   {
-    "study": "3.4.3_sensitivity",
+    "study": "I-3.4.3_sensitivity",
     "case": "grid_points/N10",
     "inlet": "Dirichlet",
-    "directory": "simulations/dirichlet/3.4.3_sensitivity/grid_points/N10",
-    "source": "validation/3.4.3_sensitivity/simulations/grid_points/N10"
+    "directory": "simulations/dirichlet/I-3.4.3_sensitivity/grid_points/N10",
+    "source": "validation/I-3.4.3_sensitivity/simulations/grid_points/N10"
   },
   {
-    "study": "3.4.3_sensitivity",
+    "study": "I-3.4.3_sensitivity",
     "case": "grid_points/N10",
     "inlet": "Danckwerts",
-    "directory": "simulations/danckwerts/3.4.3_sensitivity/grid_points/N10",
-    "source": "validation/3.4.3_sensitivity/simulations/grid_points/N10"
+    "directory": "simulations/danckwerts/I-3.4.3_sensitivity/grid_points/N10",
+    "source": "validation/I-3.4.3_sensitivity/simulations/grid_points/N10"
   },
   {
-    "study": "3.4.3_sensitivity",
+    "study": "I-3.4.3_sensitivity",
     "case": "grid_points/N20",
     "inlet": "Dirichlet",
-    "directory": "simulations/dirichlet/3.4.3_sensitivity/grid_points/N20",
-    "source": "validation/3.4.3_sensitivity/simulations/grid_points/N20"
+    "directory": "simulations/dirichlet/I-3.4.3_sensitivity/grid_points/N20",
+    "source": "validation/I-3.4.3_sensitivity/simulations/grid_points/N20"
   },
   {
-    "study": "3.4.3_sensitivity",
+    "study": "I-3.4.3_sensitivity",
     "case": "grid_points/N20",
     "inlet": "Danckwerts",
-    "directory": "simulations/danckwerts/3.4.3_sensitivity/grid_points/N20",
-    "source": "validation/3.4.3_sensitivity/simulations/grid_points/N20"
+    "directory": "simulations/danckwerts/I-3.4.3_sensitivity/grid_points/N20",
+    "source": "validation/I-3.4.3_sensitivity/simulations/grid_points/N20"
   },
   {
-    "study": "3.4.3_sensitivity",
+    "study": "I-3.4.3_sensitivity",
     "case": "grid_points/N200",
     "inlet": "Dirichlet",
-    "directory": "simulations/dirichlet/3.4.3_sensitivity/grid_points/N200",
-    "source": "validation/3.4.3_sensitivity/simulations/grid_points/N200"
+    "directory": "simulations/dirichlet/I-3.4.3_sensitivity/grid_points/N200",
+    "source": "validation/I-3.4.3_sensitivity/simulations/grid_points/N200"
   },
   {
-    "study": "3.4.3_sensitivity",
+    "study": "I-3.4.3_sensitivity",
     "case": "grid_points/N200",
     "inlet": "Danckwerts",
-    "directory": "simulations/danckwerts/3.4.3_sensitivity/grid_points/N200",
-    "source": "validation/3.4.3_sensitivity/simulations/grid_points/N200"
+    "directory": "simulations/danckwerts/I-3.4.3_sensitivity/grid_points/N200",
+    "source": "validation/I-3.4.3_sensitivity/simulations/grid_points/N200"
   },
   {
-    "study": "3.4.3_sensitivity",
+    "study": "I-3.4.3_sensitivity",
     "case": "grid_points/N50",
     "inlet": "Dirichlet",
-    "directory": "simulations/dirichlet/3.4.3_sensitivity/grid_points/N50",
-    "source": "validation/3.4.3_sensitivity/simulations/grid_points/N50"
+    "directory": "simulations/dirichlet/I-3.4.3_sensitivity/grid_points/N50",
+    "source": "validation/I-3.4.3_sensitivity/simulations/grid_points/N50"
   },
   {
-    "study": "3.4.3_sensitivity",
+    "study": "I-3.4.3_sensitivity",
     "case": "grid_points/N50",
     "inlet": "Danckwerts",
-    "directory": "simulations/danckwerts/3.4.3_sensitivity/grid_points/N50",
-    "source": "validation/3.4.3_sensitivity/simulations/grid_points/N50"
+    "directory": "simulations/danckwerts/I-3.4.3_sensitivity/grid_points/N50",
+    "source": "validation/I-3.4.3_sensitivity/simulations/grid_points/N50"
   },
   {
-    "study": "3.4.3_sensitivity",
+    "study": "I-3.4.3_sensitivity",
     "case": "heat_capacity_solid/x0.90",
     "inlet": "Dirichlet",
-    "directory": "simulations/dirichlet/3.4.3_sensitivity/heat_capacity_solid/x0.90",
-    "source": "validation/3.4.3_sensitivity/simulations/heat_capacity_solid/x0.90"
+    "directory": "simulations/dirichlet/I-3.4.3_sensitivity/heat_capacity_solid/x0.90",
+    "source": "validation/I-3.4.3_sensitivity/simulations/heat_capacity_solid/x0.90"
   },
   {
-    "study": "3.4.3_sensitivity",
+    "study": "I-3.4.3_sensitivity",
     "case": "heat_capacity_solid/x0.90",
     "inlet": "Danckwerts",
-    "directory": "simulations/danckwerts/3.4.3_sensitivity/heat_capacity_solid/x0.90",
-    "source": "validation/3.4.3_sensitivity/simulations/heat_capacity_solid/x0.90"
+    "directory": "simulations/danckwerts/I-3.4.3_sensitivity/heat_capacity_solid/x0.90",
+    "source": "validation/I-3.4.3_sensitivity/simulations/heat_capacity_solid/x0.90"
   },
   {
-    "study": "3.4.3_sensitivity",
+    "study": "I-3.4.3_sensitivity",
     "case": "heat_capacity_solid/x1.10",
     "inlet": "Dirichlet",
-    "directory": "simulations/dirichlet/3.4.3_sensitivity/heat_capacity_solid/x1.10",
-    "source": "validation/3.4.3_sensitivity/simulations/heat_capacity_solid/x1.10"
+    "directory": "simulations/dirichlet/I-3.4.3_sensitivity/heat_capacity_solid/x1.10",
+    "source": "validation/I-3.4.3_sensitivity/simulations/heat_capacity_solid/x1.10"
   },
   {
-    "study": "3.4.3_sensitivity",
+    "study": "I-3.4.3_sensitivity",
     "case": "heat_capacity_solid/x1.10",
     "inlet": "Danckwerts",
-    "directory": "simulations/danckwerts/3.4.3_sensitivity/heat_capacity_solid/x1.10",
-    "source": "validation/3.4.3_sensitivity/simulations/heat_capacity_solid/x1.10"
+    "directory": "simulations/danckwerts/I-3.4.3_sensitivity/heat_capacity_solid/x1.10",
+    "source": "validation/I-3.4.3_sensitivity/simulations/heat_capacity_solid/x1.10"
   },
   {
-    "study": "3.4.3_sensitivity",
+    "study": "I-3.4.3_sensitivity",
     "case": "heat_capacity_wall/x0.90",
     "inlet": "Dirichlet",
-    "directory": "simulations/dirichlet/3.4.3_sensitivity/heat_capacity_wall/x0.90",
-    "source": "validation/3.4.3_sensitivity/simulations/heat_capacity_wall/x0.90"
+    "directory": "simulations/dirichlet/I-3.4.3_sensitivity/heat_capacity_wall/x0.90",
+    "source": "validation/I-3.4.3_sensitivity/simulations/heat_capacity_wall/x0.90"
   },
   {
-    "study": "3.4.3_sensitivity",
+    "study": "I-3.4.3_sensitivity",
     "case": "heat_capacity_wall/x0.90",
     "inlet": "Danckwerts",
-    "directory": "simulations/danckwerts/3.4.3_sensitivity/heat_capacity_wall/x0.90",
-    "source": "validation/3.4.3_sensitivity/simulations/heat_capacity_wall/x0.90"
+    "directory": "simulations/danckwerts/I-3.4.3_sensitivity/heat_capacity_wall/x0.90",
+    "source": "validation/I-3.4.3_sensitivity/simulations/heat_capacity_wall/x0.90"
   },
   {
-    "study": "3.4.3_sensitivity",
+    "study": "I-3.4.3_sensitivity",
     "case": "heat_capacity_wall/x1.10",
     "inlet": "Dirichlet",
-    "directory": "simulations/dirichlet/3.4.3_sensitivity/heat_capacity_wall/x1.10",
-    "source": "validation/3.4.3_sensitivity/simulations/heat_capacity_wall/x1.10"
+    "directory": "simulations/dirichlet/I-3.4.3_sensitivity/heat_capacity_wall/x1.10",
+    "source": "validation/I-3.4.3_sensitivity/simulations/heat_capacity_wall/x1.10"
   },
   {
-    "study": "3.4.3_sensitivity",
+    "study": "I-3.4.3_sensitivity",
     "case": "heat_capacity_wall/x1.10",
     "inlet": "Danckwerts",
-    "directory": "simulations/danckwerts/3.4.3_sensitivity/heat_capacity_wall/x1.10",
-    "source": "validation/3.4.3_sensitivity/simulations/heat_capacity_wall/x1.10"
+    "directory": "simulations/danckwerts/I-3.4.3_sensitivity/heat_capacity_wall/x1.10",
+    "source": "validation/I-3.4.3_sensitivity/simulations/heat_capacity_wall/x1.10"
   },
   {
-    "study": "3.4.3_sensitivity",
+    "study": "I-3.4.3_sensitivity",
     "case": "heat_of_adsorption_CO2/x0.90",
     "inlet": "Dirichlet",
-    "directory": "simulations/dirichlet/3.4.3_sensitivity/heat_of_adsorption_CO2/x0.90",
-    "source": "validation/3.4.3_sensitivity/simulations/heat_of_adsorption_CO2/x0.90"
+    "directory": "simulations/dirichlet/I-3.4.3_sensitivity/heat_of_adsorption_CO2/x0.90",
+    "source": "validation/I-3.4.3_sensitivity/simulations/heat_of_adsorption_CO2/x0.90"
   },
   {
-    "study": "3.4.3_sensitivity",
+    "study": "I-3.4.3_sensitivity",
     "case": "heat_of_adsorption_CO2/x0.90",
     "inlet": "Danckwerts",
-    "directory": "simulations/danckwerts/3.4.3_sensitivity/heat_of_adsorption_CO2/x0.90",
-    "source": "validation/3.4.3_sensitivity/simulations/heat_of_adsorption_CO2/x0.90"
+    "directory": "simulations/danckwerts/I-3.4.3_sensitivity/heat_of_adsorption_CO2/x0.90",
+    "source": "validation/I-3.4.3_sensitivity/simulations/heat_of_adsorption_CO2/x0.90"
   },
   {
-    "study": "3.4.3_sensitivity",
+    "study": "I-3.4.3_sensitivity",
     "case": "heat_of_adsorption_CO2/x1.10",
     "inlet": "Dirichlet",
-    "directory": "simulations/dirichlet/3.4.3_sensitivity/heat_of_adsorption_CO2/x1.10",
-    "source": "validation/3.4.3_sensitivity/simulations/heat_of_adsorption_CO2/x1.10"
+    "directory": "simulations/dirichlet/I-3.4.3_sensitivity/heat_of_adsorption_CO2/x1.10",
+    "source": "validation/I-3.4.3_sensitivity/simulations/heat_of_adsorption_CO2/x1.10"
   },
   {
-    "study": "3.4.3_sensitivity",
+    "study": "I-3.4.3_sensitivity",
     "case": "heat_of_adsorption_CO2/x1.10",
     "inlet": "Danckwerts",
-    "directory": "simulations/danckwerts/3.4.3_sensitivity/heat_of_adsorption_CO2/x1.10",
-    "source": "validation/3.4.3_sensitivity/simulations/heat_of_adsorption_CO2/x1.10"
+    "directory": "simulations/danckwerts/I-3.4.3_sensitivity/heat_of_adsorption_CO2/x1.10",
+    "source": "validation/I-3.4.3_sensitivity/simulations/heat_of_adsorption_CO2/x1.10"
   },
   {
-    "study": "3.4.3_sensitivity",
+    "study": "I-3.4.3_sensitivity",
     "case": "heat_transfer_gas_solid/x0.90",
     "inlet": "Dirichlet",
-    "directory": "simulations/dirichlet/3.4.3_sensitivity/heat_transfer_gas_solid/x0.90",
-    "source": "validation/3.4.3_sensitivity/simulations/heat_transfer_gas_solid/x0.90"
+    "directory": "simulations/dirichlet/I-3.4.3_sensitivity/heat_transfer_gas_solid/x0.90",
+    "source": "validation/I-3.4.3_sensitivity/simulations/heat_transfer_gas_solid/x0.90"
   },
   {
-    "study": "3.4.3_sensitivity",
+    "study": "I-3.4.3_sensitivity",
     "case": "heat_transfer_gas_solid/x0.90",
     "inlet": "Danckwerts",
-    "directory": "simulations/danckwerts/3.4.3_sensitivity/heat_transfer_gas_solid/x0.90",
-    "source": "validation/3.4.3_sensitivity/simulations/heat_transfer_gas_solid/x0.90"
+    "directory": "simulations/danckwerts/I-3.4.3_sensitivity/heat_transfer_gas_solid/x0.90",
+    "source": "validation/I-3.4.3_sensitivity/simulations/heat_transfer_gas_solid/x0.90"
   },
   {
-    "study": "3.4.3_sensitivity",
+    "study": "I-3.4.3_sensitivity",
     "case": "heat_transfer_gas_solid/x1.10",
     "inlet": "Dirichlet",
-    "directory": "simulations/dirichlet/3.4.3_sensitivity/heat_transfer_gas_solid/x1.10",
-    "source": "validation/3.4.3_sensitivity/simulations/heat_transfer_gas_solid/x1.10"
+    "directory": "simulations/dirichlet/I-3.4.3_sensitivity/heat_transfer_gas_solid/x1.10",
+    "source": "validation/I-3.4.3_sensitivity/simulations/heat_transfer_gas_solid/x1.10"
   },
   {
-    "study": "3.4.3_sensitivity",
+    "study": "I-3.4.3_sensitivity",
     "case": "heat_transfer_gas_solid/x1.10",
     "inlet": "Danckwerts",
-    "directory": "simulations/danckwerts/3.4.3_sensitivity/heat_transfer_gas_solid/x1.10",
-    "source": "validation/3.4.3_sensitivity/simulations/heat_transfer_gas_solid/x1.10"
+    "directory": "simulations/danckwerts/I-3.4.3_sensitivity/heat_transfer_gas_solid/x1.10",
+    "source": "validation/I-3.4.3_sensitivity/simulations/heat_transfer_gas_solid/x1.10"
   },
   {
-    "study": "3.4.3_sensitivity",
+    "study": "I-3.4.3_sensitivity",
     "case": "heat_transfer_gas_wall/x0.90",
     "inlet": "Dirichlet",
-    "directory": "simulations/dirichlet/3.4.3_sensitivity/heat_transfer_gas_wall/x0.90",
-    "source": "validation/3.4.3_sensitivity/simulations/heat_transfer_gas_wall/x0.90"
+    "directory": "simulations/dirichlet/I-3.4.3_sensitivity/heat_transfer_gas_wall/x0.90",
+    "source": "validation/I-3.4.3_sensitivity/simulations/heat_transfer_gas_wall/x0.90"
   },
   {
-    "study": "3.4.3_sensitivity",
+    "study": "I-3.4.3_sensitivity",
     "case": "heat_transfer_gas_wall/x0.90",
     "inlet": "Danckwerts",
-    "directory": "simulations/danckwerts/3.4.3_sensitivity/heat_transfer_gas_wall/x0.90",
-    "source": "validation/3.4.3_sensitivity/simulations/heat_transfer_gas_wall/x0.90"
+    "directory": "simulations/danckwerts/I-3.4.3_sensitivity/heat_transfer_gas_wall/x0.90",
+    "source": "validation/I-3.4.3_sensitivity/simulations/heat_transfer_gas_wall/x0.90"
   },
   {
-    "study": "3.4.3_sensitivity",
+    "study": "I-3.4.3_sensitivity",
     "case": "heat_transfer_gas_wall/x1.10",
     "inlet": "Dirichlet",
-    "directory": "simulations/dirichlet/3.4.3_sensitivity/heat_transfer_gas_wall/x1.10",
-    "source": "validation/3.4.3_sensitivity/simulations/heat_transfer_gas_wall/x1.10"
+    "directory": "simulations/dirichlet/I-3.4.3_sensitivity/heat_transfer_gas_wall/x1.10",
+    "source": "validation/I-3.4.3_sensitivity/simulations/heat_transfer_gas_wall/x1.10"
   },
   {
-    "study": "3.4.3_sensitivity",
+    "study": "I-3.4.3_sensitivity",
     "case": "heat_transfer_gas_wall/x1.10",
     "inlet": "Danckwerts",
-    "directory": "simulations/danckwerts/3.4.3_sensitivity/heat_transfer_gas_wall/x1.10",
-    "source": "validation/3.4.3_sensitivity/simulations/heat_transfer_gas_wall/x1.10"
+    "directory": "simulations/danckwerts/I-3.4.3_sensitivity/heat_transfer_gas_wall/x1.10",
+    "source": "validation/I-3.4.3_sensitivity/simulations/heat_transfer_gas_wall/x1.10"
   },
   {
-    "study": "3.4.3_sensitivity",
+    "study": "I-3.4.3_sensitivity",
     "case": "heat_transfer_wall_external/x0.90",
     "inlet": "Dirichlet",
-    "directory": "simulations/dirichlet/3.4.3_sensitivity/heat_transfer_wall_external/x0.90",
-    "source": "validation/3.4.3_sensitivity/simulations/heat_transfer_wall_external/x0.90"
+    "directory": "simulations/dirichlet/I-3.4.3_sensitivity/heat_transfer_wall_external/x0.90",
+    "source": "validation/I-3.4.3_sensitivity/simulations/heat_transfer_wall_external/x0.90"
   },
   {
-    "study": "3.4.3_sensitivity",
+    "study": "I-3.4.3_sensitivity",
     "case": "heat_transfer_wall_external/x0.90",
     "inlet": "Danckwerts",
-    "directory": "simulations/danckwerts/3.4.3_sensitivity/heat_transfer_wall_external/x0.90",
-    "source": "validation/3.4.3_sensitivity/simulations/heat_transfer_wall_external/x0.90"
+    "directory": "simulations/danckwerts/I-3.4.3_sensitivity/heat_transfer_wall_external/x0.90",
+    "source": "validation/I-3.4.3_sensitivity/simulations/heat_transfer_wall_external/x0.90"
   },
   {
-    "study": "3.4.3_sensitivity",
+    "study": "I-3.4.3_sensitivity",
     "case": "heat_transfer_wall_external/x1.10",
     "inlet": "Dirichlet",
-    "directory": "simulations/dirichlet/3.4.3_sensitivity/heat_transfer_wall_external/x1.10",
-    "source": "validation/3.4.3_sensitivity/simulations/heat_transfer_wall_external/x1.10"
+    "directory": "simulations/dirichlet/I-3.4.3_sensitivity/heat_transfer_wall_external/x1.10",
+    "source": "validation/I-3.4.3_sensitivity/simulations/heat_transfer_wall_external/x1.10"
   },
   {
-    "study": "3.4.3_sensitivity",
+    "study": "I-3.4.3_sensitivity",
     "case": "heat_transfer_wall_external/x1.10",
     "inlet": "Danckwerts",
-    "directory": "simulations/danckwerts/3.4.3_sensitivity/heat_transfer_wall_external/x1.10",
-    "source": "validation/3.4.3_sensitivity/simulations/heat_transfer_wall_external/x1.10"
+    "directory": "simulations/danckwerts/I-3.4.3_sensitivity/heat_transfer_wall_external/x1.10",
+    "source": "validation/I-3.4.3_sensitivity/simulations/heat_transfer_wall_external/x1.10"
   },
   {
-    "study": "3.4.3_sensitivity",
+    "study": "I-3.4.3_sensitivity",
     "case": "mass_transfer_coefficient_CO2/x0.25",
     "inlet": "Dirichlet",
-    "directory": "simulations/dirichlet/3.4.3_sensitivity/mass_transfer_coefficient_CO2/x0.25",
-    "source": "validation/3.4.3_sensitivity/simulations/mass_transfer_coefficient_CO2/x0.25"
+    "directory": "simulations/dirichlet/I-3.4.3_sensitivity/mass_transfer_coefficient_CO2/x0.25",
+    "source": "validation/I-3.4.3_sensitivity/simulations/mass_transfer_coefficient_CO2/x0.25"
   },
   {
-    "study": "3.4.3_sensitivity",
+    "study": "I-3.4.3_sensitivity",
     "case": "mass_transfer_coefficient_CO2/x0.25",
     "inlet": "Danckwerts",
-    "directory": "simulations/danckwerts/3.4.3_sensitivity/mass_transfer_coefficient_CO2/x0.25",
-    "source": "validation/3.4.3_sensitivity/simulations/mass_transfer_coefficient_CO2/x0.25"
+    "directory": "simulations/danckwerts/I-3.4.3_sensitivity/mass_transfer_coefficient_CO2/x0.25",
+    "source": "validation/I-3.4.3_sensitivity/simulations/mass_transfer_coefficient_CO2/x0.25"
   },
   {
-    "study": "3.4.3_sensitivity",
+    "study": "I-3.4.3_sensitivity",
     "case": "mass_transfer_coefficient_CO2/x0.50",
     "inlet": "Dirichlet",
-    "directory": "simulations/dirichlet/3.4.3_sensitivity/mass_transfer_coefficient_CO2/x0.50",
-    "source": "validation/3.4.3_sensitivity/simulations/mass_transfer_coefficient_CO2/x0.50"
+    "directory": "simulations/dirichlet/I-3.4.3_sensitivity/mass_transfer_coefficient_CO2/x0.50",
+    "source": "validation/I-3.4.3_sensitivity/simulations/mass_transfer_coefficient_CO2/x0.50"
   },
   {
-    "study": "3.4.3_sensitivity",
+    "study": "I-3.4.3_sensitivity",
     "case": "mass_transfer_coefficient_CO2/x0.50",
     "inlet": "Danckwerts",
-    "directory": "simulations/danckwerts/3.4.3_sensitivity/mass_transfer_coefficient_CO2/x0.50",
-    "source": "validation/3.4.3_sensitivity/simulations/mass_transfer_coefficient_CO2/x0.50"
+    "directory": "simulations/danckwerts/I-3.4.3_sensitivity/mass_transfer_coefficient_CO2/x0.50",
+    "source": "validation/I-3.4.3_sensitivity/simulations/mass_transfer_coefficient_CO2/x0.50"
   },
   {
-    "study": "3.4.3_sensitivity",
+    "study": "I-3.4.3_sensitivity",
     "case": "mass_transfer_coefficient_CO2/x0.90",
     "inlet": "Dirichlet",
-    "directory": "simulations/dirichlet/3.4.3_sensitivity/mass_transfer_coefficient_CO2/x0.90",
-    "source": "validation/3.4.3_sensitivity/simulations/mass_transfer_coefficient_CO2/x0.90"
+    "directory": "simulations/dirichlet/I-3.4.3_sensitivity/mass_transfer_coefficient_CO2/x0.90",
+    "source": "validation/I-3.4.3_sensitivity/simulations/mass_transfer_coefficient_CO2/x0.90"
   },
   {
-    "study": "3.4.3_sensitivity",
+    "study": "I-3.4.3_sensitivity",
     "case": "mass_transfer_coefficient_CO2/x0.90",
     "inlet": "Danckwerts",
-    "directory": "simulations/danckwerts/3.4.3_sensitivity/mass_transfer_coefficient_CO2/x0.90",
-    "source": "validation/3.4.3_sensitivity/simulations/mass_transfer_coefficient_CO2/x0.90"
+    "directory": "simulations/danckwerts/I-3.4.3_sensitivity/mass_transfer_coefficient_CO2/x0.90",
+    "source": "validation/I-3.4.3_sensitivity/simulations/mass_transfer_coefficient_CO2/x0.90"
   },
   {
-    "study": "3.4.3_sensitivity",
+    "study": "I-3.4.3_sensitivity",
     "case": "mass_transfer_coefficient_CO2/x1.10",
     "inlet": "Dirichlet",
-    "directory": "simulations/dirichlet/3.4.3_sensitivity/mass_transfer_coefficient_CO2/x1.10",
-    "source": "validation/3.4.3_sensitivity/simulations/mass_transfer_coefficient_CO2/x1.10"
+    "directory": "simulations/dirichlet/I-3.4.3_sensitivity/mass_transfer_coefficient_CO2/x1.10",
+    "source": "validation/I-3.4.3_sensitivity/simulations/mass_transfer_coefficient_CO2/x1.10"
   },
   {
-    "study": "3.4.3_sensitivity",
+    "study": "I-3.4.3_sensitivity",
     "case": "mass_transfer_coefficient_CO2/x1.10",
     "inlet": "Danckwerts",
-    "directory": "simulations/danckwerts/3.4.3_sensitivity/mass_transfer_coefficient_CO2/x1.10",
-    "source": "validation/3.4.3_sensitivity/simulations/mass_transfer_coefficient_CO2/x1.10"
+    "directory": "simulations/danckwerts/I-3.4.3_sensitivity/mass_transfer_coefficient_CO2/x1.10",
+    "source": "validation/I-3.4.3_sensitivity/simulations/mass_transfer_coefficient_CO2/x1.10"
   },
   {
-    "study": "3.4.3_sensitivity",
+    "study": "I-3.4.3_sensitivity",
     "case": "mass_transfer_coefficient_CO2/x2.00",
     "inlet": "Dirichlet",
-    "directory": "simulations/dirichlet/3.4.3_sensitivity/mass_transfer_coefficient_CO2/x2.00",
-    "source": "validation/3.4.3_sensitivity/simulations/mass_transfer_coefficient_CO2/x2.00"
+    "directory": "simulations/dirichlet/I-3.4.3_sensitivity/mass_transfer_coefficient_CO2/x2.00",
+    "source": "validation/I-3.4.3_sensitivity/simulations/mass_transfer_coefficient_CO2/x2.00"
   },
   {
-    "study": "3.4.3_sensitivity",
+    "study": "I-3.4.3_sensitivity",
     "case": "mass_transfer_coefficient_CO2/x2.00",
     "inlet": "Danckwerts",
-    "directory": "simulations/danckwerts/3.4.3_sensitivity/mass_transfer_coefficient_CO2/x2.00",
-    "source": "validation/3.4.3_sensitivity/simulations/mass_transfer_coefficient_CO2/x2.00"
+    "directory": "simulations/danckwerts/I-3.4.3_sensitivity/mass_transfer_coefficient_CO2/x2.00",
+    "source": "validation/I-3.4.3_sensitivity/simulations/mass_transfer_coefficient_CO2/x2.00"
   },
   {
-    "study": "3.4.3_sensitivity",
+    "study": "I-3.4.3_sensitivity",
     "case": "mass_transfer_coefficient_CO2/x4.00",
     "inlet": "Dirichlet",
-    "directory": "simulations/dirichlet/3.4.3_sensitivity/mass_transfer_coefficient_CO2/x4.00",
-    "source": "validation/3.4.3_sensitivity/simulations/mass_transfer_coefficient_CO2/x4.00"
+    "directory": "simulations/dirichlet/I-3.4.3_sensitivity/mass_transfer_coefficient_CO2/x4.00",
+    "source": "validation/I-3.4.3_sensitivity/simulations/mass_transfer_coefficient_CO2/x4.00"
   },
   {
-    "study": "3.4.3_sensitivity",
+    "study": "I-3.4.3_sensitivity",
     "case": "mass_transfer_coefficient_CO2/x4.00",
     "inlet": "Danckwerts",
-    "directory": "simulations/danckwerts/3.4.3_sensitivity/mass_transfer_coefficient_CO2/x4.00",
-    "source": "validation/3.4.3_sensitivity/simulations/mass_transfer_coefficient_CO2/x4.00"
+    "directory": "simulations/danckwerts/I-3.4.3_sensitivity/mass_transfer_coefficient_CO2/x4.00",
+    "source": "validation/I-3.4.3_sensitivity/simulations/mass_transfer_coefficient_CO2/x4.00"
   },
   {
-    "study": "3.4.3_sensitivity",
+    "study": "I-3.4.3_sensitivity",
     "case": "numerical_dispersion_check/N200_D8.7e-5",
     "inlet": "Dirichlet",
-    "directory": "simulations/dirichlet/3.4.3_sensitivity/numerical_dispersion_check/N200_D8.7e-5",
-    "source": "validation/3.4.3_sensitivity/simulations/numerical_dispersion_check/N200_D8.7e-5"
+    "directory": "simulations/dirichlet/I-3.4.3_sensitivity/numerical_dispersion_check/N200_D8.7e-5",
+    "source": "validation/I-3.4.3_sensitivity/simulations/numerical_dispersion_check/N200_D8.7e-5"
   },
   {
-    "study": "3.4.3_sensitivity",
+    "study": "I-3.4.3_sensitivity",
     "case": "numerical_dispersion_check/N200_D8.7e-5",
     "inlet": "Danckwerts",
-    "directory": "simulations/danckwerts/3.4.3_sensitivity/numerical_dispersion_check/N200_D8.7e-5",
-    "source": "validation/3.4.3_sensitivity/simulations/numerical_dispersion_check/N200_D8.7e-5"
+    "directory": "simulations/danckwerts/I-3.4.3_sensitivity/numerical_dispersion_check/N200_D8.7e-5",
+    "source": "validation/I-3.4.3_sensitivity/simulations/numerical_dispersion_check/N200_D8.7e-5"
   },
   {
-    "study": "3.4.3_sensitivity",
+    "study": "I-3.4.3_sensitivity",
     "case": "particle_density/x0.90",
     "inlet": "Dirichlet",
-    "directory": "simulations/dirichlet/3.4.3_sensitivity/particle_density/x0.90",
-    "source": "validation/3.4.3_sensitivity/simulations/particle_density/x0.90"
+    "directory": "simulations/dirichlet/I-3.4.3_sensitivity/particle_density/x0.90",
+    "source": "validation/I-3.4.3_sensitivity/simulations/particle_density/x0.90"
   },
   {
-    "study": "3.4.3_sensitivity",
+    "study": "I-3.4.3_sensitivity",
     "case": "particle_density/x0.90",
     "inlet": "Danckwerts",
-    "directory": "simulations/danckwerts/3.4.3_sensitivity/particle_density/x0.90",
-    "source": "validation/3.4.3_sensitivity/simulations/particle_density/x0.90"
+    "directory": "simulations/danckwerts/I-3.4.3_sensitivity/particle_density/x0.90",
+    "source": "validation/I-3.4.3_sensitivity/simulations/particle_density/x0.90"
   },
   {
-    "study": "3.4.3_sensitivity",
+    "study": "I-3.4.3_sensitivity",
     "case": "particle_density/x1.10",
     "inlet": "Dirichlet",
-    "directory": "simulations/dirichlet/3.4.3_sensitivity/particle_density/x1.10",
-    "source": "validation/3.4.3_sensitivity/simulations/particle_density/x1.10"
+    "directory": "simulations/dirichlet/I-3.4.3_sensitivity/particle_density/x1.10",
+    "source": "validation/I-3.4.3_sensitivity/simulations/particle_density/x1.10"
   },
   {
-    "study": "3.4.3_sensitivity",
+    "study": "I-3.4.3_sensitivity",
     "case": "particle_density/x1.10",
     "inlet": "Danckwerts",
-    "directory": "simulations/danckwerts/3.4.3_sensitivity/particle_density/x1.10",
-    "source": "validation/3.4.3_sensitivity/simulations/particle_density/x1.10"
+    "directory": "simulations/danckwerts/I-3.4.3_sensitivity/particle_density/x1.10",
+    "source": "validation/I-3.4.3_sensitivity/simulations/particle_density/x1.10"
   },
   {
-    "study": "3.4.3_sensitivity",
+    "study": "I-3.4.3_sensitivity",
     "case": "reference",
     "inlet": "Dirichlet",
-    "directory": "simulations/dirichlet/3.4.3_sensitivity/reference",
-    "source": "validation/3.4.3_sensitivity/simulations/reference"
+    "directory": "simulations/dirichlet/I-3.4.3_sensitivity/reference",
+    "source": "validation/I-3.4.3_sensitivity/simulations/reference"
   },
   {
-    "study": "3.4.3_sensitivity",
+    "study": "I-3.4.3_sensitivity",
     "case": "reference",
     "inlet": "Danckwerts",
-    "directory": "simulations/danckwerts/3.4.3_sensitivity/reference",
-    "source": "validation/3.4.3_sensitivity/simulations/reference"
+    "directory": "simulations/danckwerts/I-3.4.3_sensitivity/reference",
+    "source": "validation/I-3.4.3_sensitivity/simulations/reference"
   },
   {
-    "study": "3.4.3_sensitivity",
+    "study": "I-3.4.3_sensitivity",
     "case": "saturation_loading_CO2/x0.90",
     "inlet": "Dirichlet",
-    "directory": "simulations/dirichlet/3.4.3_sensitivity/saturation_loading_CO2/x0.90",
-    "source": "validation/3.4.3_sensitivity/simulations/saturation_loading_CO2/x0.90"
+    "directory": "simulations/dirichlet/I-3.4.3_sensitivity/saturation_loading_CO2/x0.90",
+    "source": "validation/I-3.4.3_sensitivity/simulations/saturation_loading_CO2/x0.90"
   },
   {
-    "study": "3.4.3_sensitivity",
+    "study": "I-3.4.3_sensitivity",
     "case": "saturation_loading_CO2/x0.90",
     "inlet": "Danckwerts",
-    "directory": "simulations/danckwerts/3.4.3_sensitivity/saturation_loading_CO2/x0.90",
-    "source": "validation/3.4.3_sensitivity/simulations/saturation_loading_CO2/x0.90"
+    "directory": "simulations/danckwerts/I-3.4.3_sensitivity/saturation_loading_CO2/x0.90",
+    "source": "validation/I-3.4.3_sensitivity/simulations/saturation_loading_CO2/x0.90"
   },
   {
-    "study": "3.4.3_sensitivity",
+    "study": "I-3.4.3_sensitivity",
     "case": "saturation_loading_CO2/x1.10",
     "inlet": "Dirichlet",
-    "directory": "simulations/dirichlet/3.4.3_sensitivity/saturation_loading_CO2/x1.10",
-    "source": "validation/3.4.3_sensitivity/simulations/saturation_loading_CO2/x1.10"
+    "directory": "simulations/dirichlet/I-3.4.3_sensitivity/saturation_loading_CO2/x1.10",
+    "source": "validation/I-3.4.3_sensitivity/simulations/saturation_loading_CO2/x1.10"
   },
   {
-    "study": "3.4.3_sensitivity",
+    "study": "I-3.4.3_sensitivity",
     "case": "saturation_loading_CO2/x1.10",
     "inlet": "Danckwerts",
-    "directory": "simulations/danckwerts/3.4.3_sensitivity/saturation_loading_CO2/x1.10",
-    "source": "validation/3.4.3_sensitivity/simulations/saturation_loading_CO2/x1.10"
+    "directory": "simulations/danckwerts/I-3.4.3_sensitivity/saturation_loading_CO2/x1.10",
+    "source": "validation/I-3.4.3_sensitivity/simulations/saturation_loading_CO2/x1.10"
   },
   {
-    "study": "3.4.3_sensitivity",
+    "study": "I-3.4.3_sensitivity",
     "case": "sips_exponent_CO2/x0.90",
     "inlet": "Dirichlet",
-    "directory": "simulations/dirichlet/3.4.3_sensitivity/sips_exponent_CO2/x0.90",
-    "source": "validation/3.4.3_sensitivity/simulations/sips_exponent_CO2/x0.90"
+    "directory": "simulations/dirichlet/I-3.4.3_sensitivity/sips_exponent_CO2/x0.90",
+    "source": "validation/I-3.4.3_sensitivity/simulations/sips_exponent_CO2/x0.90"
   },
   {
-    "study": "3.4.3_sensitivity",
+    "study": "I-3.4.3_sensitivity",
     "case": "sips_exponent_CO2/x0.90",
     "inlet": "Danckwerts",
-    "directory": "simulations/danckwerts/3.4.3_sensitivity/sips_exponent_CO2/x0.90",
-    "source": "validation/3.4.3_sensitivity/simulations/sips_exponent_CO2/x0.90"
+    "directory": "simulations/danckwerts/I-3.4.3_sensitivity/sips_exponent_CO2/x0.90",
+    "source": "validation/I-3.4.3_sensitivity/simulations/sips_exponent_CO2/x0.90"
   },
   {
-    "study": "3.4.3_sensitivity",
+    "study": "I-3.4.3_sensitivity",
     "case": "sips_exponent_CO2/x1.10",
     "inlet": "Dirichlet",
-    "directory": "simulations/dirichlet/3.4.3_sensitivity/sips_exponent_CO2/x1.10",
-    "source": "validation/3.4.3_sensitivity/simulations/sips_exponent_CO2/x1.10"
+    "directory": "simulations/dirichlet/I-3.4.3_sensitivity/sips_exponent_CO2/x1.10",
+    "source": "validation/I-3.4.3_sensitivity/simulations/sips_exponent_CO2/x1.10"
   },
   {
-    "study": "3.4.3_sensitivity",
+    "study": "I-3.4.3_sensitivity",
     "case": "sips_exponent_CO2/x1.10",
     "inlet": "Danckwerts",
-    "directory": "simulations/danckwerts/3.4.3_sensitivity/sips_exponent_CO2/x1.10",
-    "source": "validation/3.4.3_sensitivity/simulations/sips_exponent_CO2/x1.10"
+    "directory": "simulations/danckwerts/I-3.4.3_sensitivity/sips_exponent_CO2/x1.10",
+    "source": "validation/I-3.4.3_sensitivity/simulations/sips_exponent_CO2/x1.10"
   }
 ]

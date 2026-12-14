@@ -153,8 +153,16 @@ TEST(OptimizationInput, ReadsMarkedParametersAtTheirValueAndRejectsWhatDoesNotFi
   EXPECT_TRUE(marked.optimizationVariables[1].logarithmic);
   ASSERT_TRUE(marked.optimization.has_value());
   EXPECT_EQ(marked.optimization->objectives, (std::array<size_t, 2>{2, 1}));
-  EXPECT_EQ(marked.optimization->constraint, 0U);
-  EXPECT_EQ(marked.optimization->constraintTarget, 0.9);
+  EXPECT_EQ(marked.optimization->constraints, std::vector<size_t>{0});
+  EXPECT_EQ(marked.optimization->constraintTargets, std::vector<double>{0.9});
+  EXPECT_FALSE(marked.optimization->asynchronous);
+  nlohmann::json netProduct = campaignInput(1, 2);
+  netProduct["Optimization"]["Constraint"]["Recovery"] = 0;
+  netProduct["Optimization"]["asynchronous"] = true;
+  const InputReader twoConstraints = readInput(netProduct);
+  EXPECT_EQ(twoConstraints.optimization->constraints, (std::vector<size_t>{0, 1}));
+  EXPECT_EQ(twoConstraints.optimization->constraintTargets, (std::vector<double>{0.9, 0.0}));
+  EXPECT_TRUE(twoConstraints.optimization->asynchronous);
   EXPECT_EQ(marked.optimization->startSize, 4U);
   EXPECT_FALSE(plain.optimization.has_value());
   EXPECT_TRUE(plain.streamAmounts);  // Performance needs the stream amounts
@@ -176,6 +184,8 @@ TEST(OptimizationInput, ReadsMarkedParametersAtTheirValueAndRejectsWhatDoesNotFi
   rejected([](nlohmann::json& data) { data["Optimization"]["Objectives"] = {"Recovery", "Recovery"}; });
   rejected([](nlohmann::json& data) { data["Optimization"]["Objectives"] = {"Recovery", "Yield"}; });
   rejected([](nlohmann::json& data) { data["Optimization"]["Constraint"] = {{"Purity", 1.0}}; });
+  rejected([](nlohmann::json& data) { data["Optimization"]["Constraint"] = {{"Recovery", -0.1}}; });
+  rejected([](nlohmann::json& data) { data["Optimization"]["Constraint"] = {{"Purity", 0.9}, {"PURITY", 0.99}}; });
   rejected([](nlohmann::json& data) { data["Optimization"]["Batch"] = 4; });
   rejected(
       [](nlohmann::json& data)
@@ -199,19 +209,19 @@ TEST(BayesianOptimization, ABatchStaysInTheCubeSpreadsAndIsTheSameForTheSameSeed
 {
   const std::vector<std::vector<double>> inputs = BayesianOptimization::spaceFilling(20, 3, 1);
   std::vector<std::array<double, 2>> objectives;
-  std::vector<double> constraint;
+  std::vector<std::vector<double>> constraint;
   for (const std::vector<double>& input : inputs)
   {
     EXPECT_TRUE(std::ranges::all_of(input, [](double value) { return value >= 0.0 && value < 1.0; }));
     objectives.push_back({input[0], 1.0 - input[0] + 0.1 * input[1]});
-    constraint.push_back(3.0 * input[2]);
+    constraint.push_back({3.0 * input[2]});
   }
   for (const bool constrained : {true, false})
   {
     const auto propose = [&](size_t seed)
     {
-      return BayesianOptimization::proposeBatch(inputs, objectives, constrained ? constraint : std::vector<double>{},
-                                                1.5, 4, seed);
+      return constrained ? BayesianOptimization::proposeBatch(inputs, objectives, constraint, {1.5}, 4, seed)
+                         : BayesianOptimization::proposeBatch(inputs, objectives, {}, {}, 4, seed);
     };
     const std::vector<std::vector<double>> batch = propose(5);
     ASSERT_EQ(batch.size(), 4U);
@@ -229,20 +239,35 @@ TEST(BayesianOptimization, ABatchStaysInTheCubeSpreadsAndIsTheSameForTheSameSeed
     EXPECT_EQ(propose(5), batch);
     EXPECT_NE(propose(6), batch);
   }
+
+  // A setup that still runs is believed as the first of the batch is: the next setup is the second of the batch.
+  const auto batch = BayesianOptimization::proposeBatch(inputs, objectives, constraint, {1.5}, 2, 5);
+  EXPECT_EQ(BayesianOptimization::proposeBatch(inputs, objectives, constraint, {1.5}, 1, 5, {batch[0]}).front(),
+            batch[1]);
+}
+
+TEST(BayesianOptimization, MovesASetupNextToABoundOntoIt)
+{
+  // Both objectives grow towards the corner (1, 1) of the square, where the candidates and the simplex do not reach.
+  const std::vector<std::vector<double>> inputs = BayesianOptimization::spaceFilling(12, 2, 4);
+  std::vector<std::array<double, 2>> objectives;
+  for (const std::vector<double>& x : inputs) objectives.push_back({x[0] + 0.2 * x[1], x[1] + 0.2 * x[0]});
+  const std::vector<std::vector<double>> batch = BayesianOptimization::proposeBatch(inputs, objectives, {}, {}, 2, 1);
+  EXPECT_TRUE(std::ranges::any_of(batch, [](const std::vector<double>& x)
+                                  { return std::ranges::any_of(x, [](double value) { return value == 1.0; }); }));
 }
 
 TEST(BayesianOptimization, FindsAConstrainedParetoFrontThatSpaceFillingSetupsOfTheSameNumberMiss)
 {
-  // Two objectives with their best values at opposite corners of a square of which the constraint leaves a quarter.
+  // Two objectives with their best values at opposite corners of a square of which two constraints leave a quarter.
   const auto objectivesAt = [](const std::vector<double>& x)
   { return std::array<double, 2>{-std::hypot(x[0] - 0.9, x[1] - 0.9), -std::hypot(x[0] - 0.6, x[1] - 0.95)}; };
-  const auto constraintAt = [](const std::vector<double>& x) { return std::min(x[0], x[1]); };
   const auto hypervolumeOf = [&](const std::vector<std::vector<double>>& setups)
   {
     std::vector<std::array<double, 2>> feasible;
     for (const std::vector<double>& x : setups)
     {
-      if (constraintAt(x) >= 0.5) feasible.push_back(objectivesAt(x));
+      if (x[0] >= 0.5 && x[1] >= 0.5) feasible.push_back(objectivesAt(x));
     }
     return BayesianOptimization::hypervolume(feasible, {-0.5, -0.5});
   };
@@ -251,14 +276,9 @@ TEST(BayesianOptimization, FindsAConstrainedParetoFrontThatSpaceFillingSetupsOfT
   for (size_t round = 1; round <= 4; ++round)
   {
     std::vector<std::array<double, 2>> objectives;
-    std::vector<double> constraint;
-    for (const std::vector<double>& x : setups)
-    {
-      objectives.push_back(objectivesAt(x));
-      constraint.push_back(constraintAt(x));
-    }
+    for (const std::vector<double>& x : setups) objectives.push_back(objectivesAt(x));
     for (const std::vector<double>& x :
-         BayesianOptimization::proposeBatch(setups, objectives, constraint, 0.5, 4, round))
+         BayesianOptimization::proposeBatch(setups, objectives, setups, {0.5, 0.5}, 4, round))
     {
       setups.push_back(x);
     }
@@ -316,6 +336,20 @@ TEST(Optimization, RunsItsExperimentsSideBySideAndContinuesAsACampaignInOneGo)
   }
   const std::vector<bool> front = continued.front();
   EXPECT_GE(std::count(front.begin(), front.end(), true), 1);
+
+  // Asynchronous: one batch of two after the start, the second proposed while the first runs.
+  nlohmann::json asynchronous = campaignInput(1, 2);
+  asynchronous["Optimization"]["Asynchronous"] = true;
+  WorkingDirectoryGuard asynchronousDirectory(testTemporaryDirectory() / "ruptura_optimization_asynchronous");
+  std::filesystem::remove("experiments.csv");
+  std::ofstream("simulation.json") << asynchronous;
+  Optimization campaign("simulation.json");
+  campaign.run();
+  ASSERT_EQ(campaign.experiments.size(), 6U);
+  EXPECT_EQ(campaign.experiments[5].round, 1U);
+  EXPECT_TRUE(std::ranges::none_of(campaign.experiments, [](const Optimization::Experiment& experiment)
+                                   { return experiment.status == "pending" || experiment.status == "failed"; }));
+  EXPECT_NE(campaign.experiments[4].setup, campaign.experiments[5].setup);
 
   // A parameter that the reader wants as a whole number fails in every experiment, which ends the campaign.
   std::filesystem::current_path(testTemporaryDirectory() / "ruptura_optimization_by_itself");

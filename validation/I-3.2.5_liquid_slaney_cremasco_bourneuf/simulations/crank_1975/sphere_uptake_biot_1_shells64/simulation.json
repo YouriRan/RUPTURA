@@ -1,0 +1,55 @@
+{
+    "SimulationType": "Breakthrough",
+    "DisplayName": "Sphere behind a film at a Biot number of one (Crank, 1975)",
+    "FluidPhase": "Liquid",
+    "LiquidDensity": 1000.0,
+    "DynamicViscosity": 0.001,
+    "Temperature": 298.15,
+    "MixturePredictionMethod": "SPI",
+    "BreakthroughIntegrator": "CVODE",
+    "CVODERelativeTolerance": 1e-06,
+    "CVODEAbsoluteToleranceConcentration": 1e-08,
+    "CVODEAbsoluteToleranceLoading": 1e-09,
+    "ConvectionScheme": "TVD",
+    "InletCondition": "Danckwerts",
+    "BoundaryCondition": "InletPressureInletVelocity",
+    "InletPressure": 101325.0,
+    "ColumnEntranceVelocity": 0.010000000000000002,
+    "ColumnLength": 0.1,
+    "NumberOfGridPoints": 6,
+    "ParticleDensity": 0.001,
+    "WriteInterval": 12.0,
+    "WriteOutletOnly": true,
+    "Geometry": {
+        "Type": "PackedBed",
+        "ColumnVoidFraction": 0.4,
+        "ParticleDiameter": 0.001,
+        "InternalDiameter": 0.015
+    },
+    "SimulationTime": 12.0,
+    "ParticleTransport": {
+        "Model": "HSDM",
+        "RadialCells": 64,
+        "FilmMassTransferCoefficient": {
+            "Solute": 5.0000000000000005e-12
+        }
+    },
+    "Components": [
+        {
+            "Name": "Solute",
+            "MolecularWeight": 0.1,
+            "LiquidPhaseConcentration": 2.0,
+            "InitialLiquidPhaseConcentration": 2.0,
+            "AxialDispersionCoefficient": 1e-07,
+            "MassTransferCoefficient": 0.15,
+            "PhysisorptionSites": [
+                {
+                    "Type": "Henry",
+                    "Parameters": [
+                        0.001
+                    ]
+                }
+            ]
+        }
+    ]
+}

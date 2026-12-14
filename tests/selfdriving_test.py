@@ -1,5 +1,6 @@
 """The self-driving laboratory: brain, robot input, analytics, and a small campaign through the Python interface."""
 
+import csv
 import json
 from pathlib import Path
 from types import SimpleNamespace
@@ -18,12 +19,12 @@ from ruptura.selfdriving.psa import GAS_CONSTANT, Robot
 ROOT = Path(__file__).resolve().parents[1]
 BASE_INPUT = ROOT / "examples" / "PSA-H2-activated-carbon" / "simulation.json"
 TWO_BED_INPUT = ROOT / "examples" / "PSA-H2-activated-carbon-two-beds" / "simulation.json"
-MONOLITH_INPUT = (ROOT / "validation" / "3.3.2_monoliths_stampi_bombelli" / "stampi-bombelli" / "dl_from_stampibombelli"
+MONOLITH_INPUT = (ROOT / "validation" / "I-3.2.2_monoliths_stampi_bombelli" / "stampi-bombelli" / "dl_from_stampibombelli"
                   / "monolith_400ppm_2mmol" / "simulation.json")
-TERNARY_INPUTS = ROOT / "validation" / "3.3.1_energy_balance_marx_ternary" / "marx2" / "ternary"
-REACTOR_INPUT = (ROOT / "validation" / "self_driving_lab" / "Self-driving-lab-SEWGS-Stadler"
+TERNARY_INPUTS = ROOT / "validation" / "I-3.2.1_energy_balance_marx" / "marx2" / "ternary"
+REACTOR_INPUT = (ROOT / "validation" / "III-3_self_driving_lab" / "Self-driving-lab-SEWGS-Stadler"
                  / "pilot_plant_chamber_base_case_8bar-1bar_523K" / "simulation.json")
-LAYERED_INPUT = ROOT / "validation" / "self_driving_lab" / "Self-driving-lab-H2-PSA-layered-bed-Ahn" / "bed.json"
+LAYERED_INPUT = ROOT / "validation" / "III-3_self_driving_lab" / "Self-driving-lab-H2-PSA-layered-bed-Ahn" / "bed.json"
 
 
 def test_pareto_front_and_hypervolume_of_a_known_set():
@@ -43,6 +44,10 @@ def test_propose_batch_stays_in_the_cube_and_spreads_the_batch():
     assert batch.shape == (4, 3)
     assert np.all((batch >= 0.0) & (batch <= 1.0))
     assert np.min(np.linalg.norm(batch[:, None, :] - batch[None, :, :], axis=-1) + np.eye(4)) > 1.0e-3
+    # Two constraints, and a setup that still runs, which the batch avoids.
+    pair = propose_batch(inputs, objectives, np.column_stack([constraint, inputs[:, 1]]), [1.5, 0.2], 2, rng,
+                         pending=batch[:1])
+    assert pair.shape == (2, 3) and np.min(np.linalg.norm(pair - batch[0], axis=-1)) > 1.0e-3
 
 
 def test_propose_batch_without_a_constraint():
@@ -125,6 +130,25 @@ def test_small_campaign_runs_resumes_and_rewrites_its_inputs(tmp_path):
     assert json.loads((first.parent / "robot.json").read_text(encoding="utf-8"))["product"] == "H2"
 
 
+def test_small_asynchronous_campaign_runs_and_resumes_its_pending_experiment(tmp_path):
+    pytest.importorskip("ruptura._ruptura")
+    cycle = PressureSwingCycle(BASE_INPUT, grid_points=12, maximum_cycles=2)
+    campaign = Campaign(cycle, tmp_path / "campaign", rounds=1, batch_size=2, start_size=4, workers=4,
+                        asynchronous=True)
+    rows = campaign.run(verbose=False)
+    assert [int(row["round"]) for row in rows] == [0, 0, 0, 0, 1, 1]
+    assert all(row["status"] in ("converged", "not_converged") for row in rows)
+    # An experiment left pending by an interruption runs again, at its setup.
+    rows[-1].update(status="pending", purity="")
+    with campaign.log.open("w", newline="", encoding="utf-8") as file:
+        writer = csv.DictWriter(file, fieldnames=list(rows[0]))
+        writer.writeheader()
+        writer.writerows(rows)
+    resumed = campaign.run(verbose=False)
+    assert len(resumed) == 6 and resumed[-1]["status"] in ("converged", "not_converged")
+    assert resumed[-1]["length"] == rows[-1]["length"] and resumed[-1]["purity"] != ""
+
+
 def test_two_bed_input_sizes_its_valves_from_the_feed():
     cycle = TwoBedPressureSwingCycle(TWO_BED_INPUT)
     data = cycle.simulation_input({**cycle.baseline, "equalization": 0.3})
@@ -178,6 +202,14 @@ def test_key_performance_of_two_beds_counts_what_reaches_the_tank():
     assert kpis["recovery"] == pytest.approx(product / 420.0)
     assert kpis["productivity"] == pytest.approx(product / (2.0 * 0.6 * 500.0 * 40.0))
     assert "backfill_to_feed" not in kpis
+    # The purge takes back what the adsorption sent, up to rounding: no product, so no purity (B-PY-11).
+    for purged in cycle:
+        amounts = np.reshape(purged.stream_amounts, (4, 3))
+        if amounts[2].any():
+            amounts[2] = [0.0, 2.0 + 1.0e-13, 180.0 - 3.0e-13]
+            purged.stream_amounts = amounts.ravel().tolist()
+    kpis = key_performance(cycle + cycle, {"length": 1.0}, data, Robot(product="H2", purity_target=0.99))
+    assert kpis["purity"] == 0.0 and abs(kpis["recovery"]) < 1.0e-12
 
 
 def test_small_two_bed_campaign_runs(tmp_path):

@@ -1,0 +1,188 @@
+{
+  "SimulationType": "SwingAdsorption",
+  "DisplayName": "H2 PSA on activated carbon",
+  "BreakthroughIntegrator": "CVODE",
+  "MixturePredictionMethod": "SCI",
+  "BoundaryCondition": "InletPressureInletVelocity",
+  "energyBalance": true,
+  "NumberOfGridPoints": 80,
+  "WriteInterval": 10000000.0,
+  "Temperature": 289.7813753104128,
+  "InfluxTemperature": 289.7813753104128,
+  "InletPressure": 100000.0,
+  "ColumnEntranceVelocity": 0.01950518780101115,
+  "NumberOfCycles": 100,
+  "SwingAdsorptionPhases": [
+    {
+      "Name": "Backfill",
+      "ClosedEnd": "FeedEnd",
+      "InletPressure": 226576.964514069,
+      "Temperature": 289.7813753104128,
+      "GasPhaseMolFractions": {
+        "H2": 1.0
+      },
+      "Duration": 4.723020764018052,
+      "PressureRamp": {
+        "Shape": "Linear",
+        "TimeConstant": 4.723020764018052
+      }
+    },
+    {
+      "Name": "Pressurization",
+      "ClosedEnd": "ProductEnd",
+      "InletPressure": 958490.8494122067,
+      "Temperature": 289.7813753104128,
+      "Duration": 27.310217851391087,
+      "PressureRamp": {
+        "Shape": "Linear",
+        "TimeConstant": 27.310217851391087
+      }
+    },
+    {
+      "Name": "Adsorption",
+      "InletPressure": 958490.8494122067,
+      "Temperature": 289.7813753104128,
+      "ColumnEntranceVelocity": 0.01950518780101115,
+      "Duration": 120.93579287484077
+    },
+    {
+      "Name": "Blowdown",
+      "ClosedEnd": "ProductEnd",
+      "InletPressure": 100000.0,
+      "Temperature": 289.7813753104128,
+      "Duration": 32.03323861540914,
+      "PressureRamp": {
+        "Shape": "Linear",
+        "TimeConstant": 32.03323861540914
+      }
+    },
+    {
+      "Name": "Purge",
+      "InletPressure": 100000.0,
+      "Temperature": 289.7813753104128,
+      "ColumnEntranceVelocity": 0.015353889224217803,
+      "FlowDirection": "Reverse",
+      "GasPhaseMolFractions": {
+        "H2": 1.0
+      },
+      "Duration": 120.93579287484077
+    }
+  ],
+  "ColumnVoidFraction": 0.742096,
+  "ParticleDensity": 1946.46,
+  "ColumnLength": 1.0995249642935792,
+  "PressureGradient": 0,
+  "wallDensity": 4000,
+  "gasThermalConductivity": 0.028,
+  "heatTransferGasSolid": 223.75,
+  "heatTransferGasWall": 54.26,
+  "heatTransferWallExternal": 5.0,
+  "heatCapacitySolid": 1000.0,
+  "heatCapacityWall": 1000,
+  "DynamicViscosity": 1.92e-05,
+  "ParticleDiameter": 0.003,
+  "Geometry": {
+    "Type": "PackedBed",
+    "ColumnVoidFraction": 0.742096,
+    "ParticleDiameter": 0.003,
+    "InternalDiameter": 0.026117288386210125,
+    "OuterDiameter": 0.04111728838621012
+  },
+  "Components": [
+    {
+      "Name": "Helium",
+      "GasPhaseMolFraction": 0.0,
+      "MolecularWeight": 0.004,
+      "AxialDispersionCoefficient": 1e-05,
+      "GasHeatCapacity": 29.51,
+      "CarrierGas": true
+    },
+    {
+      "Name": "CO2",
+      "GasPhaseMolFraction": 0.4,
+      "MolecularWeight": 0.044,
+      "AxialDispersionCoefficient": 4.3e-06,
+      "MassTransferCoefficient": 0.11,
+      "HeatOfAdsorption": 26000.0,
+      "PhysisorptionSites": [
+        {
+          "Type": "Sips",
+          "Parameters": [
+            {
+              "Value": 1.38,
+              "Law": "VantHoff",
+              "Energy": 5628.0
+            },
+            {
+              "Value": 1.6799999999999998e-08,
+              "Law": "VantHoff",
+              "Energy": 9159.0
+            },
+            {
+              "Value": 1.2048192771084338,
+              "Law": "Arctan",
+              "Alpha": 0.072,
+              "Beta": 0.106,
+              "ReferenceTemperature": 329.0
+            }
+          ]
+        }
+      ],
+      "GasHeatCapacity": 29.51
+    },
+    {
+      "Name": "N2",
+      "GasPhaseMolFraction": 0.3,
+      "MolecularWeight": 0.028,
+      "AxialDispersionCoefficient": 4.3e-06,
+      "MassTransferCoefficient": 0.3,
+      "HeatOfAdsorption": 15600.0,
+      "PhysisorptionSites": [
+        {
+          "Type": "Sips",
+          "Parameters": [
+            {
+              "Value": 2.82,
+              "Law": "VantHoff",
+              "Energy": 1706.0
+            },
+            {
+              "Value": 1.74e-09,
+              "Law": "VantHoff",
+              "Energy": 12661.0
+            },
+            1.1627906976744187
+          ]
+        }
+      ],
+      "GasHeatCapacity": 29.51
+    },
+    {
+      "Name": "H2",
+      "GasPhaseMolFraction": 0.3,
+      "MolecularWeight": 0.002016,
+      "AxialDispersionCoefficient": 4.3e-06,
+      "MassTransferCoefficient": 1.0,
+      "HeatOfAdsorption": 9800.0,
+      "PhysisorptionSites": [
+        {
+          "Type": "Sips",
+          "Parameters": [
+            6.66,
+            {
+              "Value": 6.97e-10,
+              "Law": "VantHoff",
+              "Energy": 9826.0
+            },
+            1.0416666666666667
+          ]
+        }
+      ],
+      "GasHeatCapacity": 29.51
+    }
+  ],
+  "CyclicSteadyState": {
+    "Tolerance": 0.002
+  },
+  "CVODERelativeTolerance": 1e-06
+}

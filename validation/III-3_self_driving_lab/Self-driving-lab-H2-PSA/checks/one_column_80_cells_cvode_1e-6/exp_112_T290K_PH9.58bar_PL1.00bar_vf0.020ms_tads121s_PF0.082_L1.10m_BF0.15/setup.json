@@ -1,0 +1,10 @@
+{
+  "temperature": 289.7813753104128,
+  "high_pressure": 958490.8494122067,
+  "low_pressure": 100000.0,
+  "feed_velocity": 0.01950518780101115,
+  "adsorption_time": 120.93579287484077,
+  "purge_to_feed": 0.08212592907193858,
+  "length": 1.0995249642935792,
+  "backfill": 0.14744125065600172
+}
