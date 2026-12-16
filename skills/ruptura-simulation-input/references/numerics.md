@@ -72,5 +72,10 @@ ROS34PW2:
   `ROS34PW2AbsoluteToleranceLoading` [mol/kg] (1e-8); `ROS34PW2AbsoluteToleranceTemperature` [K]
   (1e-5); `ROS34PW2MaximumTimeStep` [s] (0 = unlimited).
 
+An isotherm that is near saturation at a gas fraction of 1e-10, below which an adsorbate counts as
+absent (affinity times pressure of about 1e10, e.g. a Langmuir b of 1e5 1/Pa at 1 bar), is beyond
+CVODE and ROS34PW2: the run crawls, or ROS34PW2 returns loadings above saturation. Check such an
+affinity before running.
+
 For dilute feeds (ppm level), lower `CVODEAbsoluteToleranceConcentration` well below the feed
 concentration, and report it.

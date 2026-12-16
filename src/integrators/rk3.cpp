@@ -236,7 +236,7 @@ void computeDerivatives(ColumnData& column, const ColumnStateViews& views, bool 
       views.poreConcentrationDot, views.solidTemperature, column.reactionPhysisorptionSource,
       column.reactionChemisorptionSource, column.reactionPoreConcentrationSource, column.reactionHeat,
       views.concentration, column.reactionBulkSource, column.fractionOfAdsorbent, column.numberOfAdsorbents,
-      column.loadingPrefactor, column.reactionCoverage);
+      column.loadingPrefactor, column.poreLoadingConversion, column.reactionCoverage);
 
   ::computeBulkSpeciesSink(column.physisorptionMixtures, column.numberOfGridPoints, column.numberOfComponents,
                            column.numberOfAdsorbents, column.maxChemisorptionSites, column.geometries,

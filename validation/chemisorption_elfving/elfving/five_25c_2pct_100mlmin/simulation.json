@@ -12,11 +12,10 @@
   "ColumnEntranceVelocity": 0.06986225211166873,
   "ColumnLength": 0.01746,
   "MixturePredictionMethod": "SPI",
-  "BreakthroughIntegrator": "RungeKutta3",
+  "BreakthroughIntegrator": "ROS34PW2",
   "BoundaryCondition": "FixedVelocity",
   "SimulationTime": 57600.0,
   "WriteInterval": 200.0,
-  "TimeStep": 0.0001,
   "NumberOfGridPoints": 15,
   "energyBalance": true,
   "heatCapacityGas": 1050.0,
@@ -116,10 +115,7 @@
           "Type": "Langmuir",
           "Parameters": [
             1.1216,
-            {
-              "Value": 0.000671217,
-              "Law": "VantHoff"
-            }
+            0.000671217
           ],
           "RateEquationParameters": {
             "MassTransferCoefficient": 0.11

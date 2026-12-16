@@ -367,7 +367,11 @@ overflows and stops the run with an isotherm error. `CVODE` and
 `ROS34PW2` (an adaptive Rosenbrock-W method with the analytical sorption
 Jacobian, controlled by `ROS34PW2RelativeTolerance` and the
 `ROS34PW2AbsoluteTolerance...` keys) choose their own steps and reject
-`TimeStep`. The step-based keys of
+`TimeStep`. An adsorbate below a gas fraction of 1e-10 (1e-10 mol/m³ in a
+liquid) counts as absent, and an isotherm that is already near saturation
+there, an affinity times the pressure of about 1e10 such as a Langmuir b of
+1e5 Pa⁻¹ at 1 bar, is beyond both: the run stops with a crawl message, or
+ROS34PW2 returns loadings above saturation. The step-based keys of
 RUPTURA 2 (`NumberOfTimeSteps`, `WriteEvery`, `PrintEvery`) are rejected with
 the equivalent times; `python convert.py simulation.json` converts a file in
 place and keeps the original as `_legacy_simulation.json`.

@@ -102,7 +102,8 @@ void updateVelocityAndPressure(
  *
  * BulkConcentration reactions write their source, per unit fluid volume, into reactionBulkSource; the caller
  * subtracts it from the bulk species sink. Their heat enters reactionHeat (per kg of solid) divided by
- * loadingPrefactor, the solid mass per fluid volume. A reaction restricted to Adsorbents is weighted by their local
+ * loadingPrefactor, the solid mass per fluid volume; PoreConcentration reactions, per unit solid volume, by
+ * poreLoadingConversion, the particle density. A reaction restricted to Adsorbents is weighted by their local
  * fraction (fractionOfAdsorbent, grid-major, numberOfAdsorbents per node), and the capacity that limits an
  * adsorbed-phase reaction is that of the adsorbents at the node, weighted in the same way. coverage is a work array of
  * numberOfComponents values for the Langmuir-Hinshelwood coverages.
@@ -119,7 +120,7 @@ void computeReactionDerivatives(
     std::span<double> reactionPoreConcentrationSource, std::span<double> reactionHeat,
     std::span<const double> concentration, std::span<double> reactionBulkSource,
     std::span<const double> fractionOfAdsorbent, size_t numberOfAdsorbents, std::span<const double> loadingPrefactor,
-    std::span<double> coverage);
+    std::span<const double> poreLoadingConversion, std::span<double> coverage);
 
 /**
  * \brief Computes the concentration derivatives: convection, axial dispersion and the bulk species sink.

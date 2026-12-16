@@ -1294,6 +1294,23 @@ TEST(ReactionsPore, LangmuirHinshelwoodRequiresAndUsesPoreConcentration)
   EXPECT_NEAR(column.bulkSpeciesSink[product], 0.0, 1.0e-12);
 }
 
+TEST(ReactionsPore, ReleasesItsHeatPerSolidMass)
+{
+  const std::filesystem::path path = testTemporaryDirectory() / "ruptura_reaction_pore_heat.json";
+  writeReactionInput(path, "PoreConcentration");
+
+  InputReader reader(path.string());
+  Column column(reader);
+  column.initialize();
+  computeDerivatives(column);
+
+  // The rate (B source) is per solid volume, the heat per kg of solid: Q r over the particle density (B-PHY-11).
+  const double rate = column.reactionPoreConcentrationSource[2U];
+  ASSERT_GT(rate, 0.0);
+  const double heat = 1000.0 * rate / 1000.0;
+  EXPECT_NEAR(column.reactionHeat[0], heat, 1.0e-12 * heat);
+}
+
 TEST(ReactionsPore, RejectsASiteBeyondThePoreReservoir)
 {
   // Without chemisorption sites the pore reservoir has site 0 only; the reader rejects site 1 (R-GEN-4), which the

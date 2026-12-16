@@ -63,10 +63,10 @@ this code is a solid line, the published reference a dashed line with open marke
 
 | His figure in Part II | Panels here |
 |---|---|
-| `vsa_2013_breakthrough.pdf` | `haghpanah_breakthrough_mole_fraction.pdf`, `_temperature.pdf`, `_velocity.pdf` |
+| `vsa_2013_breakthrough.pdf` (since 2026-12-15 `vsa_breakthroughs.pdf` (a), (b), without the velocity) | `haghpanah_breakthrough_mole_fraction.pdf`, `_temperature.pdf`, `_velocity.pdf` |
 | `vsa_cycle_validation.pdf` (a) | `haghpanah_cycle_pressure.pdf` |
 | `vsa_cycle_validation.pdf` (b) | `cycle_purity.pdf`, `cycle_recovery.pdf` (also runs 6 and 7) |
-| `vsa_2014_breakthrough.pdf` | `krishnamurthy_breakthrough.pdf`, `_first_1300s.pdf` |
+| `vsa_2014_breakthrough.pdf` (since 2026-12-15 `vsa_breakthroughs.pdf` (c), (d)) | `krishnamurthy_breakthrough.pdf`, `_first_1300s.pdf` |
 | not in the paper | `cyclic_steady_state_convergence.pdf`, `krishnamurthy_desorption.pdf` |
 
 **Adiabatic breakthrough of Haghpanah et al.**
@@ -112,7 +112,7 @@ fronts more than the upwind scheme does, whereas his upwind curve is visibly wid
 
 The front arrives 230 s early in both codes, and the intermediate plateau is higher than measured (0.127 against 0.12).
 
-`paper_figures.ipynb` draws the figures of the paper, `vsa_cycle_validation.pdf`, `vsa_2013_breakthrough.pdf`, and `vsa_2014_breakthrough.pdf` in `ruptura-2.0-paper/figures/cycles/` (since 2026-12-04, in place of those of his code): RUPTURA against the reference only, one 8×6 in panel per cell in `figures/paper/`, composed into the file that the paper includes. The three panels of `vsa_2013_breakthrough.pdf` share one row since 2026-12-07 and are drawn 5.2×5.4 in; only the velocity panel has the legend.
+`paper_figures.ipynb` draws the figures of the paper, `vsa_cycle_validation.pdf` and `vsa_breakthroughs.pdf`, in `ruptura-2.0-paper/figures/cycles/` (since 2026-12-04, in place of those of his code): RUPTURA against the reference only, one 8×6 in panel per cell in `figures/paper/`, composed into the file that the paper includes. The three panels of the Haghpanah breakthrough share one row since 2026-12-07 and are drawn 5.2×5.4 in; only the velocity panel has the legend. Since 2026-12-15 `vsa_cycle_validation.pdf` (Fig. 2) has two panels, (a) the pressure of the Haghpanah cycle and (b) purity against recovery for the Haghpanah benchmark and pilot Runs 1 and 6, and `vsa_breakthroughs.pdf` (Fig. 3) has four 8×6 in panels in a 2×2 grid: outlet y(CO₂)/y_F and outlet temperature of the Haghpanah breakthrough in (a), (b), and of the pilot breakthrough of Krishnamurthy et al. in (c), (d). The velocity panel, the first 1300 s, and `vsa_2013_breakthrough.pdf` and `vsa_2014_breakthrough.pdf` are no longer drawn. Panel (d) shows only a dotted line at the plateau of about 383 K read from Figure 4 of Krishnamurthy et al., because their thermocouple traces are not digitized.
 
 ## Reference data
 

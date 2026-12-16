@@ -131,7 +131,7 @@ The outlet reaches 95% of the feed 155, 152, and 152 min into the three feeds, a
 180), and falls to 5% of it 240 min into each wash; 30.7 mg stay in the column after the first wash. As there, the reversible isotherm releases more than was measured and does not give the decline of the uptake
 over the cycles.
 
-`paper_figures.ipynb` draws the figures of Part I into `ruptura-2.0-paper/figures/cycles/` (since 2026-12-04, in place of those of his code; since 2026-12-07 as Part I lays them out): `Slaney_HSDM_Breakthrough_5.07mL_min.pdf` and `Cremasco_NaCl_Tracer_2.5mL_min.pdf` in the main text, the 6.15 and 1.0 mL min⁻¹ panels in the SI, and `Bourneuf_MDEA_Outlet_and_Amounts.pdf` (outlet, and uptake and release in mol per kg of carbon, in a row). RUPTURA against the reference only, one 8×6 in panel per cell in `figures/paper/`. The two-panel files of 2026-12-04 were removed with the root `main.tex` on 2026-12-07.
+`paper_figures.ipynb` draws the figures of Part I into `ruptura-2.0-paper/figures/cycles/` (since 2026-12-04, in place of those of his code; since 2026-12-07 as Part I lays them out): `Slaney_HSDM_Breakthrough_5.07mL_min.pdf` and `Cremasco_NaCl_Tracer_2.5mL_min.pdf` in the main text, the 6.15 and 1.0 mL min⁻¹ panels in the SI, and `Bourneuf_MDEA_Outlet_and_Amounts.pdf` (outlet, and uptake and release in mol per kg of carbon, in a row; since 2026-12-15 the outlet takes 60 % of the row, 9.6×6 in, and the amounts 40 %, 6.4×6 in). RUPTURA against the reference only, one panel per cell in `figures/paper/`, 8×6 in apart from those two. The two-panel files of 2026-12-04 were removed with the root `main.tex` on 2026-12-07.
 
 ## Reference data
 

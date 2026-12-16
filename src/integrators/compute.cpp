@@ -200,7 +200,7 @@ void computeReactionDerivatives(
     std::span<double> reactionPoreConcentrationSource, std::span<double> reactionHeat,
     std::span<const double> concentration, std::span<double> reactionBulkSource,
     std::span<const double> fractionOfAdsorbent, size_t numberOfAdsorbents, std::span<const double> loadingPrefactor,
-    std::span<double> coverage)
+    std::span<const double> poreLoadingConversion, std::span<double> coverage)
 {
   std::fill(reactionPhysisorptionSource.begin(), reactionPhysisorptionSource.end(), 0.0);
   std::fill(reactionChemisorptionSource.begin(), reactionChemisorptionSource.end(), 0.0);
@@ -343,9 +343,12 @@ void computeReactionDerivatives(
       }
 
       // reactionHeat is per kg of solid. A bulk reaction's rate is per fluid volume; its heat is released into the
-      // solid (the catalyst), so it is divided by the solid mass per fluid volume, as in the bulk species sink.
+      // solid (the catalyst), so it is divided by the solid mass per fluid volume, as in the bulk species sink. A pore
+      // reaction's rate is per solid volume (the pore reservoir), so it is divided by the particle density.
       const double heat = reaction.heatOfReaction * rate;
-      reactionHeat[grid] += reaction.phase == Reaction::Phase::BulkConcentration ? heat / loadingPrefactor[grid] : heat;
+      reactionHeat[grid] += reaction.phase == Reaction::Phase::BulkConcentration   ? heat / loadingPrefactor[grid]
+                            : reaction.phase == Reaction::Phase::PoreConcentration ? heat / poreLoadingConversion[grid]
+                                                                                   : heat;
     }
   }
 }

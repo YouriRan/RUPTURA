@@ -1,0 +1,248 @@
+{
+    "SimulationType": "SwingAdsorption",
+    "DisplayName": "Two-bed cycle of a trace adsorbate, y_A = 0.001, e = 0.3, purge 0.6 x minimum, 200 cells",
+    "BreakthroughIntegrator": "ROS34PW2",
+    "MixturePredictionMethod": "IAST",
+    "BoundaryCondition": "MomentumBalance",
+    "energyBalance": false,
+    "NumberOfGridPoints": 200,
+    "WriteInterval": 10000000.0,
+    "Temperature": 298.15,
+    "OutletPressure": 100000.0,
+    "ColumnEntranceVelocity": 0.05,
+    "NumberOfCycles": 300,
+    "CyclicSteadyState": {
+        "Tolerance": 1e-05,
+        "ConsecutiveCycles": 3
+    },
+    "Performance": {
+        "Product": "B"
+    },
+    "ColumnLength": 1.0,
+    "ColumnVoidFraction": 0.4,
+    "ParticleDensity": 1000.0,
+    "ParticleDiameter": 0.003,
+    "DynamicViscosity": 1.8e-05,
+    "Geometry": {
+        "Type": "PackedBed",
+        "ColumnVoidFraction": 0.4,
+        "ParticleDiameter": 0.003,
+        "InternalDiameter": 0.025,
+        "OuterDiameter": 0.04
+    },
+    "Components": [
+        {
+            "Name": "Helium",
+            "GasPhaseMolFraction": 0.0,
+            "MolecularWeight": 0.004,
+            "CarrierGas": true
+        },
+        {
+            "Name": "A",
+            "GasPhaseMolFraction": 0.001,
+            "MolecularWeight": 0.044,
+            "MassTransferCoefficient": 100.0,
+            "AxialDispersionCoefficient": 0.0,
+            "PhysisorptionSites": [
+                {
+                    "Type": "Henry",
+                    "Parameters": [
+                        2.420372732750818e-06
+                    ]
+                }
+            ]
+        },
+        {
+            "Name": "B",
+            "GasPhaseMolFraction": 0.999,
+            "MolecularWeight": 0.028,
+            "MassTransferCoefficient": 100.0,
+            "AxialDispersionCoefficient": 0.0,
+            "PhysisorptionSites": [
+                {
+                    "Type": "Henry",
+                    "Parameters": [
+                        2.689303036389798e-07
+                    ]
+                }
+            ]
+        }
+    ],
+    "Columns": [
+        "A",
+        "B"
+    ],
+    "Buffers": {
+        "Tank": {
+            "Volume": 0.0004908738521234052,
+            "Pressure": 500000.0,
+            "MaximumPressure": 500000.0,
+            "Temperature": 298.15,
+            "GasPhaseMolFractions": {
+                "B": 1.0
+            }
+        }
+    },
+    "SwingAdsorptionPhases": [
+        {
+            "Name": "Pressurization A, blowdown B",
+            "Duration": 60.0,
+            "Columns": {
+                "A": {
+                    "FeedEnd": {
+                        "Mode": "Pressure",
+                        "Pressure": 500000.0,
+                        "PressureRamp": {
+                            "Shape": "Linear",
+                            "TimeConstant": 60.0
+                        }
+                    }
+                },
+                "B": {
+                    "FeedEnd": {
+                        "Mode": "Pressure",
+                        "Pressure": 100000.0,
+                        "PressureRamp": {
+                            "Shape": "Linear",
+                            "TimeConstant": 60.0
+                        }
+                    }
+                }
+            }
+        },
+        {
+            "Name": "Adsorption A, purge B",
+            "Duration": 60.0,
+            "Columns": {
+                "A": {
+                    "FeedEnd": {
+                        "Mode": "Velocity",
+                        "Velocity": 0.05,
+                        "Pressure": 500000.0
+                    }
+                },
+                "B": {
+                    "FeedEnd": {
+                        "Mode": "Pressure",
+                        "Pressure": 100000.0
+                    }
+                }
+            },
+            "Connections": [
+                {
+                    "Name": "Product",
+                    "From": "A.ProductEnd",
+                    "To": "Tank",
+                    "Conductance": 7.920651245998982e-07,
+                    "CheckValve": true
+                },
+                {
+                    "Name": "Purge",
+                    "From": "A.ProductEnd",
+                    "To": "B.ProductEnd",
+                    "Conductance": 6.273213646493246e-10,
+                    "CheckValve": true
+                }
+            ]
+        },
+        {
+            "Name": "Equalization A to B",
+            "Duration": 60.0,
+            "Connections": [
+                {
+                    "Name": "Equalization",
+                    "From": "A.ProductEnd",
+                    "To": "B.ProductEnd",
+                    "Conductance": 6.6005427049991525e-09,
+                    "CheckValve": true
+                }
+            ],
+            "StopCriterion": {
+                "Column": "B",
+                "Metric": "AveragePressure",
+                "Operator": ">=",
+                "Value": 220000.0
+            }
+        },
+        {
+            "Name": "Pressurization B, blowdown A",
+            "Duration": 60.0,
+            "Columns": {
+                "B": {
+                    "FeedEnd": {
+                        "Mode": "Pressure",
+                        "Pressure": 500000.0,
+                        "PressureRamp": {
+                            "Shape": "Linear",
+                            "TimeConstant": 60.0
+                        }
+                    }
+                },
+                "A": {
+                    "FeedEnd": {
+                        "Mode": "Pressure",
+                        "Pressure": 100000.0,
+                        "PressureRamp": {
+                            "Shape": "Linear",
+                            "TimeConstant": 60.0
+                        }
+                    }
+                }
+            }
+        },
+        {
+            "Name": "Adsorption B, purge A",
+            "Duration": 60.0,
+            "Columns": {
+                "B": {
+                    "FeedEnd": {
+                        "Mode": "Velocity",
+                        "Velocity": 0.05,
+                        "Pressure": 500000.0
+                    }
+                },
+                "A": {
+                    "FeedEnd": {
+                        "Mode": "Pressure",
+                        "Pressure": 100000.0
+                    }
+                }
+            },
+            "Connections": [
+                {
+                    "Name": "Product",
+                    "From": "B.ProductEnd",
+                    "To": "Tank",
+                    "Conductance": 7.920651245998982e-07,
+                    "CheckValve": true
+                },
+                {
+                    "Name": "Purge",
+                    "From": "B.ProductEnd",
+                    "To": "A.ProductEnd",
+                    "Conductance": 6.273213646493246e-10,
+                    "CheckValve": true
+                }
+            ]
+        },
+        {
+            "Name": "Equalization B to A",
+            "Duration": 60.0,
+            "Connections": [
+                {
+                    "Name": "Equalization",
+                    "From": "B.ProductEnd",
+                    "To": "A.ProductEnd",
+                    "Conductance": 6.6005427049991525e-09,
+                    "CheckValve": true
+                }
+            ],
+            "StopCriterion": {
+                "Column": "A",
+                "Metric": "AveragePressure",
+                "Operator": ">=",
+                "Value": 220000.0
+            }
+        }
+    ]
+}

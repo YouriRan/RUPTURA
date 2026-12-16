@@ -1,0 +1,273 @@
+{
+  "parameters": {
+    "temperature_K": 298.15,
+    "high_pressure_Pa": 500000.0,
+    "low_pressure_Pa": 100000.0,
+    "length_m": 1.0,
+    "internal_diameter_m": 0.025,
+    "void_fraction": 0.4,
+    "particle_density_kg_per_m3": 1000.0,
+    "feed_mole_fraction_A": 0.001,
+    "capacity_A": 9.0,
+    "capacity_B": 1.0,
+    "feed_velocity_m_per_s": 0.05,
+    "ramp_time_s": 60.0,
+    "adsorption_time_s": 60.0,
+    "minimum_purge_shift_m": {
+      "0.00": 0.4139188984383645,
+      "0.30": 0.3168029219648867
+    }
+  },
+  "runs": [
+    {
+      "directory": "simulations/eq0.00_purge1.50_N200_ends_Pressurization_B_blowdown_A",
+      "study": "profiles",
+      "equalization": 0.0,
+      "purge_factor": 1.5,
+      "grid_points": 200,
+      "rotation": 3,
+      "feed_mole_fraction": 0.001,
+      "last_phase": "Pressurization B, blowdown A"
+    },
+    {
+      "directory": "simulations/eq0.00_purge1.50_N200_ends_Adsorption_B_purge_A",
+      "study": "profiles",
+      "equalization": 0.0,
+      "purge_factor": 1.5,
+      "grid_points": 200,
+      "rotation": 0,
+      "feed_mole_fraction": 0.001,
+      "last_phase": "Adsorption B, purge A"
+    },
+    {
+      "directory": "simulations/eq0.00_purge1.50_N50_ends_Adsorption_B_purge_A",
+      "study": "grid",
+      "equalization": 0.0,
+      "purge_factor": 1.5,
+      "grid_points": 50,
+      "rotation": 0,
+      "feed_mole_fraction": 0.001,
+      "last_phase": "Adsorption B, purge A"
+    },
+    {
+      "directory": "simulations/eq0.00_purge1.50_N100_ends_Adsorption_B_purge_A",
+      "study": "grid",
+      "equalization": 0.0,
+      "purge_factor": 1.5,
+      "grid_points": 100,
+      "rotation": 0,
+      "feed_mole_fraction": 0.001,
+      "last_phase": "Adsorption B, purge A"
+    },
+    {
+      "directory": "simulations/eq0.00_purge1.50_N400_ends_Adsorption_B_purge_A",
+      "study": "grid",
+      "equalization": 0.0,
+      "purge_factor": 1.5,
+      "grid_points": 400,
+      "rotation": 0,
+      "feed_mole_fraction": 0.001,
+      "last_phase": "Adsorption B, purge A"
+    },
+    {
+      "directory": "simulations/eq0.00_purge0.60_N200_ends_Adsorption_B_purge_A",
+      "study": "purge",
+      "equalization": 0.0,
+      "purge_factor": 0.6,
+      "grid_points": 200,
+      "rotation": 0,
+      "feed_mole_fraction": 0.001,
+      "last_phase": "Adsorption B, purge A"
+    },
+    {
+      "directory": "simulations/eq0.00_purge0.80_N200_ends_Adsorption_B_purge_A",
+      "study": "purge",
+      "equalization": 0.0,
+      "purge_factor": 0.8,
+      "grid_points": 200,
+      "rotation": 0,
+      "feed_mole_fraction": 0.001,
+      "last_phase": "Adsorption B, purge A"
+    },
+    {
+      "directory": "simulations/eq0.00_purge0.90_N200_ends_Adsorption_B_purge_A",
+      "study": "purge",
+      "equalization": 0.0,
+      "purge_factor": 0.9,
+      "grid_points": 200,
+      "rotation": 0,
+      "feed_mole_fraction": 0.001,
+      "last_phase": "Adsorption B, purge A"
+    },
+    {
+      "directory": "simulations/eq0.00_purge1.00_N200_ends_Adsorption_B_purge_A",
+      "study": "purge",
+      "equalization": 0.0,
+      "purge_factor": 1.0,
+      "grid_points": 200,
+      "rotation": 0,
+      "feed_mole_fraction": 0.001,
+      "last_phase": "Adsorption B, purge A"
+    },
+    {
+      "directory": "simulations/eq0.00_purge1.10_N200_ends_Adsorption_B_purge_A",
+      "study": "purge",
+      "equalization": 0.0,
+      "purge_factor": 1.1,
+      "grid_points": 200,
+      "rotation": 0,
+      "feed_mole_fraction": 0.001,
+      "last_phase": "Adsorption B, purge A"
+    },
+    {
+      "directory": "simulations/eq0.00_purge1.20_N200_ends_Adsorption_B_purge_A",
+      "study": "purge",
+      "equalization": 0.0,
+      "purge_factor": 1.2,
+      "grid_points": 200,
+      "rotation": 0,
+      "feed_mole_fraction": 0.001,
+      "last_phase": "Adsorption B, purge A"
+    },
+    {
+      "directory": "simulations/eq0.00_purge1.50_N200_feed1e-04_ends_Adsorption_B_purge_A",
+      "study": "trace",
+      "equalization": 0.0,
+      "purge_factor": 1.5,
+      "grid_points": 200,
+      "rotation": 0,
+      "feed_mole_fraction": 0.0001,
+      "last_phase": "Adsorption B, purge A"
+    },
+    {
+      "directory": "simulations/eq0.30_purge1.50_N200_ends_Pressurization_B_blowdown_A",
+      "study": "profiles",
+      "equalization": 0.3,
+      "purge_factor": 1.5,
+      "grid_points": 200,
+      "rotation": 4,
+      "feed_mole_fraction": 0.001,
+      "last_phase": "Pressurization B, blowdown A"
+    },
+    {
+      "directory": "simulations/eq0.30_purge1.50_N200_ends_Adsorption_B_purge_A",
+      "study": "profiles",
+      "equalization": 0.3,
+      "purge_factor": 1.5,
+      "grid_points": 200,
+      "rotation": 5,
+      "feed_mole_fraction": 0.001,
+      "last_phase": "Adsorption B, purge A"
+    },
+    {
+      "directory": "simulations/eq0.30_purge1.50_N200_ends_Equalization_B_to_A",
+      "study": "profiles",
+      "equalization": 0.3,
+      "purge_factor": 1.5,
+      "grid_points": 200,
+      "rotation": 0,
+      "feed_mole_fraction": 0.001,
+      "last_phase": "Equalization B to A"
+    },
+    {
+      "directory": "simulations/eq0.30_purge1.50_N50_ends_Equalization_B_to_A",
+      "study": "grid",
+      "equalization": 0.3,
+      "purge_factor": 1.5,
+      "grid_points": 50,
+      "rotation": 0,
+      "feed_mole_fraction": 0.001,
+      "last_phase": "Equalization B to A"
+    },
+    {
+      "directory": "simulations/eq0.30_purge1.50_N100_ends_Equalization_B_to_A",
+      "study": "grid",
+      "equalization": 0.3,
+      "purge_factor": 1.5,
+      "grid_points": 100,
+      "rotation": 0,
+      "feed_mole_fraction": 0.001,
+      "last_phase": "Equalization B to A"
+    },
+    {
+      "directory": "simulations/eq0.30_purge1.50_N400_ends_Equalization_B_to_A",
+      "study": "grid",
+      "equalization": 0.3,
+      "purge_factor": 1.5,
+      "grid_points": 400,
+      "rotation": 0,
+      "feed_mole_fraction": 0.001,
+      "last_phase": "Equalization B to A"
+    },
+    {
+      "directory": "simulations/eq0.30_purge0.60_N200_ends_Equalization_B_to_A",
+      "study": "purge",
+      "equalization": 0.3,
+      "purge_factor": 0.6,
+      "grid_points": 200,
+      "rotation": 0,
+      "feed_mole_fraction": 0.001,
+      "last_phase": "Equalization B to A"
+    },
+    {
+      "directory": "simulations/eq0.30_purge0.80_N200_ends_Equalization_B_to_A",
+      "study": "purge",
+      "equalization": 0.3,
+      "purge_factor": 0.8,
+      "grid_points": 200,
+      "rotation": 0,
+      "feed_mole_fraction": 0.001,
+      "last_phase": "Equalization B to A"
+    },
+    {
+      "directory": "simulations/eq0.30_purge0.90_N200_ends_Equalization_B_to_A",
+      "study": "purge",
+      "equalization": 0.3,
+      "purge_factor": 0.9,
+      "grid_points": 200,
+      "rotation": 0,
+      "feed_mole_fraction": 0.001,
+      "last_phase": "Equalization B to A"
+    },
+    {
+      "directory": "simulations/eq0.30_purge1.00_N200_ends_Equalization_B_to_A",
+      "study": "purge",
+      "equalization": 0.3,
+      "purge_factor": 1.0,
+      "grid_points": 200,
+      "rotation": 0,
+      "feed_mole_fraction": 0.001,
+      "last_phase": "Equalization B to A"
+    },
+    {
+      "directory": "simulations/eq0.30_purge1.10_N200_ends_Equalization_B_to_A",
+      "study": "purge",
+      "equalization": 0.3,
+      "purge_factor": 1.1,
+      "grid_points": 200,
+      "rotation": 0,
+      "feed_mole_fraction": 0.001,
+      "last_phase": "Equalization B to A"
+    },
+    {
+      "directory": "simulations/eq0.30_purge1.20_N200_ends_Equalization_B_to_A",
+      "study": "purge",
+      "equalization": 0.3,
+      "purge_factor": 1.2,
+      "grid_points": 200,
+      "rotation": 0,
+      "feed_mole_fraction": 0.001,
+      "last_phase": "Equalization B to A"
+    },
+    {
+      "directory": "simulations/eq0.30_purge1.50_N200_feed1e-04_ends_Equalization_B_to_A",
+      "study": "trace",
+      "equalization": 0.3,
+      "purge_factor": 1.5,
+      "grid_points": 200,
+      "rotation": 0,
+      "feed_mole_fraction": 0.0001,
+      "last_phase": "Equalization B to A"
+    }
+  ]
+}

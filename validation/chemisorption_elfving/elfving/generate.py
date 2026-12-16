@@ -221,11 +221,6 @@ def case_config(case: Case) -> dict:
     )
     water_sites, water_rate_coefficient = water_chemisorption_sites(case, pressure_pa)
     duration_seconds = 16.0 * 3600.0 if low_flow else 5.0 * 3600.0
-    # RK3 heat conduction is stable below about 0.6 dz^2 rho c_p / lambda: 1e-4 s up to 2.4 W/(m K), so run 9
-    # (3.12 W/(m K), limit 7.9e-5 s) takes half the step (TODO B-ITG-24).
-    time_step = 5.0e-5 if case.heat_conductivity > 2.4 else 1.0e-4
-    # Write cadence carried over from the previous 20 s output interval,
-    # so real-time (s) cadence is unchanged by the finer TimeStep.
     write_interval_seconds = 200.0 if low_flow else 40.0
     viscosity = 1.82e-5 if case.temperature > 303.0 else 1.78e-5
     cp_gas = 1060.0 if case.temperature > 303.0 else 1050.0
@@ -249,12 +244,10 @@ def case_config(case: Case) -> dict:
         "ColumnEntranceVelocity": interstitial_velocity,
         "ColumnLength": 0.01746,
         "MixturePredictionMethod": "SPI",
-        "BreakthroughIntegrator": "RungeKutta3",
-        # "CVODELinearSolver": "Dense",
+        "BreakthroughIntegrator": "ROS34PW2",
         "BoundaryCondition": "FixedVelocity",
         "SimulationTime": duration_seconds,
         "WriteInterval": write_interval_seconds,
-        "TimeStep": time_step,
         "NumberOfGridPoints": 15 if low_flow else 30,
         "energyBalance": True,
         "heatCapacityGas": cp_gas,
